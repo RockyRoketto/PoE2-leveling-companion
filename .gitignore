@@ -1,0 +1,6 @@
+*.bak
+items.log
+learn*.log
+Client*.txt
+pg/
+vendor/
