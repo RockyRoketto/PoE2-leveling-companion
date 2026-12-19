@@ -3,12 +3,12 @@ const HINT={"Бейра из Гнилой стаи": "Ритуальная пл�
 function doNow(){ // всё, что можно сделать прямо сейчас, по важности
   const A=[],q=rest(),id=zoneId(),z=Z()[id],nz=nextZone(),f=free();
   if(f&&q[0]){const i=nodeInfo(q[0].n),n=q.filter(x=>x.t===q[0].t).length;
-    A.push({kick:f>1?`${f} ${pl(f,'свободное очко','свободных очка','свободных очков')} талантов`:'Свободное очко таланта',t:esc(i.n),w:`<span class="gain">${esc(i.d.join(', '))}</span>${n>1?`<br>До «${esc(DB.tree.pass[q[0].t].ru)}» ещё ${n} ${pl(n,'очко','очка','очков')}`:''}`,ic:im(i.i,'ic r'),at:'data-tab="tree"',b:'На дереве',tip:'node:'+q[0].n})}
+    A.push({kick:f>1?`${f} ${pl(f,'свободное очко','свободных очка','свободных очков')} талантов`:'Свободное очко таланта',t:esc(i.n),w:`<span class="gain">${esc(i.d.join(', '))}</span>${n>1?`<br>До «${esc(nodeInfo(q[0].t).n)}» ещё ${n} ${pl(n,'очко','очка','очков')}`:''}`,ic:im(i.i,'ic r'),at:'data-tab="tree"',b:'На дереве',tip:'node:'+q[0].n})}
   const rew=(zi,o,far)=>({kick:far?`Пропущено, ${esc(Z()[zi].n)}`:`${verb(o)==='Убей'?'Босс в этой локации':'Есть в этой локации'}`,t:(verb(o)==='Убей'?'Убей: ':'Найди: ')+esc(o.n),w:`Награда: <span class="gain">${esc(o.r.join(', '))}</span>, остаётся навсегда${HINT[o.n]?`<br>${esc(HINT[o.n])}`:''}`,ic:glIc(verb(o)==='Убей'?'boss':'drop'),at:`data-got="${esc('b|'+zi+'|'+o.n)}"`,b:verb(o)==='Убей'?'Убил':'Нашёл'});
   const open=i=>Z()[i]?perm(Z()[i]).filter(o=>!S.got['b|'+i+'|'+o.n]).map(o=>[i,o]):[];
   if(z)A.push(...open(id).map(([i,o])=>rew(i,o)));
-  const inGems=s=>{const k=stepSkills(s);return gemsOn()&&k.length&&k.every(x=>GEM_MIN[x]||x==='Herald of Ice')}; // про них говорит блок камней
-  A.push(...steps().filter(s=>!/шмот|ресы/.test(s.tag)&&!isDone(s)&&!inGems(s)&&s.lvl<=S.lvl&&(s.lvl>=S.lvl-8||/гем|асценданси/.test(s.tag))).map(s=>({kick:s.lvl<S.lvl-8?`Пропущено, было на ${s.lvl} уровне`:KICK[s.tag]||'',t:R(s.t),w:R(s.w)+stepSkills(s).filter(k=>SRC[k]).map((k,i,a)=>`<br>${a.length>1?GLOSS[k]+': ':'Где взять: '}${SRC[k]}`).join(''),ic:stepIcon(s),at:`data-done="${esc(s.k)}"`,b:s.tag==='гем'?'Выучил':'Готово',tip:firstSkill(s.t)&&'skill:'+firstSkill(s.t)})));
+  const inGems=s=>{const k=s.skills;return gemsOn()&&k.length&&k.every(gemMin)}; // про них говорит блок камней
+  A.push(...steps().filter(s=>!isLoot(s)&&!isDone(s)&&!inGems(s)&&s.lvl<=S.lvl&&(s.lvl>=S.lvl-8||/gem|ascendancy/.test(s.kind))).map(s=>({kick:s.lvl<S.lvl-8?`Пропущено, было на ${s.lvl} уровне`:KICK[s.kind]||'',t:R(s.t),w:R(s.w)+s.skills.filter(srcText).map((k,i,a)=>`<br>${a.length>1?ruName(k)+': ':'Где взять: '}${srcText(k)}`).join(''),ic:stepIcon(s),at:`data-done="${esc(s.k)}"`,b:s.kind==='gem'?'Выучил':'Готово',tip:firstSkill(s)&&'skill:'+firstSkill(s)})));
   if(nz)A.push({kick:'Дальше по сюжету',t:esc(Z()[nz].n),w:`${Z()[nz].l} уровень${Z()[nz].b.length?', босс '+esc(Z()[nz].b[0]):''}`,ic:glIc('zones'),at:'data-tab="map"',b:'На карте',tip:'zone:'+nz});
   A.push(...S.seen.filter(i=>i!==id).flatMap(open).map(([i,o])=>rew(i,o,1)));
   return A}
@@ -18,10 +18,10 @@ function renderLeft(){
   h+=a?`<div class="now"><div class="hero" ${tip(a)}>${a.ic}<div><span class="kick">${a.kick}</span><h1>${a.t}</h1></div></div><div class="why">${a.w}</div><div class="act"><button class="gbtn" ${a.at}>${a.b}</button></div></div>`:'<div class="now"><div class="hero"><h1>Качайся дальше</h1></div></div>';
   if(more.length)h+=`<div class="sec"><h2>Ещё сейчас</h2>${more.slice(0,4).map(x=>`<div class="ln" ${tip(x)}>${x.ic}<div><span class="tag">${x.kick}</span><b>${x.t}</b><span class="mu">${x.w}</span></div><button class="lbtn" ${x.at}>${x.b}</button></div>`).join('')}</div>`;
   if(gemsOn()&&gemSide){const x=gemAdvice(gemSide.type,gemSide.l);h+=`<div class="sec"><h2>Выпал неогранённый камень</h2><div class="ln">${im(GEM_IC[gemSide.type])}<div><span class="tag">${GEM_RU[gemSide.type]}${gemSide.l?`, ${gemSide.l} уровень`:''}</span><b>${esc(x.t)}</b><span class="mu">${esc(x.w)}</span></div>${gemBtn(x,'lbtn')||'<button class="lbtn" data-a="gemx">Ок</button>'}</div></div>`}
-  const loot=steps().filter(s=>/шмот|ресы/.test(s.tag)&&!isDone(s)&&s.lvl<=S.lvl+5);
+  const loot=steps().filter(s=>isLoot(s)&&!isDone(s)&&s.lvl<=S.lvl+5);
   if(loot.length)h+=`<div class="sec"><h2>Бери, если выпадет</h2>${loot.slice(0,2).map(s=>`<div class="ln">${stepIcon(s)}<div><b>${R(s.t)}</b><span class="mu">${R(s.w)}</span></div><button class="lbtn" data-done="${esc(s.k)}">Есть</button></div>`).join('')}</div>`;
-  const q=rest(),soon=steps().filter(s=>!/шмот|ресы/.test(s.tag)&&!isDone(s)&&s.lvl>S.lvl&&s.lvl<=S.lvl+(innerHeight/S.font>52?16:8)).slice(0,innerHeight/S.font>52?4:2);let l='';
+  const q=rest(),soon=steps().filter(s=>!isLoot(s)&&!isDone(s)&&s.lvl>S.lvl&&s.lvl<=S.lvl+(innerHeight/S.font>52?16:8)).slice(0,innerHeight/S.font>52?4:2);let l='';
   if(q[0]&&!free()){const i=nodeInfo(q[0].n);l+=`<div class="ln" data-tip="node:${q[0].n}">${im(i.i,'ic r')}<div><span class="tag">${S.lvl+1} уровень, талант</span><b>${esc(i.n)}</b><span class="mu">${esc(i.d.join(', '))}</span></div></div>`}
-  l+=soon.map(x=>`<div class="ln">${stepIcon(x)}<div><span class="tag">${x.lvl} уровень${KICK[x.tag]?', '+KICK[x.tag].toLowerCase():''}</span><b>${R(x.t)}</b></div></div>`).join('');
+  l+=soon.map(x=>`<div class="ln">${stepIcon(x)}<div><span class="tag">${x.lvl} уровень${KICK[x.kind]?', '+KICK[x.kind].toLowerCase():''}</span><b>${R(x.t)}</b></div></div>`).join('');
   if(l)h+=`<div class="sec"><h2>Скоро</h2><div class="soon">${l}</div></div>`;
   $('#left').innerHTML=h}

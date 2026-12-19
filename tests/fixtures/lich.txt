@@ -1,0 +1,18 @@
+1: гем: Unearth — стартовый скилл (пляж). Пока им чистишь мобов
+1: шмот: Приоритет на всём шмоте в Акте 1: +уровень хаос/всех спеллов, Spell/Chaos Damage, Max Life, затем резисты (сначала Cold — босс Акта 1 бьёт холодом), затем броня/ES
+2: гем: Contagion — квест Renley (Акт 1). Саппорты: Unleash, позже Magnified Area I
+3: гем: Volcano — гем 1 ур. с Mysterious Campsite в Clearfell. Саппорт Burgeon I. Нужна Strength: возьми Str-ноду на дереве или шмот со Str
+3: пассивки: Пока качаешься, бери ноды на урон: Potent Incantation, Lingering Horror, Void, Dark Entries
+5: гем: Entangle — гем 2 ур. из механики лиги в Red Vale (тоже Str/Int)
+6: гем: Essence Drain — гем 3 ур. от Rust King в Red Vale. Саппорты: Swift Affliction I и Chain I. Это твой главный скилл — прокачивай его гем в первую очередь
+8: гем: Ravenous Swarm или Withering Presence — Spirit-гем у Freythorn (бюджет Spirit 30). Саппорт: Corrosion (на Swarm) или Prolonged Duration I (на Presence)
+10: гем: Bonestorm — гем 5 ур. за квест Leitis (Акт 1). Саппорты: Burgeon I и Zenith I
+10: гем: Приоритет прокачки гемов: Essence Drain → Contagion → Bonestorm
+10: шмот: Оружие: Withered Wand с Chaos Bolt (стаки Wither на боссах) или Voltaic Staff. Мувспид на ботинки — смотри вендоров, регекс: \d+% i.+mov|^\+.*ills$|\d.+m life
+12: пассивки: Как только на шмоте появится Energy Shield — бери ноды на ES: Melding, Heavy Buffer
+15: гем: Акт 3: появятся Despair и Dark Effigy — добавь в ротацию на боссов (Despair режет хаос-рес, Effigy ставь 2 раза пока на боссе Contagion и Essence Drain)
+15: квест: Акт 2, Valley of the Titans — Medallion: +1 слот чарма. Акт 3 — Venom Crypts: Stun Threshold
+15: асценданси: Иди на Lich. Ключевая нода — Eternal Life (даёт снижение входящего урона, но ES-рекавери надо прокачивать — смотри ниже)
+25: квест: Акт 4: награды за резисты (Tawhoa/Tasalio/Ngamahu +5% к стихиям). Награду Life Flask поставь сначала, в эндгейме поменяешь на Mana
+30: ресы: Закрывай стихийные резисты до 75% (ориентир, Акт 4+). Следи за маной — она кончается быстро: флаконы маны и Mana on Kill
+35: пассивки: Ставь максимум нод на % ES и скорость/старт зарядки ES. Цель ~10K ES в эндгейме. Контрит проблему «ES кончился — умер быстро» ноды Convalescence и быстрый старт зарядки

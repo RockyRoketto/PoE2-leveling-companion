@@ -39,8 +39,8 @@ const reset=c=>Object.keys(P.edit[c]||{}).length?`<button class="lbtn" data-x="r
 const big=(v,l,c='')=>`<div class="big ${c}"><b>${v}</b><span>${l}</span></div>`;
 
 /* ---------- урон ---------- */
-const dmgGems=()=>{const b=BUILD[S.arch]||[];return PRO.gems.filter(g=>g.t!=='Support'&&(g.bm||g.dmg)).sort((x,y)=>b.includes(y.en)-b.includes(x.en)||gName(x).localeCompare(gName(y),'ru'))};
-const dmgGem=()=>gemBy(P.dg)||gemBy('Escape Shot');
+const dmgGems=()=>{const b=skillIds();return PRO.gems.filter(g=>g.t!=='Support'&&(g.bm||g.dmg)).sort((x,y)=>b.includes(y.en)-b.includes(x.en)||gName(x).localeCompare(gName(y),'ru'))};
+const dmgGem=()=>gemBy(P.dg)||skillIds().map(gemBy).find(g=>g&&(g.bm||g.dmg))||dmgGems()[0];
 const dmgLvl=g=>Math.max(g.tier||1,P.dl||S.gl[g.en]||1);
 const dmgNow=()=>{const g=dmgGem(),l=dmgLvl(g),o=val('dmg',autoDmg(g));return{g,l,o,r:F.skill(g,l,o)}};
 let roomy=false; // подробный вид: места хватает, поля открыты сразу
@@ -71,14 +71,14 @@ function cRes(){const t=totals(),a=P.pen??Math.max(0,Math.min(6,curAct()-1)),p=P
  ${roomy?`<p class="sumline">${PEN[a][0]}: игра снимает ${p}%. До потолка огня, холода и молнии не хватает <b>${miss}%</b>${miss?`, это примерно ${Math.ceil(miss/25)} ${pl(Math.ceil(miss/25),'свойство','свойства','свойств')} по 25%`:''}.</p>`:''}`}
 
 /* ---------- дух ---------- */
-function cSpirit(){const have=spiritHave()+(+P.sx||0),b=BUILD[S.arch]||[],L=PRO.gems.filter(g=>g.t!=='Support'&&g.spirit).map(g=>[g,Array.isArray(g.spirit)?g.spirit.find(x=>x):g.spirit]).filter(x=>x[1]).sort((x,y)=>(P.aura[y[0].en]?1:0)-(P.aura[x[0].en]?1:0)||b.includes(y[0].en)-b.includes(x[0].en)||x[0].tier-y[0].tier||gName(x[0]).localeCompare(gName(y[0]),'ru')),use=L.reduce((s,[g,c])=>s+(P.aura[g.en]?c:0),0),left=have-use;
+function cSpirit(){const have=spiritHave()+(+P.sx||0),b=skillIds(),L=PRO.gems.filter(g=>g.t!=='Support'&&g.spirit).map(g=>[g,Array.isArray(g.spirit)?g.spirit.find(x=>x):g.spirit]).filter(x=>x[1]).sort((x,y)=>(P.aura[y[0].en]?1:0)-(P.aura[x[0].en]?1:0)||b.includes(y[0].en)-b.includes(x[0].en)||x[0].tier-y[0].tier||gName(x[0]).localeCompare(gName(y[0]),'ru')),use=L.reduce((s,[g,c])=>s+(P.aura[g.en]?c:0),0),left=have-use;
  return`<div class="bigs">${big(have,'духа есть')}${big(use,'занято')}${big(left,left<0?'не хватает':'свободно',left<0?'cold':'hot')}</div><div class="tank"><i style="width:${Math.min(100,use/Math.max(have,use,1)*100)}%" class="${left<0?'over':''}"></i></div>
  <div class="flt"><label class="chk">Добавить духа <input type="number" id="sx" data-s="sx" value="${+P.sx||0}" step="5"></label></div>
  <div class="tw"><table><tbody>${L.map(([g,c])=>`<tr><td><label class="chk"><input type="checkbox" id="au-${esc(g.en)}" data-aura="${esc(g.en)}" ${P.aura[g.en]?'checked':''}>${gemIc(g)}<b>${esc(gName(g))}</b></label></td><td class="num ${minLvl(g)>S.lvl?'bad':'mu'}">${minLvl(g)} ур.</td><td class="num">${c}</td></tr>`).join('')}</tbody></table></div>`}
 
 /* ---------- атрибуты под гемы билда ---------- */
-const BASE={Ranger:[7,15,7],Witch:[7,7,15]};
-function cAttr(){const L=Math.max(1,Math.min(100,P.al||S.lvl+10)),gl=Math.max(1,PRO.req.filter(r=>r<=L).length),b=S.arch==='flask'?BASE.Ranger:BASE.Witch,any=treeSum(/^\+(\d+) к любой характеристике$/);
- const have=['str','dex','int'].map((k,i)=>b[i]+gearSum(k)+gearSum('allattr')+treeSum([/^\+(\d+) к силе$/,/^\+(\d+) к ловкости$/,/^\+(\d+) к интеллекту$/][i])),rows=(BUILD[S.arch]||[]).map(gemBy).filter(g=>g&&g.t!=='Support'&&minLvl(g)<=L).map(g=>[g,g.a.map(m=>F.attr(Math.max(1,PRO.req[gl-1]),m))]),need=[0,1,2].map(i=>Math.max(0,...rows.map(r=>r[1][i]))),N=['Сила','Ловкость','Интеллект'],C=['str','dex','int'];
+const BASE={Warrior:[15,7,7],Ranger:[7,15,7],Huntress:[7,15,7],Witch:[7,7,15],Sorceress:[7,7,15],Mercenary:[11,11,7],Monk:[7,11,11],Druid:[11,7,11]};
+function cAttr(){const L=Math.max(1,Math.min(100,P.al||S.lvl+10)),gl=Math.max(1,PRO.req.filter(r=>r<=L).length),b=BASE[build.class]||[7,7,7],any=treeSum(/^\+(\d+) к любой характеристике$/);
+ const have=['str','dex','int'].map((k,i)=>b[i]+gearSum(k)+gearSum('allattr')+treeSum([/^\+(\d+) к силе$/,/^\+(\d+) к ловкости$/,/^\+(\d+) к интеллекту$/][i])),rows=skillIds().map(gemBy).filter(g=>g&&g.t!=='Support'&&minLvl(g)<=L).map(g=>[g,g.a.map(m=>F.attr(Math.max(1,PRO.req[gl-1]),m))]),need=[0,1,2].map(i=>Math.max(0,...rows.map(r=>r[1][i]))),N=['Сила','Ловкость','Интеллект'],C=['str','dex','int'];
  return`<div class="flt"><label class="chk">К уровню <input type="number" id="al" data-s="al" min="1" max="100" value="${L}"></label><span class="mu">гемы будут ${gl} уровня</span></div><div class="bigs">${N.map((n,i)=>`<div class="big"><b style="color:var(--${C[i]})">${have[i]}<small> / ${need[i]}</small></b><span>${n}${have[i]<need[i]?`, <span class="bad">не хватает ${need[i]-have[i]}</span>`:''}</span></div>`).join('')}</div>${any?`<p class="sumline">И ещё <b>+${any}</b> с дерева на выбор.</p>`:''}
  <div class="tw"><table><thead><tr><th>Гем</th>${['Сил','Лвк','Инт'].map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(([g,r])=>`<tr><td><span class="chk">${gemIc(g)}<b>${esc(gName(g))}</b></span></td>${r.map((v,i)=>`<td class="num ${v>have[i]?'bad':''}">${v||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}

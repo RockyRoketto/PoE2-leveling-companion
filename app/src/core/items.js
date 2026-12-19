@@ -56,13 +56,15 @@ function slotOf(it){
   if(/bow|crossbow|sword|axe|mace|staff|wand|sceptre|spear|flail|dagger|claw|quarterstaff|лук|самострел|меч|топор|булав|посох|жезл|скипетр|копь|кистен|кинжал|когт/.test(c)) return 'Weapon';
   return it.cls||'Unknown';
 }
+// оружие билда: как класс пишется в предмете и как его назвать
+const WEAPON={bow:[/^(?:луки|bows)/,'лук'],crossbow:[/^(?:самострел|арбалет|crossbow)/,'самострел'],wand:[/^(?:жезл|wand)/,'жезл'],staff:[/^(?:посох|stave|staff)/,'посох'],sceptre:[/^(?:скипетр|sceptre)/,'скипетр'],spear:[/^(?:копь|spear)/,'копьё'],mace:[/булав|mace/,'булава']};
 /* веса зависят от уровня: плоское здоровье и база защиты ценнее на низких уровнях, резисты — на высоких, скорость бега всегда */
-function W(){const L=Math.max(1,S.lvl||1),w={...ARCH_WEIGHTS[S.arch]};
+function W(){const L=Math.max(1,S.lvl||1),a=build.weights,w={...(ARCH_WEIGHTS[a]||ARCH_WEIGHTS.ranged)};
   const hp=Math.min(2,Math.max(.3,200/(28+12*L))); // +здоровья относительно общего запаса
   w.life=w.life*hp;w.es=w.es*Math.min(2,Math.max(.4,hp));
   const rk=.4+.6*Math.min(1,L/25);for(const k of['fire','cold','lightning','chaos','allres'])w[k]*=rk;
   w.ms=10;w.arm=.3*Math.max(.3,hp);w.eva=.5*Math.max(.3,hp);w.esb=.4*Math.max(.3,hp);
-  if(S.arch==='melee')w.arm=.6*Math.max(.3,hp);if(S.arch==='spell'||S.arch==='minion')w.esb=.8*Math.max(.3,hp);
+  if(a==='melee')w.arm=.6*Math.max(.3,hp);if(a==='spell'||a==='minion')w.esb=.8*Math.max(.3,hp);
   w.rarity=.05;return w}
 function resK(){return .4+.6*Math.min(1,Math.max(1,S.lvl||1)/25)}
 const score=it=>{const w=W();let s=0;for(const k in it.stats)if(w[k]!==undefined)s+=it.stats[k]*w[k];return Math.round(s)};

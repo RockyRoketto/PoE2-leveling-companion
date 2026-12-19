@@ -9,7 +9,7 @@ const verb=o=>/Boss/.test(o.k||Object.values(Z()).flatMap(z=>z.o).find(x=>x.n===
 const bonus=(id,o,full)=>{const k='b|'+id+'|'+o.n;return`<button class="ln ${S.got[k]?'got':''}" data-got="${esc(k)}"><span class="box">✓</span><div><b>${esc(o.r.join(', '))}</b><span class="mu">${verb(o)}: ${esc(o.n+(full?', '+Z()[id].n:''))}</span></div></button>`};
 
 /* ---------- дерево ---------- */
-const seq=()=>S.arch==='flask'&&DB.tree?DB.tree.route.flatMap(r=>r[2].map(n=>({n,t:r[0]}))):[];
+const seq=()=>ROUTE;
 // помощник присылает вкачанное из лога игры; без него считаем по уровню
 const auto=()=>Array.isArray(S.alloc)&&!!DB.tree?.ids;
 const owned=()=>auto()?new Set(S.alloc.map(x=>DB.tree.ids[x]).filter(Boolean)):new Set(seq().slice(0,Math.max(0,Math.min(seq().length,S.lvl-2+S.ptOff))).map(x=>x.n));
@@ -17,4 +17,5 @@ const rest=()=>{const o=owned();return seq().filter(x=>!o.has(x.n))};
 const spent=()=>auto()?S.alloc.filter(x=>!/ascend/i.test(x)).length:owned().size;
 const free=()=>S.lvl<2?0:auto()?Math.max(S.lvl-1-spent(),S.fresh?0:1):Math.max(0,S.lvl-1-spent());
 const clean=d=>d.filter(x=>!/^Копейщица:/.test(x)); // бонусы другого класса
-function nodeInfo(n){const i=DB.tree.info[n];return i&&{...i,d:clean(i.d)}}
+// на редкий узел без описания есть хотя бы номер
+function nodeInfo(n){const i=DB.tree.info[n];return i?{...i,d:clean(i.d)}:DB.tree.nodes[n]?{n:'Талант '+n,d:[],i:null}:undefined}

@@ -1,0 +1,51 @@
+/* Генератор шагов: билд -> список по уровням. Без страницы и состояния */
+const STEP_TXT={ru:{and:' и ',sup:['Саппорт','Саппорты'],asc:'Асценданси: '},en:{and:' and ',sup:['Support','Supports'],asc:'Ascendancy: '}};
+const joinAnd=(a,l)=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+STEP_TXT[l].and+a[a.length-1];
+const sentence=(...p)=>p.filter(Boolean).reduce((a,x)=>a?a+(/[.!?]$/.test(a)?' ':'. ')+x:x,'');
+// шаг: lvl, kind, t что сделать, w зачем, skills, k ключ отметки, icon, done условие
+function buildSteps(b,l='ru'){
+  const T=STEP_TXT[l],notes=b.notes||[],told=new Set(notes.flatMap(n=>n.kind==='gem'&&n.skills||[])),out=[];
+  const add=(lvl,kind,t,w,x={})=>out.push({lvl,kind,t,w,skills:[],...x,k:`s|${lvl}|${x.key??t}`});
+  const a=b.ascendancy;if(a?.level)add(a.level,'ascendancy',loc(a.title,l)||T.asc+a.id,loc(a.why,l),{key:keyText(a.title)||a.id,icon:a.icon});
+  for(const s of b.skills){if(s.step===false||told.has(s.id))continue;const u=s.supports||[];
+    add(s.level,'gem',s.id,sentence(loc(s.why,l),u.length?`${T.sup[+(u.length>1)]} ${joinAnd(u,l)}`:''),{skills:[s.id]})}
+  for(const n of notes)add(n.level,n.kind,loc(n.title,l)||joinAnd(n.skills,l),loc(n.why,l),{skills:n.skills||[],key:keyText(n.title)||n.skills.join('+'),icon:n.icon,done:n.done});
+  return out.map(({key,...s},i)=>[s,i]).sort((x,y)=>x[0].lvl-y[0].lvl||x[1]-y[1]).map(x=>x[0])}
+
+/* ---------- шаги текстом: «уровень: тег: что сделать | зачем» ---------- */
+const KIND_TAG={gem:'гем',supports:'саппорты',gear:'шмот',resist:'ресы',ascendancy:'асценданси',quest:'квест',passives:'пассивки',note:''};
+const TAG_KIND=Object.fromEntries(Object.entries(KIND_TAG).map(([k,t])=>[t,k]));
+const SPLIT=/^(.{4,60}?)(?:\s—\s|\.\s|:\s)(.+)$/; // строка без «|»: первая фраза и есть дело
+const stepsToText=S=>S.map(s=>`${s.lvl}: ${KIND_TAG[s.kind]?KIND_TAG[s.kind]+': ':''}${s.t}${s.w?' | '+s.w:SPLIT.test(s.t)?' |':''}`).join('\n');
+const parseLines=txt=>txt.split('\n').map(l=>l.match(/^\s*(\d+)\s*[:–-]\s*(?:([а-яё]+)\s*:\s*)?(.+)$/i)).filter(Boolean).map(m=>{
+  let t=m[3],w='';const p=t.match(/^(.*?)\s+\|(?:\s+(.*))?$/);if(p)[,t,w]=p;else{const c=t.match(SPLIT);if(c)[,t,w]=c}
+  const tag=(m[2]||'').toLowerCase(),kind=TAG_KIND[tag]||'note';
+  return{lvl:Math.max(1,Math.min(100,+m[1])),kind,t:tag&&kind==='note'?tag+': '+t:t,w:w||''}});
+// правленый текст заменяет шаги, остальное (умения, пассивки, оружие) берётся из билда
+function textToBuild(txt,base){
+  const was=buildSteps(base),{level,title,why,...asc}=base.ascendancy||{};
+  const notes=parseLines(txt).map(s=>{const o=was.find(x=>x.kind===s.kind&&x.t===s.t),n={level:s.lvl,kind:s.kind,title:{ru:s.t}};
+    if(s.w)n.why={ru:s.w};
+    const sk=s.kind==='gem'?base.skills.map(x=>x.id).filter(x=>s.t.includes(x)):[];if(sk.length)n.skills=sk;
+    if(o?.icon)n.icon=o.icon;
+    const d=o?.done||(s.kind==='resist'?{resist:true}:s.kind==='gear'&&/сапоги/i.test(s.t)?{slot:'Boots',stat:'ms'}:null);if(d)n.done=d;
+    return n});
+  return{...base,...(base.ascendancy?{ascendancy:asc}:{}),skills:base.skills.map(s=>({...s,step:false})),notes}}
+
+/* ---------- порядок пассивок ---------- */
+// цель без пути: кратчайшая дорога от уже взятого, keystone по пути не берём
+function pathTo(to,own,near,tree){
+  const from=new Map([...own].map(n=>[n,null])),q=[...own];
+  for(let i=0;i<q.length;i++){const u=q[i];if(u===to)break;
+    for(const v of near.get(u)||[])if(!from.has(v)&&(v===to||tree.nodes[v]?.[2]!==2)){from.set(v,u);q.push(v)}}
+  if(!from.has(to))return null;const p=[];for(let n=to;n!=null&&!own.has(n);n=from.get(n))p.push(n);return p.reverse()}
+// -> {seq:[{n узел, t цель}], lost:[цели, до которых не дойти]}
+function buildRoute(b,tree){
+  const own=new Set([tree.root]),near=new Map(),seq=[],lost=[];
+  for(const[x,y]of tree.edges)for(const[u,v]of[[x,y],[y,x]]){if(!near.has(u))near.set(u,[]);near.get(u).push(v)}
+  for(const g of b.passives||[]){if(own.has(g.to))continue;
+    const ok=g.path?.filter(n=>!own.has(n)),have=new Set(own),fits=ok?.every(n=>{const r=tree.nodes[n]&&(near.get(n)||[]).some(m=>have.has(m));have.add(n);return r});
+    const p=fits?ok:tree.nodes[g.to]?pathTo(g.to,own,near,tree):null; // дерево поменялось: ищем дорогу заново
+    if(!p){lost.push(g.to);continue}
+    for(const n of p){own.add(n);seq.push({n,t:g.to})}}
+  return{seq,lost}}

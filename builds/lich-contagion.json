@@ -1,0 +1,176 @@
+{
+ "format": 1,
+ "name": {"ru": "Лич, Инфекция", "en": "Lich, Contagion"},
+ "class": "Witch",
+ "ascendancy": {
+  "id": "Lich",
+  "level": 15,
+  "title": {"ru": "Иди на Lich"},
+  "why": {"ru": "Ключевая нода — Eternal Life (даёт снижение входящего урона, но ES-рекавери надо прокачивать — смотри ниже)"}
+ },
+ "weights": "spell",
+ "skills": [
+  {
+   "id": "Unearth",
+   "level": 1
+  },
+  {
+   "id": "Contagion",
+   "level": 2
+  },
+  {
+   "id": "Volcano",
+   "level": 3
+  },
+  {
+   "id": "Entangle",
+   "level": 5
+  },
+  {
+   "id": "Essence Drain",
+   "level": 6
+  },
+  {
+   "id": "Ravenous Swarm",
+   "level": 8
+  },
+  {
+   "id": "Bonestorm",
+   "level": 10
+  },
+  {
+   "id": "Despair",
+   "level": 15,
+   "step": false
+  }
+ ],
+ "passives": [],
+ "notes": [
+  {
+   "level": 1,
+   "kind": "gem",
+   "title": {"ru": "Unearth"},
+   "why": {"ru": "стартовый скилл (пляж). Пока им чистишь мобов"},
+   "skills": [
+    "Unearth"
+   ]
+  },
+  {
+   "level": 1,
+   "kind": "gear",
+   "title": {"ru": "Приоритет на всём шмоте в Акте 1"},
+   "why": {"ru": "+уровень хаос/всех спеллов, Spell/Chaos Damage, Max Life, затем резисты (сначала Cold — босс Акта 1 бьёт холодом), затем броня/ES"}
+  },
+  {
+   "level": 2,
+   "kind": "gem",
+   "title": {"ru": "Contagion"},
+   "why": {"ru": "квест Renley (Акт 1). Саппорты: Unleash, позже Magnified Area I"},
+   "skills": [
+    "Contagion"
+   ]
+  },
+  {
+   "level": 3,
+   "kind": "gem",
+   "title": {"ru": "Volcano"},
+   "why": {"ru": "гем 1 ур. с Mysterious Campsite в Clearfell. Саппорт Burgeon I. Нужна Strength: возьми Str-ноду на дереве или шмот со Str"},
+   "skills": [
+    "Volcano"
+   ]
+  },
+  {
+   "level": 3,
+   "kind": "passives",
+   "title": {"ru": "Пока качаешься, бери ноды на урон"},
+   "why": {"ru": "Potent Incantation, Lingering Horror, Void, Dark Entries"}
+  },
+  {
+   "level": 5,
+   "kind": "gem",
+   "title": {"ru": "Entangle"},
+   "why": {"ru": "гем 2 ур. из механики лиги в Red Vale (тоже Str/Int)"},
+   "skills": [
+    "Entangle"
+   ]
+  },
+  {
+   "level": 6,
+   "kind": "gem",
+   "title": {"ru": "Essence Drain"},
+   "why": {"ru": "гем 3 ур. от Rust King в Red Vale. Саппорты: Swift Affliction I и Chain I. Это твой главный скилл — прокачивай его гем в первую очередь"},
+   "skills": [
+    "Essence Drain"
+   ]
+  },
+  {
+   "level": 8,
+   "kind": "gem",
+   "title": {"ru": "Ravenous Swarm или Withering Presence"},
+   "why": {"ru": "Spirit-гем у Freythorn (бюджет Spirit 30). Саппорт: Corrosion (на Swarm) или Prolonged Duration I (на Presence)"},
+   "skills": [
+    "Ravenous Swarm"
+   ]
+  },
+  {
+   "level": 10,
+   "kind": "gem",
+   "title": {"ru": "Bonestorm"},
+   "why": {"ru": "гем 5 ур. за квест Leitis (Акт 1). Саппорты: Burgeon I и Zenith I"},
+   "skills": [
+    "Bonestorm"
+   ]
+  },
+  {
+   "level": 10,
+   "kind": "gem",
+   "title": {"ru": "Приоритет прокачки гемов"},
+   "why": {"ru": "Essence Drain → Contagion → Bonestorm"}
+  },
+  {
+   "level": 10,
+   "kind": "gear",
+   "title": {"ru": "Оружие"},
+   "why": {"ru": "Withered Wand с Chaos Bolt (стаки Wither на боссах) или Voltaic Staff. Мувспид на ботинки — смотри вендоров, регекс: \\d+% i.+mov|^\\+.*ills$|\\d.+m life"}
+  },
+  {
+   "level": 12,
+   "kind": "passives",
+   "title": {"ru": "Как только на шмоте появится Energy Shield"},
+   "why": {"ru": "бери ноды на ES: Melding, Heavy Buffer"}
+  },
+  {
+   "level": 15,
+   "kind": "gem",
+   "title": {"ru": "Акт 3"},
+   "why": {"ru": "появятся Despair и Dark Effigy — добавь в ротацию на боссов (Despair режет хаос-рес, Effigy ставь 2 раза пока на боссе Contagion и Essence Drain)"}
+  },
+  {
+   "level": 15,
+   "kind": "quest",
+   "title": {"ru": "Акт 2, Valley of the Titans"},
+   "why": {"ru": "Medallion: +1 слот чарма. Акт 3 — Venom Crypts: Stun Threshold"}
+  },
+  {
+   "level": 25,
+   "kind": "quest",
+   "title": {"ru": "Акт 4"},
+   "why": {"ru": "награды за резисты (Tawhoa/Tasalio/Ngamahu +5% к стихиям). Награду Life Flask поставь сначала, в эндгейме поменяешь на Mana"}
+  },
+  {
+   "level": 30,
+   "kind": "resist",
+   "title": {"ru": "Закрывай стихийные резисты до 75% (ориентир, Акт 4+)"},
+   "why": {"ru": "Следи за маной — она кончается быстро: флаконы маны и Mana on Kill"},
+   "done": {
+    "resist": true
+   }
+  },
+  {
+   "level": 35,
+   "kind": "passives",
+   "title": {"ru": "Ставь максимум нод на % ES и скорость/старт зарядки ES"},
+   "why": {"ru": "Цель ~10K ES в эндгейме. Контрит проблему «ES кончился — умер быстро» ноды Convalescence и быстрый старт зарядки"}
+  }
+ ]
+}

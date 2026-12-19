@@ -7,7 +7,7 @@ const MODS=[
  ['res','Резисты',cRes,()=>{const t=totals();return RES.map(k=>`<b style="color:var(--${k})">${t[k]}%</b>`).join(' ')}],
  ['gear','Вещи',mGear,()=>{const n=DOLL.filter(([,k])=>!(k==='Quiver'?OFF.some(x=>S.gear[x]):S.gear[k])).length;return n?`<b class="bad">${n} ${pl(n,'слот пуст','слота пусто','слотов пусто')}</b>`:'всё надето'}],
  ['drop','Лут',mDrop,()=>last?`<b class="${last.c}">${last.big}</b>`:'ещё не было'],
- ['gems','Гемы',mGems,()=>{const a=(BUILD[S.arch]||[]).map(gemBy).filter(Boolean);return`<b>${a.filter(g=>minLvl(g)<=S.lvl).length}</b> из ${a.length} открыто`}],
+ ['gems','Гемы',mGems,()=>{const a=skillIds().map(gemBy).filter(Boolean);return`<b>${a.filter(g=>minLvl(g)<=S.lvl).length}</b> из ${a.length} открыто`}],
  ['spirit','Дух и ауры',cSpirit,()=>`<b>${spiritHave()+(+P.sx||0)}</b>`],
  ['attr','Атрибуты под гемы',cAttr,()=>''],
  ['tree','Дерево',()=>tTree(),()=>free()?`<b class="ok">${free()} ${pl(free(),'очко','очка','очков')} свободно</b>`:`взято ${spent()}`],

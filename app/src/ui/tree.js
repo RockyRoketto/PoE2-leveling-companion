@@ -1,6 +1,6 @@
 /* ---------- вкладка дерева ---------- */
 function tTree(){
-  if(!DB.tree)return'';const all=seq(),q=rest();if(!all.length)return'<div class="mu">Точный путь есть только для Следопыта.</div>';
+  if(!DB.tree)return'';const all=seq(),q=rest();if(!all.length)return'<div class="mu">В билде нет порядка талантов.</div>';
   const T=DB.tree,N=T.nodes,own=new Set([T.root,...owned()]),plan=new Set(q.map(x=>x.n)),nx=q[0]?.n,soon=new Set(q.slice(0,8).map(x=>x.n)),f0=free();
   if(!view){const f=[...q.slice(0,7).map(x=>N[x.n]),...(own.size<7||!q.length?[N[T.root]]:[])],x=f.map(p=>p[0]),y=f.map(p=>p[1]),c=[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2],w=Math.max(1700,(Math.max(...x)-Math.min(...x))*1.35,(Math.max(...y)-Math.min(...y))*2.3);view=[c[0]-w/2,c[1]-w*.33,w,w*.66]}
   const near=x=>own.has(x)||soon.has(x),way=x=>own.has(x)||plan.has(x);
@@ -11,7 +11,7 @@ function tTree(){
   const tg=q[0]?.t,n=q.filter(x=>x.t===tg).length;
   return`<div class="acts"><span style="flex:1">Вкачано <b>${spent()}</b>${f0?`, <b class="ok">свободно ${f0}</b>`:`, следующее очко на ${S.lvl+1} уровне`}</span>${auto()?'':'<button class="lbtn" data-pt="-1" title="Вложил меньше">−</button><button class="lbtn" data-pt="1" title="Вложил больше">+</button>'}<button class="lbtn" data-a="center">К следующему</button></div>
    <svg class="tree" viewBox="${view.join(' ')}">${e}${c}</svg><div class="zm"><button class="lbtn" data-zoom=".7" title="Приблизить" aria-label="Приблизить">+</button><button class="lbtn" data-zoom="1.43" title="Отдалить" aria-label="Отдалить">−</button></div>
-   ${tg?`<h3 class="rule" data-tip="node:${DB.tree.route.find(x=>x[0]===tg)[1]}">Цель: ${esc(T.pass[tg].ru)}, ещё ${n} ${pl(n,'очко','очка','очков')}</h3>`:''}
+   ${tg?`<h3 class="rule" data-tip="node:${tg}">Цель: ${esc(nodeInfo(tg).n)}, ещё ${n} ${pl(n,'очко','очка','очков')}</h3>`:''}
    <div class="two">${q.slice(0,4).map((x,i)=>{const f=nodeInfo(x.n);return`<div class="ln" data-tip="node:${x.n}">${im(f.i,'ic r')}<div><span class="tag">${i<f0?'сейчас':(S.lvl+1+i-f0)+' уровень'}</span><b>${esc(f.n)}</b><span class="mu">${esc(f.d[0]||'')}</span></div></div>`}).join('')}</div>`}
 /* ---------- мышь в дереве ---------- */
 // плитка и крупный вид показывают одно и то же место, поэтому двигаем оба

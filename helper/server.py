@@ -5,6 +5,7 @@ import queue
 import re
 from http.server import BaseHTTPRequestHandler
 
+from builds import load_builds
 from config import DATA, PORT, WEB
 from learn import learn_mod
 from state import CLIENTS, LOCK, STATE
@@ -87,6 +88,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_file(os.path.join(DATA, *name.split("/")),
                            "application/json; charset=utf-8" if js else "image/webp",
                            "no-cache" if js else "max-age=604800")
+        elif path == "/builds":
+            body = json.dumps(load_builds(), ensure_ascii=False).encode("utf-8")
+            self.send_body(body, "application/json; charset=utf-8", "no-cache")
         elif path == "/events":
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")

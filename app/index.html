@@ -15,7 +15,7 @@
 <div id="veil"></div>
 <aside id="set" class="pan"><div class="row"><h2 style="flex:1">Настройки</h2><button class="lbtn" data-a="set">Закрыть</button></div>
  <h3>Размер шрифта</h3><div class="row"><button class="lbtn" data-fs="-1" aria-label="Меньше">A−</button><b id="fsv"></b><button class="lbtn" data-fs="1" aria-label="Больше">A+</button><button class="lbtn" data-fs="0">Обычный</button></div>
- <h3>Билд</h3><div class="row"><button class="lbtn" data-guide="pf">Следопыт, Взрывная смесь</button><button class="lbtn" data-guide="lich">Лич, Инфекция</button></div>
+ <h3>Билд</h3><div class="row" id="builds"></div>
  <h3>Уровень, если игра не подхватилась</h3><input type="number" id="lvl" min="1" max="100">
  <h3>Резисты не с вещей: огонь, холод, молния, хаос</h3><div class="row"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"></div>
  <h3>Шаги гайда</h3><div class="mu">уровень: тег: что сделать | зачем</div><textarea id="custom"></textarea><div class="row"><button class="lbtn" data-a="savecustom">Сохранить</button></div>
@@ -24,7 +24,9 @@
 <div id="tip" class="tip"></div>
 <script src="/app/src/core/util.js"></script>
 <script src="/app/src/core/weights.js"></script>
-<script src="/app/src/core/guides.js"></script>
+<script src="/app/src/core/gloss.js"></script>
+<script src="/app/src/core/build.js"></script>
+<script src="/app/src/core/steps.js"></script>
 <script src="/app/src/core/items.js"></script>
 <script src="/app/src/core/state.js"></script>
 <script src="/app/src/ui/icons.js"></script>

@@ -13,7 +13,7 @@ function applyState(st){
 async function start(){
   fs();
   if(location.protocol==='file:'){fetch('http://127.0.0.1:8765/',{mode:'no-cors'}).then(()=>location.replace('http://127.0.0.1:8765/')).catch(()=>{});warn('Запусти start.bat, страница откроется сама.');renderAll();return}
-  try{const[a,b,c,d]=await Promise.all(['items','skills','world','tree'].map(n=>fetch(`/data/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()})));DB={items:a,skills:b,world:c,tree:d}}
+  try{const[a,b,c,d,e]=await Promise.all(['data/items','data/skills','data/world','data/tree','builds'].map(n=>fetch(n==='builds'?'/builds':`/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()})));DB={items:a,skills:b,world:c,tree:d};loadBuilds(e)}
   catch{warn('Запущен старый помощник. Закрой его чёрное окно и открой start.bat заново.')}
   renderAll();const es=new EventSource('/events');
   es.onopen=()=>{helperOn=true;renderBar()};es.onerror=()=>{helperOn=false;renderBar()};

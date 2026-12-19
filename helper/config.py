@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WEB = os.path.join(ROOT, "app")
 DATA = os.path.join(ROOT, "data")
+BUILDS = os.path.join(ROOT, "builds")
 PORT = int(os.environ.get("POE2_PORT") or 8765)
 
 

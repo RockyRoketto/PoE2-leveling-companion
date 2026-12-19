@@ -6,11 +6,11 @@ function judge(it){
   let key=slot;if(slot==='Ring'){const a=S.gear['Ring 1'],b=S.gear['Ring 2'];key=!a?'Ring 1':!b?'Ring 2':score(a)<=score(b)?'Ring 1':'Ring 2'}
   if(OFF.includes(slot))key=OFF.find(x=>S.gear[x])||slot;
   const cur=S.gear[key],net=score(it)-(cur?score(cur):0)+resGain(it,key)*1.5*resK(),txt=it.lines.join();
-  const conc=S.arch==='flask'&&steps().some(s=>/^Explosive Concoction/.test(s.t)&&isDone(s));
+  const bw=slot==='Weapon'&&build.weapon,wc=bw&&WEAPON[bw.class];
   let big,c,can=true;const d=[];
   if(Object.values(S.gear).some(g=>g.lines&&g.lines.join()===txt))return{it,slot:key,c:'mu',big:'Уже надето',why:'',can:false};
-  if(S.arch==='flask'&&slot==='Weapon'&&conc){big='Не нужно';c='bad';d.push('Взрывная смесь работает с пустыми руками')}
-  else if(S.arch==='flask'&&slot==='Weapon'&&!/^(луки|bows)/.test(cls)){big='Не твоё';c='bad';d.push('Билду нужен лук')}
+  if(bw&&bw.until&&skillDone(bw.until)){big='Не нужно';c='bad';d.push(esc(loc(bw.why)))}
+  else if(wc&&!wc[0].test(cls)){big='Не твоё';c='bad';d.push(`Билду нужен ${wc[1]}`)}
   else if(need>S.lvl){big=`Рано, с ${need} уровня`;c=net>15?'ok':'mu';d.push(net>15?'Придержи, лучше текущего':'Текущее не хуже')}
   else if(!cur){big='Надевай';c='ok';d.push('Слот пустой')}
   else if(net>15){big='Надевай';c='ok'}else if(net<-15){big='Выкидывай';c='bad'}else{big='Примерно то же';c='mu'}
