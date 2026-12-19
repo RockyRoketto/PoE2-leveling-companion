@@ -2,7 +2,7 @@
 
 This project uses data from the following sources.
 
-- **Path of Building (PoB)**: MIT License. Its license text is kept with the data derived from it.
+- **Path of Building Community (PoE2)**: MIT License, see `data/LICENSE-pob.md`. Covers `data/gems.json`, `data/pro.json` and the armour, evasion, attribute and resistance formulas in `app/src/pro/calc.js`.
 - **Grinding Gear Games**: official data exports. Path of Exile is a trademark of Grinding Gear Games.
 - **poe2db**: localized game names.
 

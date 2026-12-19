@@ -1,9 +1,14 @@
 /* слева: что делать */
-#left{display:flex;flex-direction:column;padding:1.2rem 1.4rem;overflow:auto}
-.hero{display:flex;gap:1.1rem;align-items:center}.hero .ic{width:6rem;height:6rem}.hero h1{font-size:2.1rem;line-height:1.1}
-.kick{color:var(--gold);font-size:1.05rem}.why{font-size:1.1rem;margin:.8rem 0}.act{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
-.sec{border-top:1px solid #352a1c;margin-top:1rem;padding-top:.8rem}.sec h2{font-size:1.15rem;color:var(--gold);display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.5rem}.sec h2 span{font:.85rem "Segoe UI",sans-serif;color:var(--mu)}
-.ln{display:flex;gap:.7rem;align-items:center;margin:.4rem 0;width:100%}.ln .ic{width:2.6rem;height:2.6rem}.ln b{color:var(--pale);font-weight:600;display:block;line-height:1.2}.ln>div{min-width:0;flex:1}.ln .mu{font-size:.9rem;line-height:1.25;display:block}
-button.ln:hover b{color:#fff}.box{flex:none;width:1.3rem;height:1.3rem;border:1px solid var(--ln2);display:grid;place-items:center;font-size:.9rem;color:transparent;background:#090706}.got .box{color:var(--ok)}.got b{color:var(--mu);text-decoration:line-through}
-.why .gain{color:var(--ok)}.ln .lbtn{flex:none}.ln .tag{color:var(--gold);font-size:.85rem;display:block;line-height:1.2}
-.vs{display:grid;gap:.8rem}.vs h3{font-size:1.15rem;color:var(--gold)}.vs p{margin:.1rem 0 0}
+#left{display:flex;flex-direction:column;padding:4px;overflow:auto}
+.now{flex:none;position:relative;padding:1rem 1.5rem 1.1rem;background:radial-gradient(30rem 14rem at 5.5rem 4.5rem,#7a4d1d66,transparent 70%),linear-gradient(#2a1d1066,transparent);border-bottom:1px solid var(--ln)}
+.now:after{content:"";position:absolute;left:50%;bottom:-.32rem;width:.6rem;height:.6rem;transform:translateX(-50%) rotate(45deg);background:#1a140e;border:1px solid var(--gold)}
+.hero{display:flex;gap:1.3rem;align-items:center}.hero .ic{width:6.4rem;height:6.4rem;border:2px solid #c99f5c;box-shadow:0 0 0 3px #000,0 0 0 5px #6b5030,0 0 2.2rem #d9962f66}.hero h1{font-size:2.35rem;line-height:1.08;text-shadow:0 2px 8px #000}
+.kick{color:var(--gold);font-size:1.05rem}.why{font-size:1.12rem;line-height:1.35;margin:.7rem 0}.act{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}.now .gbtn{font-size:1.35rem;padding:.4rem 2rem}
+.sec{flex:none;margin:.6rem 1.4rem 0}.sec:last-child{margin-bottom:.5rem}.sec h2{font-size:1.15rem;color:var(--gold);display:flex;align-items:center;gap:.8rem;margin-bottom:.25rem}
+.sec h2:after,h3.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln2),transparent)}h3.rule{display:flex;align-items:center;gap:.8rem;color:var(--gold);font-size:1.15rem}
+.ln{display:flex;gap:.8rem;align-items:center;margin:.35rem 0;width:100%}.ln .ic{width:2.6rem;height:2.6rem}.ln b{color:var(--pale);font-weight:600;display:block;line-height:1.2}.ln>div{min-width:0;flex:1}.ln .mu{font-size:.9rem;line-height:1.25;display:block}
+button.ln:hover b{color:#fff}.box{flex:none;width:1.3rem;height:1.3rem;border:1px solid var(--ln2);display:grid;place-items:center;font-size:.9rem;color:transparent;background:var(--sunk);box-shadow:inset 0 1px 4px #000}button.ln:hover .box{border-color:var(--gold)}.got .box{color:var(--ok);border-color:#4c7a3e}.got b{color:var(--mu);text-decoration:line-through}
+.why .gain{color:var(--ok)}.ln .lbtn{flex:none}.ln .tag{color:var(--gold);font-size:.88rem;display:block;line-height:1.2}
+.soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0 1rem}
+.vs{columns:2;column-gap:1.8rem;padding:.2rem .3rem}.vs div{break-inside:avoid;margin-bottom:.9rem}.vs p{margin:.2rem 0 0;font-size:.98rem}
+

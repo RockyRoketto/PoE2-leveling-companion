@@ -5,14 +5,16 @@
 <link rel="stylesheet" href="/app/src/styles/left.css">
 <link rel="stylesheet" href="/app/src/styles/tabs.css">
 <link rel="stylesheet" href="/app/src/styles/bar-overlays.css">
+<link rel="stylesheet" href="/app/src/styles/pro.css">
 </head><body>
 <div id="warn"></div>
 <main><section class="pan" id="left"></section>
-<section class="pan" id="right"><nav class="tabs"><button data-tab="gear">Вещи</button><button data-tab="map">Карта</button><button data-tab="tree">Дерево</button><button data-tab="stat">Статы</button><button data-tab="vs">Отличия</button></nav><div id="tab"></div></section></main>
+<section class="pan" id="right"><nav class="tabs"><button data-tab="gear"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg>Вещи</button><button data-tab="map"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Карта</button><button data-tab="tree"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M10.500 11L7.500 8M13.500 11l3-3M6 4a2 2 0 1 0 .01 0M18 4a2 2 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0"/></svg>Дерево</button><button data-tab="stat"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Статы</button><button data-tab="vs"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3-3M20 16H5l3 3"/></svg>Отличия</button></nav><div id="tab"></div></section></main>
+<section id="pro"></section>
 <footer id="bar"></footer>
 <div id="veil"></div>
 <aside id="set" class="pan"><div class="row"><h2 style="flex:1">Настройки</h2><button class="lbtn" data-a="set">Закрыть</button></div>
- <h3>Шрифт</h3><div class="row"><button class="lbtn" data-fs="-1">A−</button><button class="lbtn" data-fs="0">Авто</button><button class="lbtn" data-fs="1">A+</button></div>
+ <h3>Размер шрифта</h3><div class="row"><button class="lbtn" data-fs="-1" aria-label="Меньше">A−</button><b id="fsv"></b><button class="lbtn" data-fs="1" aria-label="Больше">A+</button><button class="lbtn" data-fs="0">Обычный</button></div>
  <h3>Билд</h3><div class="row"><button class="lbtn" data-guide="pf">Следопыт, Взрывная смесь</button><button class="lbtn" data-guide="lich">Лич, Инфекция</button></div>
  <h3>Уровень, если игра не подхватилась</h3><input type="number" id="lvl" min="1" max="100">
  <h3>Резисты не с вещей: огонь, холод, молния, хаос</h3><div class="row"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"></div>
@@ -25,6 +27,7 @@
 <script src="/app/src/core/guides.js"></script>
 <script src="/app/src/core/items.js"></script>
 <script src="/app/src/core/state.js"></script>
+<script src="/app/src/ui/icons.js"></script>
 <script src="/app/src/core/guide.js"></script>
 <script src="/app/src/core/world.js"></script>
 <script src="/app/src/core/gems.js"></script>
@@ -39,4 +42,7 @@
 <script src="/app/src/ui/tips.js"></script>
 <script src="/app/src/ui/events.js"></script>
 <script src="/app/src/ui/link.js"></script>
+<script src="/app/src/pro/calc.js"></script>
+<script src="/app/src/pro/pro.js"></script>
+<script src="/app/src/pro/layout.js"></script>
 </body></html>

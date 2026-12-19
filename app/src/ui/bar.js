@@ -2,10 +2,11 @@
 const skLvl=k=>Math.max(DB.skills[k].lv||1,steps().find(s=>s.t.includes(k))?.lvl||1);
 function renderBar(){
   const t=totals(),z=Z()[zoneId()];
-  $('#bar').innerHTML=`<div class="lv"><b>${S.lvl}</b><div>${esc(S.name||'Жду игру')}<small>${[S.cls,z?z.n:S.zone,z&&(z.t?'город':`враги ${z.l} ур.`)].filter(Boolean).map(esc).join(', ')}</small></div></div>
-   <div class="sk">${(BUILD[S.arch]||[]).filter(k=>DB.skills[k]).map(k=>{const l=skLvl(k),h=S.have[k];return`<button class="${h?'has':l>S.lvl?'no':''}" data-skill="${esc(k)}" aria-label="${esc(DB.skills[k].ru)}" aria-pressed="${!!h}" data-tip="skill:${k}">${im(DB.skills[k].i,'')}${h?'<i>✓</i>':l>S.lvl?`<span>${l}</span>`:''}</button>`}).join('')}</div>
-   <div class="rs">${RES.map(k=>`<span style="color:var(--${k})" title="${LBL[k]}">${t[k]}%</span>`).join('')}</div><button class="lbtn" data-a="set"><i class="dot ${helperOn?(gameOn?'on':'wait'):''}" title="${helperOn?(gameOn?'Игра подключена':'Жду игру'):'Помощник не запущен'}"></i> Настройки</button>`}
+  $('#bar').innerHTML=`<div class="lv"><b>${S.lvl}</b><div>${esc(S.name||'Жду игру')}<small>${[z?z.n:S.zone||S.cls,z&&(z.t?'город':`враги ${z.l} ур.`)].filter(Boolean).map(esc).join(', ')}</small></div></div>
+   <div class="sk">${(BUILD[S.arch]||[]).filter(k=>DB.skills[k]).map(k=>{const l=skLvl(k),h=S.have[k];return`<button class="${h?'has':l>S.lvl?'no':''}" data-skill="${esc(k)}" aria-label="${esc(DB.skills[k].ru)}" aria-pressed="${!!h}" data-tip="skill:${k}">${im(DB.skills[k].i,'')}${h?'<i>✓</i>':l>S.lvl?`<span>${l} ур</span>`:''}</button>`}).join('')}</div>
+   <div class="rs">${RES.map(k=>`<span style="color:var(--${k})" title="${LBL[k]}">${t[k]}%</span>`).join('')}</div>${proReady?`<div class="seg">${[['simple','Простой'],['pro','Про']].map(([k,n])=>`<button class="${isPro()===(k==='pro')?'on':''}" data-mode="${k}">${n}</button>`).join('')}</div>`:''}<button class="lbtn" data-a="set"><i class="dot ${helperOn?(gameOn?'on':'wait'):''}" title="${helperOn?(gameOn?'Игра подключена':'Жду игру'):'Помощник не запущен'}"></i> Настройки</button>`}
 const TABS={gear:tGear,map:tMap,tree:tTree,stat:tStat,vs:tVs};
-function renderTab(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));$('#tab').innerHTML=(TABS[S.tab]||tGear)()}
+let proReady=false;const isPro=()=>proReady&&S.mode==='pro';
+function renderTab(){if(isPro()){renderPro();return}document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));$('#tab').innerHTML=(TABS[S.tab]||tGear)()}
 function hideTip(){$('#tip').style.display='none';$('#tip').k=''}
-function renderAll(){renderLeft();renderTab();renderBar();$('#lvl').value=S.lvl;hideTip()}
+function renderAll(){document.body.classList.toggle('pro',isPro());fs();if(isPro()){$('#tab').innerHTML='';$('#left').innerHTML=''}else{$('#pro').innerHTML='';renderLeft()}renderTab();renderBar();$('#lvl').value=S.lvl;hideTip()}
