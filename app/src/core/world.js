@@ -1,0 +1,20 @@
+/* ---------- локация ---------- */
+const Z=()=>DB.world.zones;
+function zoneId(){if(Z()[S.areaId])return S.areaId;return Object.keys(Z()).find(i=>Z()[i].n===S.zone&&(S.area==null||Z()[i].t||Z()[i].l===S.area))||null}
+const perm=z=>z.o.map(o=>({n:o.n,k:o.k,r:o.r.map(x=>x.replace(/^два /,'2 ').replace(/оч(ка|ки) пассивных умений для набора оружия/i,'очка пассивок для оружия').replace('Разблокирован верстак для разборки','Верстак для разборки')).filter(x=>/сопротивл|духа|здоров|очк|верстак|Лютня|Реликви/i.test(x)&&!/^Разбит/.test(x))})).filter(o=>o.r.length);
+const main=a=>Object.entries(Z()).filter(([i,z])=>z.a===a&&!z.t&&/^G\d/.test(i)).sort((x,y)=>x[1].l-y[1].l).map(x=>x[0]);
+const curAct=()=>{const z=Z()[zoneId()];return z?z.a:Math.max(1,...S.seen.map(i=>Z()[i]?.a||1))};
+function nextZone(){for(let i=curAct();i<=6;i++){const n=main(i).find(x=>!S.seen.includes(x)&&x!==zoneId());if(n)return n}}
+const verb=o=>/Boss/.test(o.k||Object.values(Z()).flatMap(z=>z.o).find(x=>x.n===o.n)?.k||'')?'Убей':'Найди';
+const bonus=(id,o,full)=>{const k='b|'+id+'|'+o.n;return`<button class="ln ${S.got[k]?'got':''}" data-got="${esc(k)}"><span class="box">✓</span><div><b>${esc(o.r.join(', '))}</b><span class="mu">${verb(o)}: ${esc(o.n+(full?', '+Z()[id].n:''))}</span></div></button>`};
+
+/* ---------- дерево ---------- */
+const seq=()=>S.arch==='flask'&&DB.tree?DB.tree.route.flatMap(r=>r[2].map(n=>({n,t:r[0]}))):[];
+// помощник присылает вкачанное из лога игры; без него считаем по уровню
+const auto=()=>Array.isArray(S.alloc)&&!!DB.tree?.ids;
+const owned=()=>auto()?new Set(S.alloc.map(x=>DB.tree.ids[x]).filter(Boolean)):new Set(seq().slice(0,Math.max(0,Math.min(seq().length,S.lvl-2+S.ptOff))).map(x=>x.n));
+const rest=()=>{const o=owned();return seq().filter(x=>!o.has(x.n))};
+const spent=()=>auto()?S.alloc.filter(x=>!/ascend/i.test(x)).length:owned().size;
+const free=()=>S.lvl<2?0:auto()?Math.max(S.lvl-1-spent(),S.fresh?0:1):Math.max(0,S.lvl-1-spent());
+const clean=d=>d.filter(x=>!/^Копейщица:/.test(x)); // бонусы другого класса
+function nodeInfo(n){const i=DB.tree.info[n];return i&&{...i,d:clean(i.d)}}

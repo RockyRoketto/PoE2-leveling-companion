@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>PoE2 помощник</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/app/src/styles/base.css">
+<link rel="stylesheet" href="/app/src/styles/left.css">
+<link rel="stylesheet" href="/app/src/styles/tabs.css">
+<link rel="stylesheet" href="/app/src/styles/bar-overlays.css">
+</head><body>
+<div id="warn"></div>
+<main><section class="pan" id="left"></section>
+<section class="pan" id="right"><nav class="tabs"><button data-tab="gear">Вещи</button><button data-tab="map">Карта</button><button data-tab="tree">Дерево</button><button data-tab="stat">Статы</button><button data-tab="vs">Отличия</button></nav><div id="tab"></div></section></main>
+<footer id="bar"></footer>
+<div id="veil"></div>
+<aside id="set" class="pan"><div class="row"><h2 style="flex:1">Настройки</h2><button class="lbtn" data-a="set">Закрыть</button></div>
+ <h3>Шрифт</h3><div class="row"><button class="lbtn" data-fs="-1">A−</button><button class="lbtn" data-fs="0">Авто</button><button class="lbtn" data-fs="1">A+</button></div>
+ <h3>Билд</h3><div class="row"><button class="lbtn" data-guide="pf">Следопыт, Взрывная смесь</button><button class="lbtn" data-guide="lich">Лич, Инфекция</button></div>
+ <h3>Уровень, если игра не подхватилась</h3><input type="number" id="lvl" min="1" max="100">
+ <h3>Резисты не с вещей: огонь, холод, молния, хаос</h3><div class="row"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"></div>
+ <h3>Шаги гайда</h3><div class="mu">уровень: тег: что сделать | зачем</div><textarea id="custom"></textarea><div class="row"><button class="lbtn" data-a="savecustom">Сохранить</button></div>
+ <h3>Проверить предмет текстом</h3><textarea id="itemIn" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="check">Оценить</button></div>
+ <h3>Журнал</h3><div id="log"></div></aside>
+<div id="tip" class="tip"></div>
+<script src="/app/src/core/util.js"></script>
+<script src="/app/src/core/weights.js"></script>
+<script src="/app/src/core/guides.js"></script>
+<script src="/app/src/core/items.js"></script>
+<script src="/app/src/core/state.js"></script>
+<script src="/app/src/core/guide.js"></script>
+<script src="/app/src/core/world.js"></script>
+<script src="/app/src/core/gems.js"></script>
+<script src="/app/src/ui/left.js"></script>
+<script src="/app/src/ui/gear.js"></script>
+<script src="/app/src/ui/map.js"></script>
+<script src="/app/src/ui/tree.js"></script>
+<script src="/app/src/ui/vs.js"></script>
+<script src="/app/src/ui/stat.js"></script>
+<script src="/app/src/ui/bar.js"></script>
+<script src="/app/src/ui/verdict.js"></script>
+<script src="/app/src/ui/tips.js"></script>
+<script src="/app/src/ui/events.js"></script>
+<script src="/app/src/ui/link.js"></script>
+</body></html>

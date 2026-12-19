@@ -1,0 +1,9 @@
+/* слева: что делать */
+#left{display:flex;flex-direction:column;padding:1.2rem 1.4rem;overflow:auto}
+.hero{display:flex;gap:1.1rem;align-items:center}.hero .ic{width:6rem;height:6rem}.hero h1{font-size:2.1rem;line-height:1.1}
+.kick{color:var(--gold);font-size:1.05rem}.why{font-size:1.1rem;margin:.8rem 0}.act{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+.sec{border-top:1px solid #352a1c;margin-top:1rem;padding-top:.8rem}.sec h2{font-size:1.15rem;color:var(--gold);display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.5rem}.sec h2 span{font:.85rem "Segoe UI",sans-serif;color:var(--mu)}
+.ln{display:flex;gap:.7rem;align-items:center;margin:.4rem 0;width:100%}.ln .ic{width:2.6rem;height:2.6rem}.ln b{color:var(--pale);font-weight:600;display:block;line-height:1.2}.ln>div{min-width:0;flex:1}.ln .mu{font-size:.9rem;line-height:1.25;display:block}
+button.ln:hover b{color:#fff}.box{flex:none;width:1.3rem;height:1.3rem;border:1px solid var(--ln2);display:grid;place-items:center;font-size:.9rem;color:transparent;background:#090706}.got .box{color:var(--ok)}.got b{color:var(--mu);text-decoration:line-through}
+.why .gain{color:var(--ok)}.ln .lbtn{flex:none}.ln .tag{color:var(--gold);font-size:.85rem;display:block;line-height:1.2}
+.vs{display:grid;gap:.8rem}.vs h3{font-size:1.15rem;color:var(--gold)}.vs p{margin:.1rem 0 0}

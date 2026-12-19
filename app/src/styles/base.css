@@ -1,0 +1,16 @@
+:root{--bg:#0b0908;--pan2:#1e1813;--ln:#4a3a26;--ln2:#8a6a3c;--gold:#d9b06c;--pale:#f3e3c0;--tx:#ddd2bf;--mu:#a39780;--ok:#7fc46a;--bad:#e8806c;--warn:#e3b64f;
+--magic:#8f96ff;--rare:#f2e36b;--uniq:#d98245;--fire:#e0654a;--cold:#5fa8e2;--lightning:#dcc440;--chaos:#b778dc;--disp:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+*{box-sizing:border-box}html{font-size:16px}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:radial-gradient(70% 60% at 30% 25%,#2a1c10,transparent),var(--bg);color:var(--tx);font:1rem/1.4 "Segoe UI",sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0;text-align:left}
+input,textarea,select{background:#090706;border:1px solid var(--ln);padding:.3rem .5rem}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--pale);outline-offset:1px}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;color:var(--pale);text-wrap:balance}
+*{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+.mu{color:var(--mu)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.pan{background:linear-gradient(#1b1612,#110e0b);border:1px solid var(--ln);box-shadow:inset 0 0 0 3px #0b0908,inset 0 0 0 4px #352a1c;min-width:0;min-height:0}
+.ic{flex:none;display:block;object-fit:contain;background:#080605;border:1px solid var(--ln2);box-shadow:0 0 0 2px #000}.ic.r{border-radius:50%}
+.gbtn{background:linear-gradient(#6b4a20,#3f2a11);border:1px solid var(--gold);color:#fff3d8;font:1.25rem var(--disp);padding:.4rem 1.4rem;text-align:center}.gbtn:hover{background:linear-gradient(#845c29,#523716)}
+.lbtn{border:1px solid var(--ln);background:var(--pan2);padding:.35rem .8rem;color:var(--pale)}.lbtn:hover,.lbtn.on{border-color:var(--gold)}
+#warn{display:none;flex:none;padding:.6rem 1rem;background:#4a2a10;color:#ffe6bd;border-bottom:1px solid var(--gold)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:.8rem;padding:.8rem .8rem .5rem}

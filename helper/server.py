@@ -1,0 +1,116 @@
+"""Локальный HTTP-сервер: страница, данные, поток событий."""
+import json
+import os
+import queue
+import re
+from http.server import BaseHTTPRequestHandler
+
+from config import DATA, PORT, WEB
+from learn import learn_mod
+from state import CLIENTS, LOCK, STATE
+
+RE_DATA = re.compile(r"^/data/(?:icons/)?[A-Za-z0-9_-]+\.(?:webp|json)$")
+# только исходники страницы из app/src, без ".." (точка допустима лишь в расширении)
+RE_ASSET = re.compile(r"^/app/src/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.(?:js|css)$")
+ASSET_TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def host_ok(self):
+        host = (self.headers.get("Host") or "").split(":")[0]
+        return host in ("127.0.0.1", "localhost")
+
+    def send_body(self, body, ctype, cache):
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", cache)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_file(self, path, ctype, cache):
+        try:
+            with open(path, "rb") as f:
+                body = f.read()
+        except OSError:
+            self.send_error(404)
+            return
+        self.send_body(body, ctype, cache)
+
+    def do_POST(self):
+        origins = ("http://127.0.0.1:%d" % PORT, "http://localhost:%d" % PORT)
+        if not self.host_ok() or self.headers.get("Origin") not in origins:
+            self.close_connection = True
+            self.send_error(403)
+            return
+        if self.path.split("?")[0] != "/learn":
+            self.close_connection = True
+            self.send_error(404)
+            return
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 8192:
+            self.close_connection = True
+            self.send_error(413)
+            return
+        try:
+            data = json.loads(self.rfile.read(n).decode("utf-8"))
+            for line in list(data.get("lines", []))[:40]:
+                learn_mod(str(line)[:200])
+        except Exception:
+            self.close_connection = True
+            self.send_error(400)
+            return
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self):
+        if not self.host_ok():
+            self.send_error(403)
+            return
+        path = self.path.split("?")[0]
+        if path in ("/", "/index.html"):
+            self.send_file(os.path.join(WEB, "index.html"), "text/html; charset=utf-8", "no-cache")
+        elif RE_ASSET.match(path):
+            rel = path[len("/app/"):]
+            ext = os.path.splitext(rel)[1]
+            self.send_file(os.path.join(WEB, *rel.split("/")), ASSET_TYPES[ext], "no-cache")
+        elif RE_DATA.match(path):
+            # только свои картинки и базы из папки data, без подпапок и ".."
+            name = path[len("/data/"):]
+            js = name.endswith(".json")
+            self.send_file(os.path.join(DATA, *name.split("/")),
+                           "application/json; charset=utf-8" if js else "image/webp",
+                           "no-cache" if js else "max-age=604800")
+        elif path == "/events":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "keep-alive")
+            self.end_headers()
+            q = queue.Queue()
+            with LOCK:
+                CLIENTS.append(q)
+            try:
+                self.wfile.write(("event: state\ndata: %s\n\n" % json.dumps(STATE, ensure_ascii=False)).encode("utf-8"))
+                self.wfile.flush()
+                while True:
+                    try:
+                        msg = q.get(timeout=15)
+                    except queue.Empty:
+                        msg = ": ping\n\n"
+                    self.wfile.write(msg.encode("utf-8"))
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                pass
+            finally:
+                with LOCK:
+                    if q in CLIENTS:
+                        CLIENTS.remove(q)
+        else:
+            self.send_error(404)
