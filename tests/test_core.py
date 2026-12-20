@@ -5,13 +5,17 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ["app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "tests/core_tests.js"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from pob_fixture import make_pob  # noqa: E402
+SCRIPTS = ["app/src/core/util.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/import.js", "tests/core_tests.js"]
 
 
 def browsers():
@@ -29,7 +33,7 @@ def run(browser):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         html = Path(tmp) / "core.html"
         html.write_text(page(), encoding="utf-8")
-        out = subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
+        out = subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=20000",
                               "--user-data-dir=" + os.path.join(tmp, "profile"), "--dump-dom", html.as_uri()],
                              capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
     m = re.search(r"@@([A-Za-z0-9+/=]+)@@", out)
@@ -41,8 +45,10 @@ def read(rel):
 
 
 def page():
-    fx = {"builds": {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "builds").glob("*.json")},
-          "tree": json.loads(read("data/tree.json")),
+    builds = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "builds").glob("*.json")}
+    tree, gems = json.loads(read("data/tree.json")), json.loads(read("data/gems.json"))
+    fx = {"builds": builds, "tree": tree, "gems": gems,
+          "pob": make_pob(builds["pathfinder-explosive-concoction"], gems, tree),
           "pathfinder": read("tests/fixtures/pathfinder.txt").strip(),
           "lich": read("tests/fixtures/lich.txt").strip()}
     js = ["const FX=" + json.dumps(fx) + ";"] + [read(s) for s in SCRIPTS]

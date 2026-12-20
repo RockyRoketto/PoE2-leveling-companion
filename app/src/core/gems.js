@@ -1,5 +1,4 @@
 /* ---------- выпал камень: что с ним делать ---------- */
-const GEM_REQ=[0,0,3,6,10,14,18,22,26,31,36,41,46,52,58,64,66,72,78,84,90]; // уровень камня -> уровень персонажа
 const GEM_IC={skill:'uncutskillgem',sup:'uncutsupportgem',spirit:'uncutskillgembuff'},GEM_RU={skill:'Камень умения',sup:'Камень поддержки',spirit:'Камень духа'};
 const gemMin=k=>skillOf(k)?.source?.gem||0; // с какого уровня камня доступно умение
 const gl=k=>S.gl[k]||gemMin(k);

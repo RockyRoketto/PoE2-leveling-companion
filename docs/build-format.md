@@ -40,3 +40,29 @@ A `gem` note that lists `skills` replaces the generated steps of these skills, `
 ## Steps
 
 `buildSteps` turns a build into steps sorted by level: the ascendancy, then skills, then notes. `buildRoute` turns `passives` into the order of single nodes.
+
+## Importers
+
+`app/src/core/import.js`. `importAny(text, ctx)` takes whatever was pasted and returns `{build, warns}` or `{error}`. `ctx` is `{gems, tree}`, the data files `gems.json` and `tree.json`. Errors: `empty`, `link`, `decode`, `xml`, `poe1`, `noskills`, `json`, `invalid` (with `errors`, the list from `validateBuild`).
+
+- **JSON**: a build of this format, a code fence or BOM around it is fine. Goals outside the tree are reported.
+- **PoB code** (Path of Building for PoE 2): base64url + zlib, or the XML itself. Read from the active skill set and the active tree spec: class, ascendancy, skill groups (the first active gem of a group gets its supports), the main group, allocated nodes.
+
+What a PoB import has to guess, each one is a `warns` entry:
+
+| Code | Meaning |
+|---|---|
+| `levels` | skill levels are the character level at which the gem (its `tier`) can be cut, not a guide's level; `source.gem` is set to the tier |
+| `asclevel` | the ascendancy has no level, so it makes no step |
+| `treeclass` | passives are skipped: `data/tree.json` covers only the start area of Ranger and Huntress (`TREE_CLASSES`), a route for another class would be made up |
+| `nopassives` | no allocated node is in the tree |
+| `granted` | weapon attacks and skills from items (any group with a `source`) are skipped |
+| `detour` | notables not connected to the root through allocated nodes, their goals have no `path` and the route finds one |
+| `added` | nodes the route takes that the player did not allocate (because of `detour`) |
+| `loose` | allocated small nodes not connected to the root, left out |
+| `dropped` | allocated nodes that are not in `data/tree.json` (ascendancy nodes, or areas the data does not cover), left out |
+| `unknowngems` | names not in `gems.json`, kept as they are |
+| `lost` | passive goals the tree cannot reach |
+
+PoB keeps no order of taking nodes. The importer walks the allocated nodes from the root: notables and keystones first, nearer first, then the small nodes left over. Edit `passives` by hand if you want another order.
+

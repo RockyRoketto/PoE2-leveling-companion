@@ -1,6 +1,8 @@
 /* Core tests, run in a headless browser by test_core.py. FX holds builds, data and fixtures */
-const RESULT=[];
-const test=(name,fn)=>{try{fn();RESULT.push([name,''])}catch(e){RESULT.push([name,String(e&&e.message||e)])}};
+const RESULT=[],PENDING=[];
+// тест может вернуть промис: страница дожидается всех перед выводом
+const test=(name,fn)=>{const done=e=>RESULT.push([name,e?String(e&&e.message||e):'']);
+  try{const r=fn();if(r&&r.then)PENDING.push(r.then(()=>done(),done));else done()}catch(e){done(e)}};
 const eq=(a,b,m='')=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw Error(`${m} got ${x?.slice(0,400)} want ${y?.slice(0,400)}`)};
 const PF=FX.builds['pathfinder-explosive-concoction'],LICH=FX.builds['lich-contagion'];
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -40,6 +42,78 @@ bad('unknown weights',b=>b.weights='x','weights');
 bad('a null skill',b=>b.skills[0]=null,'skills[0]');
 test('garbage does not throw',()=>{for(const x of[null,1,'x',[],{},{format:1},{format:1,skills:{},notes:5,passives:[null],ascendancy:null,weapon:null}])if(!validateBuild(x).length)throw Error('accepted '+JSON.stringify(x))});
 
+/* ---------- importers: FX.pob is made by test_core.py from the pathfinder build ---------- */
+const CTX={gems:FX.gems,tree:FX.tree},POB=FX.pob;
+const names=b=>b.skills.map(s=>s.id);
+test('pob code decodes to the xml',async()=>eq(await pobDecode(POB.code),POB.xml));
+test('pob code survives padding and line breaks',async()=>{const c=POB.code.replace(/=+$/,'');eq(await pobDecode(c.replace(/(.{40})/g,'$1\n')),POB.xml)});
+test('pob import gives a valid build',()=>{const r=pobToBuild(POB.xml,CTX);eq(r.error,undefined);eq(validateBuild(r.build,{weights:IMPORT_WEIGHTS()}),[]);
+  eq([r.build.class,r.build.ascendancy],['Ranger',{id:'Pathfinder'}])});
+test('pob import keeps skills, links and the main button',()=>{const b=pobToBuild(POB.xml,CTX).build;
+  eq(names(b),names(PF));eq(b.skills.filter(s=>s.main).map(s=>s.id),['Escape Shot']);
+  eq(b.skills.map(s=>s.supports||[]),PF.skills.map(s=>POB.linked[s.id]||[]));eq(b.weights,'ranged')});
+test('pob import takes the main group from the file',()=>{const b=pobToBuild(POB.xml.replace('mainSocketGroup="1"','mainSocketGroup="2"'),CTX).build;
+  eq(b.skills.filter(s=>s.main).map(s=>s.id),[PF.skills[1].id])});
+test('pob import gives a complete connected route over the same nodes',()=>{const b=pobToBuild(POB.xml,CTX).build,r=buildRoute(b,FX.tree);
+  eq(r.lost,[]);eq(r.seq.map(x=>x.n).sort((x,y)=>x-y),POB.route);
+  const own=new Set([FX.tree.root]);for(const{n}of r.seq){if(!FX.tree.edges.some(([x,y])=>x===n&&own.has(y)||y===n&&own.has(x)))throw Error('gap at '+n);own.add(n)}});
+test('pob import is the same for any node order',()=>{const q=n=>POB.xml.replace(/nodes="[^"]*"/,`nodes="${n}"`),a=POB.nodes.slice().reverse().join(',');
+  eq(pobToBuild(q(a),CTX).build.passives,pobToBuild(POB.xml,CTX).build.passives)});
+test('pob import reports what it guessed or lost',()=>{const r=pobToBuild(POB.xml,CTX);
+  eq(r.warns.map(w=>w.code),['levels','asclevel','granted','dropped']);eq(r.warns.find(w=>w.code==='dropped').n,1)});
+test('pob import without a tree still gives skills',()=>{const r=pobToBuild(POB.xml.replace(/nodes="[^"]*"/,'nodes=""'),CTX);
+  eq(r.build.passives,undefined);eq(r.warns.some(w=>w.code==='nopassives'),true)});
+test('pob import names gems that are not in the data',()=>{const r=pobToBuild(POB.xml.replace(POB.snipe,'<Gem nameSpec="Nope" skillId="NopePlayer" gemId="Metadata/X" level="1" enabled="true"/>'),CTX);
+  eq(r.warns.find(w=>w.code==='unknowngems').names,['Nope'])});
+for(const[name,xml,want]of[['an old PoB file','<PathOfBuilding><Build className="Ranger"/></PathOfBuilding>','poe1'],['broken xml','<a><b></a>','xml'],
+  ['an unknown root','<x/>','xml'],['a build without skills','<PathOfBuilding2><Build className="Monk"/></PathOfBuilding2>','noskills']])
+  test('pob import rejects '+name,()=>eq(pobToBuild(xml,CTX).error,want));
+test('importAny recognises code, xml, json and junk',async()=>{
+  eq((await importAny(POB.code,CTX)).build.class,'Ranger');eq((await importAny('  '+POB.xml,CTX)).build.class,'Ranger');
+  eq((await importAny(JSON.stringify(PF),CTX)).build.name,PF.name);
+  for(const[t,e]of[['','empty'],['  ','empty'],['https://pobb.in/abc','link'],['AAAAAAAA','decode'],['not a code!','decode'],['{oops','json'],['{"format":1}','invalid']])eq((await importAny(t,CTX)).error,e,t)});
+test('json import takes a fenced file with a BOM and reports lost goals',()=>{
+  const b=clone(PF);b.passives.push({to:999999});const r=importJson('\uFEFF```json\n'+JSON.stringify(b)+'\n```',CTX);
+  eq(r.build.name,PF.name);eq(r.warns,[{code:'lost',n:1}])});
+test('json import reports the reasons',()=>{const b=clone(PF);b.skills[0].level=0;const r=importJson(JSON.stringify(b),CTX);
+  eq(r.error,'invalid');eq(r.errors.some(x=>x.startsWith('skills[0].level')),true)});
+test('bundled builds import without warnings',()=>{for(const b of Object.values(FX.builds))eq(importJson(JSON.stringify(b),CTX).warns,[])});
+
+/* ---------- importer branches, one small PoB file each ---------- */
+const dg=n=>FX.gems.find(g=>g.name===n);
+const G=(n,on=true)=>`<Gem nameSpec="${n}" skillId="${dg(n).effect}" gemId="x" enabled="${on}"/>`;
+const GR=(gems,a='enabled="true"')=>`<Skill ${a}>${gems.join('')}</Skill>`;
+const DOC=o=>`<PathOfBuilding2><Build className="${o.cls||'Ranger'}" ascendClassName="None" mainSocketGroup="${o.main||1}"/><Skills activeSkillSet="${o.set||1}">${o.skills||''}</Skills><Tree activeSpec="${o.spec||1}">${o.tree||''}</Tree></PathOfBuilding2>`;
+const imp=o=>pobToBuild(DOC(o),CTX),spec=n=>`<Spec nodes="${n.join(',')}"/>`;
+const mains=r=>r.build.skills.filter(s=>s.main).map(s=>s.id),codes=r=>r.warns.map(w=>w.code);
+test('pob skill levels follow the gem tier',()=>{const r=imp({skills:[GR([G('Escape Shot')]),GR([G('Snipe')]),GR([G('Ice Shot')]),GR([G('Elemental Weakness')]),GR([G('Explosive Concoction')])]});
+  eq(r.build.skills.map(s=>[s.level,s.source?.gem]),[[1,1],[6,3],[14,5],[22,7],[1,undefined]])});
+test('pob supports go to the first active gem of a group only',()=>{const r=imp({skills:GR([G('Escape Shot'),G('Snipe'),G('Ice Bite I'),G('Cold Attunement'),G('Ice Bite I')])});
+  eq(r.build.skills.map(s=>[s.id,s.supports]),[['Escape Shot',['Ice Bite I','Cold Attunement']],['Snipe',undefined]])});
+test('pob skips disabled groups and gems',()=>{const r=imp({skills:GR([G('Snipe')],'enabled="false"')+GR([G('Escape Shot'),G('Ice Shot',false),G('Ice Bite I',false)])});
+  eq(r.build.skills.map(s=>[s.id,s.supports]),[['Escape Shot',undefined]])});
+test('pob main skill follows mainSocketGroup and mainActiveSkill',()=>{const sk=GR([G('Escape Shot'),G('Snipe')],'enabled="true" mainActiveSkill="2"')+GR([G('Ice Shot')]);
+  eq(mains(imp({skills:sk,main:1})),['Snipe']);eq(mains(imp({skills:sk,main:2})),['Ice Shot'])});
+test('pob main falls back to the first skill when its group is off',()=>{
+  eq(mains(imp({skills:GR([G('Snipe')],'enabled="false"')+GR([G('Ice Shot')]),main:1})),['Ice Shot'])});
+test('pob reads the active skill set',()=>{const sk=`<SkillSet id="1">${GR([G('Snipe')])}</SkillSet><SkillSet id="2">${GR([G('Ice Shot')])}</SkillSet>`;
+  eq(names(imp({skills:sk,set:2}).build),['Ice Shot']);eq(names(imp({skills:sk,set:1}).build),['Snipe'])});
+test('pob reads the active tree spec',()=>{const a=PF.passives[0].path,b=[a[0]],t=spec(a)+spec(b),sk=GR([G('Snipe')]);
+  eq(imp({skills:sk,tree:t,spec:1}).build.passives.at(-1).to,a.at(-1));eq(imp({skills:sk,tree:t,spec:2}).build.passives,[{to:a[0],path:[a[0]]}])});
+test('pob weapon attacks and item skills are not gems to learn',()=>{
+  const r=imp({skills:GR([G('Bow Shot')],'enabled="true" source="Default Attack"')+GR([G('Escape Shot')]),main:2});
+  eq(names(r.build),['Escape Shot']);eq(mains(r),['Escape Shot']);eq(r.warns.find(w=>w.code==='granted').n,1)});
+test('pob same skill in two groups is one skill',()=>{const r=imp({skills:GR([G('Snipe'),G('Ice Bite I')])+GR([G('Snipe'),G('Cold Attunement')])});
+  eq(r.build.skills.map(s=>[s.id,s.supports]),[['Snipe',['Ice Bite I']]])});
+test('pob passives of another class are not made up',()=>{const r=imp({cls:'Witch',skills:GR([G('Snipe')]),tree:spec(PF.passives[0].path)});
+  eq(r.build.passives,undefined);eq(codes(r).includes('treeclass'),true);eq(codes(r).includes('nopassives'),false);eq(names(r.build),['Snipe'])});
+test('pob notable cut off from the root is reported with the nodes added',()=>{const to=PF.passives[0].to,r=imp({skills:GR([G('Snipe')]),tree:spec([to])});
+  eq(r.build.passives,[{to}]);eq(r.warns.find(w=>w.code==='detour').n,1);
+  eq(r.warns.find(w=>w.code==='added').n,buildRoute(r.build,FX.tree).seq.length-1)});
+test('pob small node cut off from the root is loose',()=>{const n=PF.passives[0].path[1];eq(FX.tree.nodes[n][2],0);
+  const r=imp({skills:GR([G('Snipe')]),tree:spec([n])});eq(codes(r),['levels','nopassives','loose']);eq(r.build.passives,undefined)});
+test('pob complete route has nothing added',()=>eq(pobToBuild(POB.xml,CTX).warns.some(w=>w.code==='added'),false));
+
 // plain ascii, so the dump survives any code page
-document.body.innerHTML='<pre id="out"></pre>';
-document.getElementById('out').textContent='@@'+btoa(encodeURIComponent(JSON.stringify(RESULT)))+'@@';
+Promise.all(PENDING).then(()=>{document.body.innerHTML='<pre id="out"></pre>';
+  document.getElementById('out').textContent='@@'+btoa(encodeURIComponent(JSON.stringify(RESULT)))+'@@'});
