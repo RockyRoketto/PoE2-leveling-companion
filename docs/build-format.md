@@ -11,7 +11,7 @@ Texts are either a string or `{"ru": "...", "en": "..."}`, one language is enoug
 | `class` | yes | English class name |
 | `ascendancy` | no | `id`, `level`, `title`, `why`, `icon`. Without `level` it makes no step |
 | `weights` | no | item scoring profile: `melee`, `ranged`, `spell`, `flask`, `minion` |
-| `weapon` | no | `class` (`bow`, `crossbow`, `wand`, `staff`, `sceptre`, `spear`, `mace`), `until`: skill after which weapons are not needed, `why` |
+| `weapon` | no | `class` (`bow`, `crossbow`, `wand`, `staff`, `sceptre`, `spear`, `mace`, `quarterstaff`, `talisman`), `until`: skill after which weapons are not needed, `why` |
 | `skills` | yes | list, see below |
 | `passives` | no | goals in order: `to` is the target node, `path` is the way to it, ending with the target. Without `path`, or if the tree has changed, the shortest way is found |
 | `notes` | no | list, see below |

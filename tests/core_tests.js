@@ -149,8 +149,6 @@ test('lines the calculators read are in russian',()=>{const n=num(T.en).find(n=>
   eq(lineRu('12% increased Attack Damage'),'12% увеличение урона от атак');eq(lineRu('12% increased Attack Damage while moving'),'12% increased Attack Damage while moving')});
 
 // plain ascii, so the dump survives any code page
-Promise.all(PENDING).then(()=>{document.body.innerHTML='<pre id="out"></pre>';
-  document.getElementById('out').textContent='@@'+btoa(encodeURIComponent(JSON.stringify(RESULT)))+'@@'});
 
 /* ---------- i18n ---------- */
 const withLang=(l,fn)=>{const was=I18N.lang;I18N.lang=l;try{return fn()}finally{I18N.lang=was}};

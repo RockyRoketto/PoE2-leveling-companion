@@ -11,6 +11,7 @@ A leveling helper for Path of Exile 2. Load a build and play: the app reads `Cli
 - Two interface modes: **Simple** (only the next step) and **Pro** (gem requirements, tags, item stats, passive route).
 - Compact window: a single card for a second monitor.
 - Build import from a Path of Building 2 code or a manual JSON file. Format: [docs/build-format.md](docs/build-format.md).
+- Build constructor ("Build your own"): pick the class, ascendancy, skills with their supports, passives and weapon from lists; the result is a normal build. See [docs/builder.md](docs/builder.md).
 - Full passive tree for all classes.
 - Data package updates itself daily. Offline, it keeps working on the last saved data.
 - English and Russian interface and game names.
@@ -61,7 +62,7 @@ python tools/build_data.py --offline
 go test ./internal/...
 ```
 
-Docs: [build format](docs/build-format.md), [localization](docs/i18n.md), [desktop window](docs/desktop.md).
+Docs: [build format](docs/build-format.md), [builder](docs/builder.md), [localization](docs/i18n.md), [desktop window](docs/desktop.md).
 
 ## Credits and license
 

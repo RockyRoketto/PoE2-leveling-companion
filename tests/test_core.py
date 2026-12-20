@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pob_fixture import make_pob  # noqa: E402
-SCRIPTS = ["app/src/i18n/i18n.js", "app/src/core/util.js", "app/src/core/gloss.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/nodes.js", "app/src/core/import.js", "app/src/core/guideimport.js", "app/src/core/guides.js", "tests/core_tests.js"]
+SCRIPTS = ["app/src/i18n/i18n.js", "app/src/core/util.js", "app/src/core/gloss.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/nodes.js", "app/src/core/import.js", "app/src/core/guideimport.js", "app/src/core/guides.js", "app/src/core/support.js", "app/src/core/search.js", "app/src/core/catalog.js", "app/src/core/builder.js", "tests/core_tests.js", "tests/builder_tests.js", "tests/report.js"]
 
 
 def browsers():
@@ -47,7 +47,7 @@ def read(rel):
 def page():
     builds = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "builds").glob("*.json")}
     tree, gems = json.loads(read("data/tree.json")), json.loads(read("data/gems.json"))
-    fx = {"builds": builds, "tree": tree, "gems": gems,
+    fx = {"builds": builds, "tree": tree, "gems": gems, "pro": json.loads(read("data/pro.json"))["gems"],
           "pob": make_pob(builds["pathfinder-explosive-concoction"], gems, tree),
           "pathfinder": read("tests/fixtures/pathfinder.txt").strip(),
           "lich": read("tests/fixtures/lich.txt").strip()}

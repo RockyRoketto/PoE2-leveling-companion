@@ -54,11 +54,11 @@ function slotOf(it){
   for(const k in map) if(c.includes(k)) return map[k];
   const ru=[['сапог','Boots'],['ботинк','Boots'],['перчатк','Gloves'],['шлем','Helmet'],['доспех','Body'],['амулет','Amulet'],['пояс','Belt'],['кольц','Ring'],['баклер','Shield'],['щит','Shield'],['колчан','Quiver'],['фокус','Focus']];
   for(const [k,v] of ru) if(c.includes(k)) return v;
-  if(/bow|crossbow|sword|axe|mace|staff|wand|sceptre|spear|flail|dagger|claw|quarterstaff|лук|самострел|меч|топор|булав|посох|жезл|скипетр|копь|кистен|кинжал|когт/.test(c)) return 'Weapon';
+  if(/bow|crossbow|sword|axe|mace|staff|wand|sceptre|spear|flail|dagger|claw|quarterstaff|talisman|талисман|лук|самострел|меч|топор|булав|посох|жезл|скипетр|копь|кистен|кинжал|когт/.test(c)) return 'Weapon';
   return it.cls||'Unknown';
 }
 // оружие билда: как класс пишется в предмете и как его назвать
-const WEAPON={bow:[/^(?:луки|bows)/,'лук'],crossbow:[/^(?:самострел|арбалет|crossbow)/,'самострел'],wand:[/^(?:жезл|wand)/,'жезл'],staff:[/^(?:посох|stave|staff)/,'посох'],sceptre:[/^(?:скипетр|sceptre)/,'скипетр'],spear:[/^(?:копь|spear)/,'копьё'],mace:[/булав|mace/,'булава']};
+const WEAPON={bow:[/^(?:луки|bows)/,'лук'],crossbow:[/^(?:самострел|арбалет|crossbow)/,'самострел'],wand:[/^(?:жезл|wand)/,'жезл'],staff:[/^(?:посох|stave|staff)/,'посох'],sceptre:[/^(?:скипетр|sceptre)/,'скипетр'],spear:[/^(?:копь|spear)/,'копьё'],mace:[/булав|mace/,'булава'],quarterstaff:[/^(?:боев\S* посох|quarterstav|quarterstaff)/,'боевой посох'],talisman:[/^(?:талисман|talisman)/,'талисман']};
 /* веса зависят от уровня: плоское здоровье и база защиты ценнее на низких уровнях, резисты — на высоких, скорость бега всегда */
 function W(){const L=Math.max(1,S.lvl||1),a=build.weights,w={...(ARCH_WEIGHTS[a]||ARCH_WEIGHTS.ranged)};
   const hp=Math.min(2,Math.max(.3,200/(28+12*L))); // +здоровья относительно общего запаса

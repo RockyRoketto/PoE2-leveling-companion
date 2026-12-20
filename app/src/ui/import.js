@@ -14,10 +14,13 @@ async function importFromText(text,out){
   try{GEMS||=await fetch('/data/gems.json').then(r=>r.json())}catch{out('bad',tt('imp.nogems'));return null}
   const r=await importAny(text,{gems:GEMS,tree:DB.tree,fetchLink});
   if(r.error){out('bad',esc(impErr(r.error))+(r.errors?'<br>'+r.errors.slice(0,4).map(esc).join('<br>'):''));return null}
-  const b=r.build;b.id=guideId(b);
-  store.set('ubuilds',guidesAdd(userBuilds(),b));
-  loadBuilds(BUILDS.filter(x=>!x.user));S.build=b.id;store.set('custom',null);useBuild(b.id);save();
+  const b=r.build;b.id=guideId(b);adoptBuild(b);
   return{b,warns:r.warns}}
+// готовый билд в «Мои гайды» и в трекер: тот же путь у импорта и у конструктора
+function adoptBuild(b){
+  if(!b.id)b.id=guideId(b);
+  store.set('ubuilds',guidesAdd(userBuilds(),b));
+  loadBuilds(BUILDS.filter(x=>!x.user));S.build=b.id;store.set('custom',null);useBuild(b.id);save()}
 async function doImport(){
   const r=await importFromText($('#imp').value,impMsg);if(!r)return;
   $('#imp').value='';renderAll();
@@ -36,6 +39,6 @@ function renderGuides(){
   const l=userBuilds();
   $('#guides').innerHTML=l.map(b=>b.id===renaming
     ?`<div class="row grow"><input class="gname" data-gid="${esc(b.id)}" maxlength="${GUIDE_NAME_MAX}" value="${esc(loc(b.name))}"><button class="lbtn" data-gok="${esc(b.id)}">OK</button></div>`
-    :`<div class="row grow"><button class="lbtn gsel ${b.id===S.build?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}${b.source?`<span class="mu"> · ${esc(buildSrc(b))}</span>`:''}</button><button class="lbtn" data-gren="${esc(b.id)}" aria-label="${esc(tt('set.renameGuide'))}">✎</button><button class="lbtn" data-ubdel="${esc(b.id)}" aria-label="${esc(tt('set.delBuild'))}">✕</button></div>`).join('');
+    :`<div class="row grow"><button class="lbtn gsel ${b.id===S.build?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}${b.source?`<span class="mu"> · ${esc(buildSrc(b))}</span>`:''}</button><button class="lbtn" data-gedit="${esc(b.id)}" aria-label="${esc(tt('bld.edit'))}" title="${esc(tt('bld.edit'))}">${gly('gear')}</button><button class="lbtn" data-gren="${esc(b.id)}" aria-label="${esc(tt('set.renameGuide'))}">✎</button><button class="lbtn" data-ubdel="${esc(b.id)}" aria-label="${esc(tt('set.delBuild'))}">✕</button></div>`).join('');
   const i=$('#guides .gname');if(i){i.focus();i.select()}}
 function renameGuide(id,name){store.set('ubuilds',guidesRename(userBuilds(),id,name));renaming=null;loadBuilds(BUILDS.filter(x=>!x.user));renderAll()}

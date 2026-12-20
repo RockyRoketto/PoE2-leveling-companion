@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/app/src/styles/tabs.css">
 <link rel="stylesheet" href="/app/src/styles/bar-overlays.css">
 <link rel="stylesheet" href="/app/src/styles/pro.css">
+<link rel="stylesheet" href="/app/src/styles/builder.css">
 </head><body>
 <div id="warn"></div>
 <main><section class="pan" id="left"></section>
@@ -17,6 +18,7 @@
  <h3 data-i="set.font"></h3><div class="row"><button class="lbtn" data-fs="-1" data-i-aria="set.smaller">A−</button><b id="fsv"></b><button class="lbtn" data-fs="1" data-i-aria="set.bigger">A+</button><button class="lbtn" data-fs="0" data-i="set.fontReset"></button></div>
  <h3 data-i="set.build"></h3><div class="row" id="builds"></div>
  <h3 data-i="set.guides"></h3><div id="guides"></div>
+ <div class="row"><button class="lbtn" data-b="newbuild" data-i="bld.collect"></button></div>
  <h3 data-i="set.import"></h3><textarea id="imp" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="import" data-i="set.load"></button></div><div id="impOut"></div>
  <h3 data-i="set.level"></h3><input type="number" id="lvl" min="1" max="100">
  <h3 data-i="set.res"></h3><div class="row"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"></div>
@@ -24,7 +26,8 @@
  <h3 data-i="set.item"></h3><textarea id="itemIn" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="check" data-i="set.check"></button></div>
  <h3 data-i="set.language"></h3><div class="row seg" id="langs"></div>
  <h3 data-i="set.log"></h3><div id="log"></div></aside>
-<div id="start"><div class="pan sbox"><h2 data-i="start.title"></h2><textarea id="startIn" spellcheck="false"></textarea><div class="row"><button class="lbtn" data-a="startimp" data-i="set.load"></button></div><div id="startOut"></div></div></div>
+<div id="start"><div class="b-two"><section class="pan b-col b-door"><div class="b-row"><h2 data-i="start.title" style="flex:1"></h2><button class="lbtn" data-b="startclose" data-i-aria="start.close">✕</button></div><textarea id="startIn" spellcheck="false" data-i-aria="start.title"></textarea><div class="b-row"><button class="lbtn" data-a="startimp" data-i="set.load"></button></div><div id="startOut"></div></section><section class="pan b-col" id="startBuild"></section></div></div>
+<div id="bld"></div>
 <div id="tip" class="tip"></div>
 <script src="/app/src/i18n/i18n.js"></script>
 <script src="/app/src/core/util.js"></script>
@@ -35,6 +38,10 @@
 <script src="/app/src/core/import.js"></script>
 <script src="/app/src/core/guideimport.js"></script>
 <script src="/app/src/core/guides.js"></script>
+<script src="/app/src/core/support.js"></script>
+<script src="/app/src/core/search.js"></script>
+<script src="/app/src/core/catalog.js"></script>
+<script src="/app/src/core/builder.js"></script>
 <script src="/app/src/core/items.js"></script>
 <script src="/app/src/core/state.js"></script>
 <script src="/app/src/ui/icons.js"></script>
@@ -53,6 +60,8 @@
 <script src="/app/src/ui/tips.js"></script>
 <script src="/app/src/ui/events.js"></script>
 <script src="/app/src/ui/import.js"></script>
+<script src="/app/src/ui/builder-view.js"></script>
+<script src="/app/src/ui/builder.js"></script>
 <script src="/app/src/ui/link.js"></script>
 <script src="/app/src/pro/calc.js"></script>
 <script src="/app/src/pro/pro.js"></script>

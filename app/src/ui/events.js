@@ -23,6 +23,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='compact'){S.compact=!S.compact;view=null;save();renderAll()}
   else if(d.a==='import')doImport();
   else if(d.a==='startimp')startImport();
+  else if(d.gedit)editBuild(d.gedit);
   else if(d.gren){renaming=d.gren;renderGuides()}
   else if(d.gok)renameGuide(d.gok,$('#guides .gname').value);
   else if(d.ubdel){if(confirm(tt('ev.delBuild')))dropBuild(d.ubdel)}
