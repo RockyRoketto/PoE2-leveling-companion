@@ -4,8 +4,8 @@
  "date": "2026-12-20",
  "zip": {
   "name": "data-pack.zip",
-  "size": 390710,
-  "sha256": "3159f4dfe08f12a238a182f68ff82064eb42d999e26a2a4882851da5cfc7cbed"
+  "size": 390703,
+  "sha256": "44f9bcff61ac3fc6286c97d00dd7e50e7e2f440d7cc6422356e2132a3fd6059d"
  },
  "files": {
   "gems.json": {
@@ -13,20 +13,20 @@
    "sha256": "14381628cef753654bf63dbddd67346c1922401418ec187e060fd4b4b7ac5878"
   },
   "items.json": {
-   "size": 112809,
-   "sha256": "5337731b442136c87aece0eca86bd2316bd00487b1fb82c98f4db3fbeb4458c8"
+   "size": 112807,
+   "sha256": "919245547e7f4e34b7a310389db6bc15af5f462ee9ba3e07653615edd55e5c51"
   },
   "pro.json": {
-   "size": 313709,
-   "sha256": "000eeb82d56e7eaeb4da19c8afb57c5014d8cf5ca71c3f5e61860c2647f8f736"
+   "size": 313710,
+   "sha256": "a3f5bf3745333794ac0e2580c9b1ef968381a22217ae1b43f18b6ab0c7d0ab03"
   },
   "skills.json": {
    "size": 13612,
    "sha256": "325301549bafb5f2e86890ed9af64318ca63a809cb9de2e9122671d1718977f9"
   },
   "tree.json": {
-   "size": 710703,
-   "sha256": "c2c45f5abe843f524f66bc29558b259668528b604539088a40cdb97cddd01217"
+   "size": 710700,
+   "sha256": "23c5ea2c8920d3db5cd61de6941885d6db2fa2e039f43b7195a67224f1ae2668"
   },
   "world.json": {
    "size": 38803,

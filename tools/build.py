@@ -21,7 +21,7 @@ items={}
 for c in 'Bows Quivers Body_Armours Boots Gloves Helmets Rings Amulets Belts'.split()+json.load(open('todo.json'))['cls']:
     for u,body in re.findall(r'<img[^>]*src="(https://cdn[^"]+\.webp)"[^>]*></a></div><div class="flex-grow-1 ms-2">(.{0,700})',rd(c),re.S):
         m=re.search(r'<span class="uniqueName">([^<]+)',body[:500]) or re.match(r'<a class="whiteitem[^"]*"[^>]*>([^<]+)</a>',body)
-        if m: items.setdefault(html.unescape(m.group(1)),icon(u))
+        if m: items.setdefault(tx(m.group(1)),icon(u))
 print('items',len(items))
 # скиллы
 G=dict(re.findall(r"'([^']+)':'([^']+)'",re.search(r'const GLOSS=\{(.*?)\};',IDX,re.S).group(1)))
