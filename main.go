@@ -77,6 +77,7 @@ func main() {
 		Hub: hub, Learner: learner, Port: port,
 		App: sub(root, "app"), Data: sub(root, "data"),
 		Builds:  []fs.FS{sub(root, "builds"), os.DirFS(filepath.Join(filepath.Dir(exe), "builds"))},
+		Pobbin:  helper.NewPobbin(filepath.Join(dir, "pobbin")),
 		Updater: helper.NewUpdater(sub(root, "data"), filepath.Join(dir, "data")),
 	}
 	httpSrv := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}

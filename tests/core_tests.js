@@ -74,10 +74,18 @@ test('pob import names gems that are not in the data',()=>{const r=pobToBuild(PO
 for(const[name,xml,want]of[['an old PoB file','<PathOfBuilding><Build className="Ranger"/></PathOfBuilding>','poe1'],['broken xml','<a><b></a>','xml'],
   ['an unknown root','<x/>','xml'],['a build without skills','<PathOfBuilding2><Build className="Monk"/></PathOfBuilding2>','noskills']])
   test('pob import rejects '+name,()=>eq(pobToBuild(xml,CTX).error,want));
+test('importAny reads only pobb.in links, through the helper',async()=>{
+  const calls=[],ok=async u=>{calls.push(u);return{code:POB.code,url:'https://pobb.in/aUN3tW89p-c6',title:'t'}};
+  const r=await importAny('https://pobb.in/aUN3tW89p-c6',{...CTX,fetchLink:ok});
+  eq(r.build.class,'Ranger');eq(r.build.source,{site:'pobb.in',url:'https://pobb.in/aUN3tW89p-c6'});eq(validateBuild(r.build),[]);eq(calls.length,1);
+  for(const u of['https://pobb.in/aUN3tW89p-c6/raw','http://pobb.in/aUN3tW89p-c6','https://pobb.in.evil.com/aUN3tW89p-c6','https://example.com/x','https://pobb.in/api/x'])eq((await importAny(u,{...CTX,fetchLink:ok})).error,'link',u);
+  eq(calls.length,1);
+  eq((await importAny('https://pobb.in/aUN3tW89p-c6',{...CTX,fetchLink:async()=>({error:'refused'})})).error,'link.refused');
+  eq((await importAny('https://pobb.in/aUN3tW89p-c6',{...CTX,fetchLink:async()=>({code:'AAAAAAAA'})})).error,'decode')});
 test('importAny recognises code, xml, json and junk',async()=>{
   eq((await importAny(POB.code,CTX)).build.class,'Ranger');eq((await importAny('  '+POB.xml,CTX)).build.class,'Ranger');
   eq((await importAny(JSON.stringify(PF),CTX)).build.name,PF.name);
-  for(const[t,e]of[['','empty'],['  ','empty'],['https://pobb.in/abc','link'],['AAAAAAAA','decode'],['not a code!','noclass'],['{oops','json'],['{"format":1}','invalid']])eq((await importAny(t,CTX)).error,e,t)});
+  for(const[t,e]of[['','empty'],['  ','empty'],['https://pobb.in/abc','link'],['https://mobalytics.gg/poe-2/builds/x','link'],['AAAAAAAA','decode'],['not a code!','noclass'],['{oops','json'],['{"format":1}','invalid']])eq((await importAny(t,CTX)).error,e,t)});
 test('json import takes a fenced file with a BOM and reports lost goals',()=>{
   const b=clone(PF);b.passives.push({to:999999});const r=importJson('\uFEFF```json\n'+JSON.stringify(b)+'\n```',CTX);
   eq(r.build.name,PF.name);eq(r.warns,[{code:'lost',n:1}])});

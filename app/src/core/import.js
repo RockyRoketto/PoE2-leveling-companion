@@ -107,11 +107,20 @@ function importJson(text,ctx){
   let b;try{b=JSON.parse(t)}catch{return{error:'json'}}
   return checkImport(b,ctx,[])}
 
+// ссылка: читаем только pobb.in, остальные не трогаем. ctx.fetchLink(url) -> {code,url,title} или {error}, его даёт интерфейс
+const POBBIN_RE=/^https:\/\/pobb\.in\/[A-Za-z0-9_-]{4,40}\/?$/;
+async function importLink(url,ctx){
+  if(!POBBIN_RE.test(url)||!ctx.fetchLink)return{error:'link'};
+  const l=await ctx.fetchLink(url);if(!l||l.error)return{error:l?.error?'link.'+l.error:'link.network'};
+  const r=await importPob(l.code,ctx);
+  if(r.build)r.build.source={site:'pobb.in',url:l.url||url};
+  return r}
+
 // что бы ни вставили: JSON, XML от PoB, его код или текст гайда (guideimport.js)
 async function importAny(text,ctx){
   const t=text.replace(/^\uFEFF/,'').trim();
   if(!t)return{error:'empty'};
-  if(/^https?:\/\/\S+$/i.test(t))return{error:'link'};
+  if(/^https?:\/\/\S+$/i.test(t))return importLink(t,ctx);
   if(/^(\{|```)/.test(t))return importJson(t,ctx);
   if(t[0]==='<')return pobToBuild(t,ctx);
   if(/^[A-Za-z0-9_\-+/=\s]+$/.test(t)&&!/[ \t]/.test(t))return importPob(t,ctx); // код без пробелов, возможно с переносами

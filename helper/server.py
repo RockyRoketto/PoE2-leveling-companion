@@ -7,7 +7,8 @@ from http.server import BaseHTTPRequestHandler
 
 from builds import load_builds
 import dataupdate
-from config import DATA, PORT, WEB
+import pobbin
+from config import DATA, PORT, POBBIN_CACHE, WEB
 from learn import learn_mod
 from state import CLIENTS, LOCK, STATE
 
@@ -50,6 +51,9 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             self.send_error(403)
             return
+        if self.path.split("?")[0] == "/import-link":
+            self.import_link()
+            return
         if self.path.split("?")[0] != "/learn":
             self.close_connection = True
             self.send_error(404)
@@ -70,6 +74,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Content-Length", "0")
         self.end_headers()
+
+    def import_link(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            if n > 2048:
+                raise ValueError
+            url = str(json.loads(self.rfile.read(n).decode("utf-8")).get("url", ""))
+        except Exception:
+            self.close_connection = True
+            self.send_error(400)
+            return
+        try:
+            out = pobbin.fetch(url, POBBIN_CACHE)
+        except pobbin.LinkError as e:
+            out = {"error": e.args[0]}
+        self.send_body(json.dumps(out).encode("utf-8"), "application/json; charset=utf-8", "no-store")
 
     def do_GET(self):
         if not self.host_ok():

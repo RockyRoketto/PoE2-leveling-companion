@@ -13,6 +13,7 @@ ROOT = os.path.dirname(HERE)
 WEB = os.path.join(ROOT, "app")
 DATA = os.path.join(ROOT, "data")
 BUILDS = os.path.join(ROOT, "builds")
+POBBIN_CACHE = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.cache"), "poe-leveling-companion", "pobbin")
 PORT = int(os.environ.get("POE2_PORT") or 8765)
 
 

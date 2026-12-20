@@ -49,7 +49,8 @@ A packaged `.exe` will be published in Releases.
 
 - Reads only `Client.txt` and the clipboard.
 - Does not read game memory and does not send input to the game.
-- Everything runs locally. The only network use is downloading the data package from this repository's Releases.
+- Everything runs locally. The network is used for two things only: downloading the data package from this repository's Releases, and, when you paste a `https://pobb.in/<id>` link, downloading that one page from pobb.in. Nothing else, and nothing about you is sent.
+- Link import is polite: one request per pasted link, an honest `User-Agent` (`poe-leveling-companion/<version>` with the repository address), a 10 second timeout, a size limit, no redirects to other sites, no retries. The page is cached on disk, so the same link is not requested twice. The program never touches the paths that the site's robots.txt closes (`/raw`, `/json`, `/xml`, `/api`, `/pob`, `/login`). If the site refuses (403, 429 or a check page), the program says so and does not try to get around it. The source of an imported build is shown next to its name.
 
 ## Development
 

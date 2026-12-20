@@ -15,6 +15,7 @@ Texts are either a string or `{"ru": "...", "en": "..."}`, one language is enoug
 | `skills` | yes | list, see below |
 | `passives` | no | goals in order: `to` is the target node, `path` is the way to it, ending with the target. Without `path`, or if the tree has changed, the shortest way is found |
 | `notes` | no | list, see below |
+| `source` | no | where the build came from: `site` (`pobb.in`), `url` (`https://pobb.in/<id>`). Set by link import, shown next to the name |
 
 ## skills
 

@@ -19,6 +19,7 @@ function validateBuild(b,o={}){
   const icon=(p,v)=>{if(v!==undefined&&!/^[a-z0-9_-]+$/i.test(v))bad(p,'not an icon name')};
   if(!isText(b.name))bad('name','missing');
   if(typeof b.class!=='string'||!b.class)bad('class','missing');
+  if(b.source!==undefined&&!(b.source&&typeof b.source==='object'&&typeof b.source.site==='string'&&/^https:\/\/pobb\.in\/[A-Za-z0-9_-]+$/.test(b.source.url)))bad('source','expected {site, url} of pobb.in');
   if(b.weights!==undefined&&o.weights&&!o.weights.includes(b.weights))bad('weights','unknown '+b.weights);
   const ids=new Set(),skills=list('skills',b.skills);
   if(!Array.isArray(b.skills))bad('skills','missing');

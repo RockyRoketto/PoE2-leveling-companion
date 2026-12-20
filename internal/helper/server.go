@@ -2,6 +2,7 @@ package helper
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -31,6 +32,7 @@ type Server struct {
 	App     fs.FS // root holds index.html and src/
 	Data    fs.FS // bundled data: icons, manifest, packs
 	Builds  []fs.FS
+	Pobbin  *Pobbin
 	Port    int
 }
 
@@ -81,6 +83,10 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 	o := r.Header.Get("Origin")
 	if o != fmt.Sprintf("http://127.0.0.1:%d", s.Port) && o != fmt.Sprintf("http://localhost:%d", s.Port) {
 		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	if r.URL.Path == "/import-link" {
+		s.importLink(w, r)
 		return
 	}
 	if r.URL.Path != "/learn" {
@@ -172,4 +178,28 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 		}
 		fl.Flush()
 	}
+}
+
+// importLink: {"url": "https://pobb.in/<id>"} -> {code,url,id,title} or {error: code}.
+func (s *Server) importLink(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, 2049))
+	var in struct {
+		URL string `json:"url"`
+	}
+	if err != nil || len(body) > 2048 || json.Unmarshal(body, &in) != nil || s.Pobbin == nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	res, err := s.Pobbin.Fetch(r.Context(), in.URL)
+	var out any = res
+	if err != nil {
+		code := "network"
+		var le *LinkError
+		if errors.As(err, &le) {
+			code = le.Code
+		}
+		out = map[string]string{"error": code}
+	}
+	b, _ := json.Marshal(out)
+	send(w, b, "application/json; charset=utf-8", "no-store")
 }
