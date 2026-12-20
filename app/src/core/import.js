@@ -19,7 +19,7 @@ async function pobDecode(code){
 /* ---------- умения ---------- */
 // группы гемов активного набора -> skills. Уровень: когда персонаж дорастёт до камня нужного уровня (tier), это догадка
 function pobSkills(root,bd,ctx){
-  const byEff=new Map(),byName=new Map();for(const g of ctx.gems){byEff.set(g.effect,g);byName.set(g.name,g)}
+  const byEff=new Map(),byName=new Map();for(const g of ctx.gems){byEff.set(g.effect,g);if(!byName.has(g.name)||byName.get(g.name).support)byName.set(g.name,g)} // Unleash: имя и у умения, и у саппорта, берём умение
   const sk=root.querySelector('Skills'),out={skills:[],granted:0};if(!sk)return out;
   const sets=xmlKids(sk,'SkillSet'),set=sets.find(s=>s.getAttribute('id')===sk.getAttribute('activeSkillSet'))||sets[0]||sk;
   const seen=new Map(),mainGroup=(+bd.getAttribute('mainSocketGroup')||1)-1;let main=null;

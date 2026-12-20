@@ -106,7 +106,7 @@ function guideToBuild(text,ctx,base){
   const list=[...skills.values()].map(({guided,...s})=>s);
   if(!list.length)return{error:'noskills'};
   if(!list.some(s=>s.main)){const best=[...mainHint,...[...mentions].sort((a,b)=>b[1]-a[1]).map(x=>x[0])][0];(list.find(s=>s.id===best)||list[0]).main=true}
-  const main=ctx.gems.find(g=>g.name===list.find(s=>s.main).id),b={...base,format:1,class:klass};
+  const mainId=list.find(s=>s.main).id,main=ctx.gems.find(g=>g.name===mainId&&!g.support)||ctx.gems.find(g=>g.name===mainId),b={...base,format:1,class:klass};
   b.name=base?.name||(head&&txtOf(head))||[ascn?.id||klass,main?.name].filter(Boolean).join(', ');
   if(ascn)b.ascendancy=ascn;const w=guessWeights(main);if(w&&!b.weights)b.weights=w;
   b.skills=list;if(notes.length)b.notes=notes;else delete b.notes;

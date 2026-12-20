@@ -5,3 +5,4 @@ Client*.txt
 pg/
 vendor/
 dist/
+tools/.gem_cache/

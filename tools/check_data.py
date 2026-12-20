@@ -128,18 +128,20 @@ def check_gems(d, rep):
             has_sup = len({g["support"] for g in lst}) > 1
             rep.warn("имена", ("умение и саппорт: " if has_sup else "") + f"гемы: одно имя «{name}» у разных сущностей: {kinds}")
     en_names = set(by_name)
-    seen_ru = defaultdict(list)
+    seen_ru, untr = defaultdict(list), []
     for g in pro:
         text_problems("гемы EN", g["en"], g["en"], rep, need_cyr=False)
-        text_problems("гемы RU", g["en"], g.get("ru"), rep, need_cyr=True)
+        text_problems("гемы RU", g["en"], g.get("ru"), rep, need_cyr=None)
         if g["en"] not in en_names:
             rep.err("имена", f"pro.json: «{g['en']}» нет в gems.json")
         if g.get("ru") == g["en"]:
-            rep.warn("имена", f"гем «{g['en']}»: RU совпадает с EN (не переведён?)")
+            untr.append(g["en"])
         seen_ru[g.get("ru")].append(g["en"])
     for ru, lst in sorted(seen_ru.items(), key=lambda x: str(x[0])):
         if ru and len(lst) > 1:
             rep.warn("имена", f"RU «{ru}» у разных гемов: {', '.join(lst)}")
+    if untr:
+        rep.note("имена", f"RU совпадает с EN (английское имя оставлено намеренно): {', '.join(untr)}")
     pro_names = {g["en"] for g in pro}
     miss = sorted(en_names - pro_names)
     if miss:

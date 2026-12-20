@@ -1,5 +1,5 @@
 """Чистка имён в data/*.json: python tools/names.py [--check]
-Убирает лишние и невидимые пробелы, латинские буквы-двойники внутри русских слов («cнарядов»).
+Если одно русское имя у нескольких гемов, ставит им английские. Убирает лишние и невидимые пробелы, латинские буквы-двойники внутри русских слов («cнарядов»).
 Запускается шагом сборки (build_data.py) перед упаковкой, правит файлы на месте;
 с --check ничего не пишет и возвращает 1, если нашлось что чистить."""
 import json
@@ -36,6 +36,13 @@ def process(name, d):
         for v in d.values():
             v["ru"] = clean(v["ru"], True)
     elif name == "pro":
+        by_ru = {}
+        for g in d["gems"]:
+            by_ru.setdefault(clean(g.get("ru") or ""), []).append(g)
+        for ru, lst in by_ru.items():  # одно русское имя у разных гемов: берём английское
+            if ru and len(lst) > 1:
+                for g in lst:
+                    g["ru"] = g["en"]
         for g in d["gems"]:
             g["en"] = clean(g["en"])
             if g.get("ru"):

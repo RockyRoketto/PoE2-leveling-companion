@@ -4,8 +4,8 @@
  "date": "2026-12-20",
  "zip": {
   "name": "data-pack.zip",
-  "size": 390703,
-  "sha256": "44f9bcff61ac3fc6286c97d00dd7e50e7e2f440d7cc6422356e2132a3fd6059d"
+  "size": 395114,
+  "sha256": "5083fe1330e9cf2d8f8567db261ddbaaa1284ecf89dbc838d4ed5d49773f4d58"
  },
  "files": {
   "gems.json": {
@@ -17,8 +17,8 @@
    "sha256": "919245547e7f4e34b7a310389db6bc15af5f462ee9ba3e07653615edd55e5c51"
   },
   "pro.json": {
-   "size": 313710,
-   "sha256": "a3f5bf3745333794ac0e2580c9b1ef968381a22217ae1b43f18b6ab0c7d0ab03"
+   "size": 325986,
+   "sha256": "c53685bec6b68f34743a2b95784925bc9fdd57a16cceaa10bceecad463d61162"
   },
   "skills.json": {
    "size": 13612,
