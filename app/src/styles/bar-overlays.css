@@ -27,3 +27,4 @@
 @media(max-width:820px){body{height:auto;overflow:auto}main{display:flex;flex-direction:column}#right{min-height:36rem}#bar{flex-wrap:wrap;position:sticky;bottom:0}.vs{columns:1}}
 @media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.4s infinite alternate}@keyframes p{from{stroke-opacity:.3}to{stroke-opacity:1}}}
 #fsv{min-width:2rem;text-align:center;font-size:1.15rem;color:var(--pale)}
+#bar .dv{flex:none;color:var(--mu);font-size:.8em}#bar .dv.old{color:#e0a23a}#bar .dv.old::before{content:'! '}

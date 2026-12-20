@@ -6,6 +6,7 @@ import re
 from http.server import BaseHTTPRequestHandler
 
 from builds import load_builds
+import dataupdate
 from config import DATA, PORT, WEB
 from learn import learn_mod
 from state import CLIENTS, LOCK, STATE
@@ -85,9 +86,13 @@ class Handler(BaseHTTPRequestHandler):
             # только свои картинки и базы из папки data, без подпапок и ".."
             name = path[len("/data/"):]
             js = name.endswith(".json")
-            self.send_file(os.path.join(DATA, *name.split("/")),
+            # базы из свежего пакета, если он есть; картинки всегда из сборки
+            folder = dataupdate.ACTIVE["dir"] if js and name != "manifest.json" else DATA
+            self.send_file(os.path.join(folder, *name.split("/")),
                            "application/json; charset=utf-8" if js else "image/webp",
                            "no-cache" if js else "max-age=604800")
+        elif path == "/data-info":
+            self.send_body(json.dumps(dataupdate.info()).encode("utf-8"), "application/json", "no-cache")
         elif path == "/builds":
             body = json.dumps(load_builds(), ensure_ascii=False).encode("utf-8")
             self.send_body(body, "application/json; charset=utf-8", "no-cache")

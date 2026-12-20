@@ -1,0 +1,44 @@
+{
+ "schema": 1,
+ "version": "2026.12.20",
+ "date": "2026-12-20",
+ "zip": {
+  "name": "data-pack.zip",
+  "size": 245311,
+  "sha256": "ac698fda7e522143a32326bf8c73b1c299d2f00e543fe43fdfee689eb0181917"
+ },
+ "files": {
+  "gems.json": {
+   "size": 625745,
+   "sha256": "14381628cef753654bf63dbddd67346c1922401418ec187e060fd4b4b7ac5878"
+  },
+  "items.json": {
+   "size": 112809,
+   "sha256": "5337731b442136c87aece0eca86bd2316bd00487b1fb82c98f4db3fbeb4458c8"
+  },
+  "pro.json": {
+   "size": 313709,
+   "sha256": "000eeb82d56e7eaeb4da19c8afb57c5014d8cf5ca71c3f5e61860c2647f8f736"
+  },
+  "skills.json": {
+   "size": 13612,
+   "sha256": "325301549bafb5f2e86890ed9af64318ca63a809cb9de2e9122671d1718977f9"
+  },
+  "tree.json": {
+   "size": 122330,
+   "sha256": "4b14312749cdbda0599168bd8a66a0636d536f56f3472fc8582db11be608c268"
+  },
+  "world.json": {
+   "size": 38803,
+   "sha256": "ca37a8bec9c41df4ab49378880c1474c3332d98da34e9770982da4293c3caa92"
+  }
+ },
+ "counts": {
+  "gems.json": 1248,
+  "items.json": 1971,
+  "skills.json": 38,
+  "world.json": 124,
+  "tree.json": 1404,
+  "pro.json": 775
+ }
+}

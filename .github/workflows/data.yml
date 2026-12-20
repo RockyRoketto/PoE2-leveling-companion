@@ -1,0 +1,30 @@
+name: data-update
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: data-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch previous manifest
+        run: curl -fsSL -o prev.json "https://github.com/${{ github.repository }}/releases/download/data-latest/manifest.json" || echo "no previous package"
+      - name: Build and validate package
+        # любая ошибка проверки роняет шаг: пакет не публикуется, игроки остаются на прошлом
+        run: |
+          if [ -s prev.json ]; then python tools/build_data.py --prev prev.json; else python tools/build_data.py; fi
+      - name: Publish package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python -c "import json;print(json.load(open('dist/manifest.json'))['version'])")
+          gh release view data-latest >/dev/null 2>&1 || gh release create data-latest --title "Data package" --notes "Automatic data package" --prerelease
+          gh release upload data-latest dist/data-pack.zip dist/manifest.json --clobber
+          gh release edit data-latest --notes "Data package $V"
