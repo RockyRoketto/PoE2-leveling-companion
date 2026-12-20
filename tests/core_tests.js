@@ -77,7 +77,7 @@ for(const[name,xml,want]of[['an old PoB file','<PathOfBuilding><Build className=
 test('importAny recognises code, xml, json and junk',async()=>{
   eq((await importAny(POB.code,CTX)).build.class,'Ranger');eq((await importAny('  '+POB.xml,CTX)).build.class,'Ranger');
   eq((await importAny(JSON.stringify(PF),CTX)).build.name,PF.name);
-  for(const[t,e]of[['','empty'],['  ','empty'],['https://pobb.in/abc','link'],['AAAAAAAA','decode'],['not a code!','decode'],['{oops','json'],['{"format":1}','invalid']])eq((await importAny(t,CTX)).error,e,t)});
+  for(const[t,e]of[['','empty'],['  ','empty'],['https://pobb.in/abc','link'],['AAAAAAAA','decode'],['not a code!','noclass'],['{oops','json'],['{"format":1}','invalid']])eq((await importAny(t,CTX)).error,e,t)});
 test('json import takes a fenced file with a BOM and reports lost goals',()=>{
   const b=clone(PF);b.passives.push({to:999999});const r=importJson('\uFEFF```json\n'+JSON.stringify(b)+'\n```',CTX);
   eq(r.build.name,PF.name);eq(r.warns,[{code:'lost',n:1}])});
@@ -162,3 +162,37 @@ test('step text uses the interface language and reads both tag languages',()=>{
   eq(parseLines(en).map(s=>s.kind),parseLines(ru).map(s=>s.kind))});
 test('english steps use english support wording',()=>{
   const s=buildSteps(PF,'en').find(x=>/Supports?\b/.test(x.w));if(!s)throw Error('no Support wording')});
+
+/* ---------- guide text import ---------- */
+const GUIDE_EN=`# Pathfinder leveling
+Remember to have fun!
+Level 1
+- Escape Shot with Ice Bite I, main skill until the end of act 1
+- Get boots with movement speed
+Lvl 6: Snipe (supports Elemental Armament I)
+At level 15 take the Pathfinder ascendancy, Trial of Chaos
+Passives: ${Object.values(FX.tree.en).find((v,i)=>FX.tree.nodes[Object.keys(FX.tree.en)[i]][2]===1)[0]}
+Cold resistance to 75% at level 20`;
+test('guide: the old lich guide text becomes a valid build',async()=>{const r=await importAny(FX.lich,CTX);eq(r.error,undefined);
+  eq(validateBuild(r.build,{weights:IMPORT_WEIGHTS()}),[]);eq([r.build.class,r.build.ascendancy.id],['Witch','Lich']);
+  for(const n of['Unearth','Contagion','Volcano','Entangle','Essence Drain','Bonestorm'])eq(names(r.build).includes(n),true,n);
+  eq(r.build.skills.find(s=>s.id==='Contagion').level,2);eq(r.build.skills.find(s=>s.id==='Contagion').supports.includes('Unleash'),true);
+  eq(buildSteps(r.build).length>8,true)});
+test('guide: the old pathfinder guide text gives its skills, levels and supports',async()=>{const r=await importAny('Ranger\n'+FX.pathfinder,CTX);eq(r.error,undefined);
+  const s=r.build.skills.find(x=>x.id==='Escape Shot');eq([s.level,s.supports],[1,['Ice Bite I']]);eq(r.build.class,'Ranger');
+  eq(r.build.notes.some(n=>n.kind==='gear'&&n.level===3),true)});
+test('guide: english text with levels, ascendancy, passives, resists and junk',async()=>{const r=await importAny(GUIDE_EN,CTX);eq(r.error,undefined);
+  const b=r.build;eq([b.class,b.ascendancy.id,b.ascendancy.level],['Ranger','Pathfinder',15]);eq(b.name,{en:'Pathfinder leveling'});
+  eq(b.skills.find(s=>s.id==='Snipe').level,6);eq(b.skills.find(s=>s.id==='Snipe').supports,['Elemental Armament I']);
+  eq(b.skills.find(s=>s.id==='Escape Shot').main,true);eq(b.passives.length,1);eq(buildRoute(b,FX.tree).lost,[]);
+  eq(b.notes.find(n=>n.kind==='resist').level,20);eq(b.notes.find(n=>n.kind==='gear').done,{slot:'Boots',stat:'ms'});
+  eq(r.warns.find(w=>w.code==='unparsed').names,['Remember to have fun!'])});
+test('guide: a gem without a level gets the level of its tier and a warning',async()=>{const r=await importAny('Ranger\nUse Escape Shot early',CTX);
+  eq(r.build.skills[0].level,Math.max(1,GEM_REQ[dg('Escape Shot').tier]));eq(r.warns.find(w=>w.code==='levels').n,1)});
+test('guide: a pob code inside the text is the base, the guide gives levels and steps',async()=>{
+  const r=await importAny('My guide\n'+POB.code+'\nLvl 9: Snipe\n12: boots with movement speed',CTX);eq(r.error,undefined);
+  eq(r.build.skills.find(s=>s.id==='Snipe').level,9);eq(r.build.passives.length>0,true);eq(r.build.notes.length,1);eq(r.build.class,'Ranger')});
+test('guide: no class, no skills and a lone link are reported',async()=>{
+  eq((await importAny('Level 3: Escape Shot',CTX)).error,'noclass');eq((await importAny('Ranger guide, have fun and good luck',CTX)).error,'noskills');
+  eq((await importAny('https://example.com/guide',CTX)).error,'link')});
+test('guide: a link line next to the text is ignored',async()=>eq((await importAny('https://example.com/x\nRanger\n1: Escape Shot',CTX)).error,undefined));

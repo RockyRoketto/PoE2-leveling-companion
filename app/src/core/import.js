@@ -107,11 +107,12 @@ function importJson(text,ctx){
   let b;try{b=JSON.parse(t)}catch{return{error:'json'}}
   return checkImport(b,ctx,[])}
 
-// что бы ни вставили: JSON, XML от PoB или его код
+// что бы ни вставили: JSON, XML от PoB, его код или текст гайда (guideimport.js)
 async function importAny(text,ctx){
   const t=text.replace(/^\uFEFF/,'').trim();
   if(!t)return{error:'empty'};
-  if(/^https?:\/\//i.test(t))return{error:'link'};
+  if(/^https?:\/\/\S+$/i.test(t))return{error:'link'};
   if(/^(\{|```)/.test(t))return importJson(t,ctx);
   if(t[0]==='<')return pobToBuild(t,ctx);
-  return importPob(t,ctx)}
+  if(/^[A-Za-z0-9_\-+/=\s]+$/.test(t)&&!/[ \t]/.test(t))return importPob(t,ctx); // код без пробелов, возможно с переносами
+  return importGuide(t,ctx)}

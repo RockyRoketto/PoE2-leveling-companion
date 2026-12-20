@@ -43,10 +43,12 @@ A `gem` note that lists `skills` replaces the generated steps of these skills, `
 
 ## Importers
 
-`app/src/core/import.js`. `importAny(text, ctx)` takes whatever was pasted and returns `{build, warns}` or `{error}`. `ctx` is `{gems, tree}`, the data files `gems.json` and `tree.json`. Errors: `empty`, `link`, `decode`, `xml`, `poe1`, `noskills`, `json`, `invalid` (with `errors`, the list from `validateBuild`).
+`app/src/core/import.js`. `importAny(text, ctx)` takes whatever was pasted and returns `{build, warns}` or `{error}`. `ctx` is `{gems, tree}`, the data files `gems.json` and `tree.json`. Errors: `empty`, `link`, `decode`, `xml`, `poe1`, `noskills`, `noclass`, `json`, `invalid` (with `errors`, the list from `validateBuild`).
 
 - **JSON**: a build of this format, a code fence or BOM around it is fine. Goals outside the tree are reported.
 - **PoB code** (Path of Building for PoE 2): base64url + zlib, or the XML itself. Read from the active skill set and the active tree spec: class, ascendancy, skill groups (the first active gem of a group gets its supports), the main group, allocated nodes.
+
+- **Guide text** (`app/src/core/guideimport.js`, `importGuide`): any other text, Russian or English. Level markers (`12:`, `Lvl 12`, `at level 12`, `на 12 уровне`, or a heading line with the level), gem names (English, or Russian from `GLOSS`), supports on the same line or the line after, class and ascendancy names, notable and keystone names of the tree (they become `passives` goals), kind words (`gear`, `resist`, `quest`, `passives`, `шмот`...) or a tag like `gem:` for other steps. A `# title` line names the build. A PoB code inside the text is the base (class, skills, passives), the text sets levels and steps. The class must be named in the text (or its ascendancy), else `noclass`.
 
 What a PoB import has to guess, each one is a `warns` entry:
 
@@ -62,6 +64,7 @@ What a PoB import has to guess, each one is a `warns` entry:
 | `loose` | allocated small nodes not connected to the root, left out |
 | `dropped` | allocated nodes that are not in `data/tree.json` (ascendancy nodes, or nodes removed from the game), left out |
 | `unknowngems` | names not in `gems.json`, kept as they are |
+| `unparsed` | text lines that gave nothing (no level, gem, node or kind word), `names` has the first ones |
 | `lost` | passive goals the tree cannot reach |
 
 PoB keeps no order of taking nodes. The importer walks the allocated nodes from the root: notables and keystones first, nearer first, then the small nodes left over. Edit `passives` by hand if you want another order.
