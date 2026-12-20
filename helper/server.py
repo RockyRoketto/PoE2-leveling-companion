@@ -13,8 +13,8 @@ from state import CLIENTS, LOCK, STATE
 
 RE_DATA = re.compile(r"^/data/(?:icons/)?[A-Za-z0-9_-]+\.(?:webp|json)$")
 # только исходники страницы из app/src, без ".." (точка допустима лишь в расширении)
-RE_ASSET = re.compile(r"^/app/src/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.(?:js|css)$")
-ASSET_TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+RE_ASSET = re.compile(r"^/app/src/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.(?:js|css|json)$")
+ASSET_TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8"}
 
 
 class Handler(BaseHTTPRequestHandler):

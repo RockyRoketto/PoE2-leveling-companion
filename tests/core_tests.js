@@ -143,3 +143,22 @@ test('lines the calculators read are in russian',()=>{const n=num(T.en).find(n=>
 // plain ascii, so the dump survives any code page
 Promise.all(PENDING).then(()=>{document.body.innerHTML='<pre id="out"></pre>';
   document.getElementById('out').textContent='@@'+btoa(encodeURIComponent(JSON.stringify(RESULT)))+'@@'});
+
+/* ---------- i18n ---------- */
+const withLang=(l,fn)=>{const was=I18N.lang;I18N.lang=l;try{return fn()}finally{I18N.lang=was}};
+test('tt picks plural forms by language',()=>{
+  eq([1,2,5,21,11].map(n=>withLang('ru',()=>tt('pro.hit',{n}))),['удар','удара','ударов','удар','ударов']);
+  eq([1,2,5].map(n=>withLang('en',()=>tt('pro.hit',{n}))),['hit','hits','hits'])});
+test('tt fills placeholders and falls back to en, ru, then the key',()=>{
+  eq(withLang('en',()=>tt('lvl',{n:7})),'Level 7');eq(withLang('ru',()=>tt('lvl',{n:7})),'7 уровень');
+  const k='test.only.ru';I18N.d.ru[k]='только ru';try{eq(withLang('en',()=>tt(k)),'только ru')}finally{delete I18N.d.ru[k]}
+  eq(tt('no.such.key'),'no.such.key');eq(withLang('en',()=>tHas('no.such.key')),false)});
+test('both dictionaries have the same keys',()=>eq(Object.keys(I18N.d.ru).sort(),Object.keys(I18N.d.en).sort()));
+test('step text uses the interface language and reads both tag languages',()=>{
+  const S=buildSteps(PF),en=withLang('en',()=>stepsToText(S)),ru=stepsToText(S);
+  if(!/^\d+: gem: /m.test(en))throw Error('en tags missing: '+en.slice(0,120));
+  eq(withLang('en',()=>flat(parseLines(ru))),flat(parseLines(ru)));
+  eq(flat(parseLines(en)),flat(withLang('en',()=>parseLines(en))));
+  eq(parseLines(en).map(s=>s.kind),parseLines(ru).map(s=>s.kind))});
+test('english steps use english support wording',()=>{
+  const s=buildSteps(PF,'en').find(x=>/Supports?\b/.test(x.w));if(!s)throw Error('no Support wording')});

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pob_fixture import make_pob  # noqa: E402
-SCRIPTS = ["app/src/core/util.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/nodes.js", "app/src/core/import.js", "tests/core_tests.js"]
+SCRIPTS = ["app/src/i18n/i18n.js", "app/src/core/util.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/nodes.js", "app/src/core/import.js", "tests/core_tests.js"]
 
 
 def browsers():
@@ -51,7 +51,10 @@ def page():
           "pob": make_pob(builds["pathfinder-explosive-concoction"], gems, tree),
           "pathfinder": read("tests/fixtures/pathfinder.txt").strip(),
           "lich": read("tests/fixtures/lich.txt").strip()}
+    # страница по file:// не может сама загрузить словари, подставляем их после i18n.js
+    dicts = {l: json.loads(read("app/src/i18n/%s.json" % l)) for l in ("ru", "en")}
     js = ["const FX=" + json.dumps(fx) + ";"] + [read(s) for s in SCRIPTS]
+    js.insert(2, "I18N.d=" + json.dumps(dicts) + ";I18N.lang='ru';")
     tags = "".join("<script>%s</script>" % s.replace("</script", "<\\/script") for s in js)
     return "<!DOCTYPE html><meta charset=utf-8><body>" + tags
 

@@ -5,7 +5,7 @@ function treeBg(T){
   if(bgOf!==T){const N=T.nodes;bgOf=T;bg=`<path d="${T.edges.map(([a,b])=>`M${N[a][0]} ${N[a][1]}L${N[b][0]} ${N[b][1]}`).join('')}" fill="none" stroke="#3a3126" stroke-width="9"/><g fill="#0d0a08" stroke="#4a3f31" stroke-width="10">${Object.entries(N).map(([i,[x,y,t]])=>`<circle data-tip="node:${i}" cx="${x}" cy="${y}" r="${NODE_R[t]}"/>`).join('')}</g>`}
   return bg}
 function tTree(){
-  if(!DB.tree)return'';const all=seq(),q=rest();if(!all.length)return'<div class="mu">В билде нет порядка талантов.</div>';
+  if(!DB.tree)return'';const all=seq(),q=rest();if(!all.length)return'<div class="mu">'+tt('tree.none')+'</div>';
   const T=DB.tree,N=T.nodes,root=treeRoot(build.class,T),own=new Set([root,...owned()]),plan=new Set(q.map(x=>x.n)),nx=q[0]?.n,soon=new Set(q.slice(0,8).map(x=>x.n)),f0=free();
   if(!view){const f=[...q.slice(0,7).map(x=>N[x.n]),...(own.size<7||!q.length?[N[root]]:[])],x=f.map(p=>p[0]),y=f.map(p=>p[1]),c=[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2],w=Math.max(1700,(Math.max(...x)-Math.min(...x))*1.35,(Math.max(...y)-Math.min(...y))*2.3);view=[c[0]-w/2,c[1]-w*.33,w,w*.66]}
   const near=x=>own.has(x)||soon.has(x),way=x=>own.has(x)||plan.has(x);
@@ -16,10 +16,10 @@ function tTree(){
     const ic=nodeInfo(i)?.i;
     return`<g data-tip="node:${i}"><circle cx="${x}" cy="${y}" r="${r}" fill="#0d0a08"/>${ic?`<image href="/data/icons/${ic}.webp" x="${x-r}" y="${y-r}" width="${r*2}" height="${r*2}" style="clip-path:circle(50%)" opacity="${near(i)?1:.5}"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${soon.has(i)?'#b8bcff':'#8a6a3c'}" stroke-width="10"/>${i===nx?`<circle class="pulse" cx="${x}" cy="${y}" r="${r+26}" fill="none" stroke="#fff" stroke-width="14"/>`:''}</g>`}).join('');
   const tg=q[0]?.t,n=q.filter(x=>x.t===tg).length;
-  return`<div class="acts"><span style="flex:1">Вкачано <b>${spent()}</b>${f0?`, <b class="ok">свободно ${f0}</b>`:`, следующее очко на ${S.lvl+1} уровне`}</span>${auto()?'':'<button class="lbtn" data-pt="-1" title="Вложил меньше">−</button><button class="lbtn" data-pt="1" title="Вложил больше">+</button>'}<button class="lbtn" data-a="center">К следующему</button></div>
-   <svg class="tree" viewBox="${view.join(' ')}">${treeBg(T)}${e}${c}</svg><div class="zm"><button class="lbtn" data-zoom=".7" title="Приблизить" aria-label="Приблизить">+</button><button class="lbtn" data-zoom="1.43" title="Отдалить" aria-label="Отдалить">−</button></div>
-   ${tg?`<h3 class="rule" data-tip="node:${tg}">Цель: ${esc(nodeInfo(tg).n)}, ещё ${n} ${pl(n,'очко','очка','очков')}</h3>`:''}
-   <div class="two">${q.slice(0,4).map((x,i)=>{const f=nodeInfo(x.n);return`<div class="ln" data-tip="node:${x.n}">${im(f.i,'ic r')}<div><span class="tag">${i<f0?'сейчас':(S.lvl+1+i-f0)+' уровень'}</span><b>${esc(f.n)}</b><span class="mu">${esc(f.d[0]||'')}</span></div></div>`}).join('')}</div>`}
+  return`<div class="acts"><span style="flex:1">${tt('tree.spent',{n:'<b>'+spent()+'</b>'})}${f0?`, <b class="ok">${tt('tree.free',{n:f0})}</b>`:`, ${tt('tree.nextAt',{n:S.lvl+1})}`}</span>${auto()?'':`<button class="lbtn" data-pt="-1" title="${tt('tree.less')}">−</button><button class="lbtn" data-pt="1" title="${tt('tree.more')}">+</button>`}<button class="lbtn" data-a="center">${tt('tree.toNext')}</button></div>
+   <svg class="tree" viewBox="${view.join(' ')}">${treeBg(T)}${e}${c}</svg><div class="zm"><button class="lbtn" data-zoom=".7" title="${tt('tree.zoomIn')}" aria-label="${tt('tree.zoomIn')}">+</button><button class="lbtn" data-zoom="1.43" title="${tt('tree.zoomOut')}" aria-label="${tt('tree.zoomOut')}">−</button></div>
+   ${tg?`<h3 class="rule" data-tip="node:${tg}">${esc(tt('tree.goal',{name:nodeInfo(tg).n,n}))}</h3>`:''}
+   <div class="two">${q.slice(0,4).map((x,i)=>{const f=nodeInfo(x.n);return`<div class="ln" data-tip="node:${x.n}">${im(f.i,'ic r')}<div><span class="tag">${i<f0?tt('tree.now'):tt('lvl',{n:S.lvl+1+i-f0})}</span><b>${esc(f.n)}</b><span class="mu">${esc(f.d[0]||'')}</span></div></div>`}).join('')}</div>`}
 /* ---------- мышь в дереве ---------- */
 // плитка и крупный вид показывают одно и то же место, поэтому двигаем оба
 const setView=()=>document.querySelectorAll('svg.tree').forEach(s=>s.setAttribute('viewBox',view.join(' ')));

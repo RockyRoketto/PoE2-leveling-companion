@@ -12,6 +12,7 @@ const lineRu=d=>{const r=LINE_RU.find(([re])=>re.test(d));return r?d.replace(r[0
 function nodeText(n,cls,tree){
   const ru=tree.info[n]||tree.info[tree.same[n]],own=tree.over[cls]?.[n],en=own||tree.en[n],mark=CLASS_RU[cls]+': ';
   if(!ru&&!en)return undefined;
+  if(I18N.lang==='en'&&en)return{n:en[0],d:en.slice(1),i:ru?.i||null}; // оригинал английский, русский только из данных poe2db
   const mine=ru?ru.d.filter(x=>x.startsWith(mark)).map(x=>x.slice(mark.length)):[];
   if(own)return{n:own[0],d:mine.length?mine:own.slice(1).map(lineRu),i:ru?.i||null};
   if(ru)return{...ru,d:ru.d.filter(x=>!Object.values(CLASS_RU).some(c=>x.startsWith(c+': ')))};

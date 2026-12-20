@@ -2,7 +2,7 @@
 const BUILD_FORMAT=1;
 const KINDS=['gem','supports','gear','resist','ascendancy','quest','passives','note'];
 const SOURCES=['skill','spirit','passive','quest','item'];
-const loc=(x,l='ru')=>x==null?'':typeof x==='string'?x:x[l]||x.en||x.ru||'';
+const loc=(x,l=I18N.lang)=>x==null?'':typeof x==='string'?x:x[l]||x.en||x.ru||'';
 // ключ шага не зависит от языка, иначе отметки слетят при его смене
 const keyText=x=>x==null?'':typeof x==='string'?x:x.ru||x.en||'';
 const textHash=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return h};

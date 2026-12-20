@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><title>PoE2 помощник</title>
+<html lang="ru"><head><meta charset="utf-8"><title>PoE2 Leveling Companion</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/app/src/styles/base.css">
 <link rel="stylesheet" href="/app/src/styles/left.css">
@@ -9,20 +9,22 @@
 </head><body>
 <div id="warn"></div>
 <main><section class="pan" id="left"></section>
-<section class="pan" id="right"><nav class="tabs"><button data-tab="gear"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg>Вещи</button><button data-tab="map"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Карта</button><button data-tab="tree"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M10.500 11L7.500 8M13.500 11l3-3M6 4a2 2 0 1 0 .01 0M18 4a2 2 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0"/></svg>Дерево</button><button data-tab="stat"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Статы</button><button data-tab="vs"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3-3M20 16H5l3 3"/></svg>Отличия</button></nav><div id="tab"></div></section></main>
+<section class="pan" id="right"><nav class="tabs"><button data-tab="gear"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg><span data-i="tab.gear"></span></button><button data-tab="map"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span data-i="tab.map"></span></button><button data-tab="tree"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M10.500 11L7.500 8M13.500 11l3-3M6 4a2 2 0 1 0 .01 0M18 4a2 2 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0"/></svg><span data-i="tab.tree"></span></button><button data-tab="stat"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span data-i="tab.stat"></span></button><button data-tab="vs"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3-3M20 16H5l3 3"/></svg><span data-i="tab.vs"></span></button></nav><div id="tab"></div></section></main>
 <section id="pro"></section>
 <footer id="bar"></footer>
 <div id="veil"></div>
-<aside id="set" class="pan"><div class="row"><h2 style="flex:1">Настройки</h2><button class="lbtn" data-a="set">Закрыть</button></div>
- <h3>Размер шрифта</h3><div class="row"><button class="lbtn" data-fs="-1" aria-label="Меньше">A−</button><b id="fsv"></b><button class="lbtn" data-fs="1" aria-label="Больше">A+</button><button class="lbtn" data-fs="0">Обычный</button></div>
- <h3>Билд</h3><div class="row" id="builds"></div>
- <h3>Свой билд: код PoB или JSON</h3><textarea id="imp" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="import">Загрузить</button></div><div id="impOut"></div>
- <h3>Уровень, если игра не подхватилась</h3><input type="number" id="lvl" min="1" max="100">
- <h3>Резисты не с вещей: огонь, холод, молния, хаос</h3><div class="row"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"></div>
- <h3>Шаги гайда</h3><div class="mu">уровень: тег: что сделать | зачем</div><textarea id="custom"></textarea><div class="row"><button class="lbtn" data-a="savecustom">Сохранить</button></div>
- <h3>Проверить предмет текстом</h3><textarea id="itemIn" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="check">Оценить</button></div>
- <h3>Журнал</h3><div id="log"></div></aside>
+<aside id="set" class="pan"><div class="row"><h2 style="flex:1" data-i="set.title"></h2><button class="lbtn" data-a="set" data-i="set.close"></button></div>
+ <h3 data-i="set.font"></h3><div class="row"><button class="lbtn" data-fs="-1" data-i-aria="set.smaller">A−</button><b id="fsv"></b><button class="lbtn" data-fs="1" data-i-aria="set.bigger">A+</button><button class="lbtn" data-fs="0" data-i="set.fontReset"></button></div>
+ <h3 data-i="set.build"></h3><div class="row" id="builds"></div>
+ <h3 data-i="set.import"></h3><textarea id="imp" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="import" data-i="set.load"></button></div><div id="impOut"></div>
+ <h3 data-i="set.level"></h3><input type="number" id="lvl" min="1" max="100">
+ <h3 data-i="set.res"></h3><div class="row"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"><input type="number" class="pr"></div>
+ <h3 data-i="set.steps"></h3><div class="mu" data-i="set.stepsFmt"></div><textarea id="custom"></textarea><div class="row"><button class="lbtn" data-a="savecustom" data-i="set.save"></button></div>
+ <h3 data-i="set.item"></h3><textarea id="itemIn" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="check" data-i="set.check"></button></div>
+ <h3 data-i="set.language"></h3><div class="row seg" id="langs"></div>
+ <h3 data-i="set.log"></h3><div id="log"></div></aside>
 <div id="tip" class="tip"></div>
+<script src="/app/src/i18n/i18n.js"></script>
 <script src="/app/src/core/util.js"></script>
 <script src="/app/src/core/weights.js"></script>
 <script src="/app/src/core/gloss.js"></script>

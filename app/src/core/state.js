@@ -1,4 +1,4 @@
-const DOLL=[['w','Weapon','Оружие'],['h','Helmet','Шлем'],['s','Quiver','Колчан'],['am','Amulet','Амулет'],['b','Body','Доспех'],['l','Ring 1','Кольцо'],['r','Ring 2','Кольцо'],['g','Gloves','Перчатки'],['o','Boots','Сапоги'],['e','Belt','Пояс']];
+const DOLL=[['w','Weapon'],['h','Helmet'],['s','Quiver'],['am','Amulet'],['b','Body'],['l','Ring 1'],['r','Ring 2'],['g','Gloves'],['o','Boots'],['e','Belt']];
 const OFF=['Quiver','Shield','Focus'],SLOTS=['Weapon','Helmet',...OFF,'Amulet','Body','Ring','Gloves','Boots','Belt'];
 const RES=['fire','cold','lightning','chaos'];
 

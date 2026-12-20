@@ -12,7 +12,8 @@ document.addEventListener('click',e=>{
   else if(d.act){actSel=+d.act;renderTab()}
   else if(d.pt){S.ptOff=Math.max(0,Math.min(seq().length,owned().size+ +d.pt))-(S.lvl-2);view=null;save();renderAll()}
   else if(d.fs!==undefined){S.font=+d.fs?Math.max(11,Math.min(28,S.font+ +d.fs)):FONT;save();fs();if(isPro())renderPro()}
-  else if(d.guide){if(store.get('custom',null)&&!confirm('Заменить шаги гайда?'))return;store.set('custom',null);useBuild(d.guide);save();renderAll()}
+  else if(d.guide){if(store.get('custom',null)&&!confirm(tt('ev.replaceSteps')))return;store.set('custom',null);useBuild(d.guide);save();renderAll()}
+  else if(d.lang){S.lang=d.lang;save();location.reload()}
   else if(d.a==='set')$('#set').classList.toggle('on');
   else if(d.a==='center'){view=null;renderTab()}
   else if(d.a==='wear')wear();else if(d.a==='skip'){veil=false;drawVeil()}
@@ -20,7 +21,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='savecustom'){const t=$('#custom').value.trim();store.set('custom',t&&t!==stepsToText(buildSteps(base))?t:null);useBuild(S.build);renderAll()}
   else if(d.a==='compact'){S.compact=!S.compact;view=null;save();renderAll()}
   else if(d.a==='import')doImport();
-  else if(d.ubdel){if(confirm('Удалить билд?'))dropBuild(d.ubdel)}
+  else if(d.ubdel){if(confirm(tt('ev.delBuild')))dropBuild(d.ubdel)}
   else if(d.a==='check'){const t=$('#itemIn').value.trim();if(t){$('#set').classList.remove('on');handleItem(t)}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on')}});
 $('#lvl').onchange=e=>{S.lvl=Math.max(1,Math.min(100,+e.target.value||1));view=null;save();renderAll()};

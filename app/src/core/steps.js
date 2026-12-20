@@ -3,7 +3,7 @@ const STEP_TXT={ru:{and:' и ',sup:['Саппорт','Саппорты'],asc:'А
 const joinAnd=(a,l)=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+STEP_TXT[l].and+a[a.length-1];
 const sentence=(...p)=>p.filter(Boolean).reduce((a,x)=>a?a+(/[.!?]$/.test(a)?' ':'. ')+x:x,'');
 // шаг: lvl, kind, t что сделать, w зачем, skills, k ключ отметки, icon, done условие
-function buildSteps(b,l='ru'){
+function buildSteps(b,l=I18N.lang){
   const T=STEP_TXT[l],notes=b.notes||[],told=new Set(notes.flatMap(n=>n.kind==='gem'&&n.skills||[])),out=[];
   const add=(lvl,kind,t,w,x={})=>out.push({lvl,kind,t,w,skills:[],...x,k:`s|${lvl}|${x.key??t}`});
   const a=b.ascendancy;if(a?.level)add(a.level,'ascendancy',loc(a.title,l)||T.asc+a.id,loc(a.why,l),{key:keyText(a.title)||a.id,icon:a.icon});
@@ -13,22 +13,24 @@ function buildSteps(b,l='ru'){
   return out.map(({key,...s},i)=>[s,i]).sort((x,y)=>x[0].lvl-y[0].lvl||x[1]-y[1]).map(x=>x[0])}
 
 /* ---------- шаги текстом: «уровень: тег: что сделать | зачем» ---------- */
-const KIND_TAG={gem:'гем',supports:'саппорты',gear:'шмот',resist:'ресы',ascendancy:'асценданси',quest:'квест',passives:'пассивки',note:''};
-const TAG_KIND=Object.fromEntries(Object.entries(KIND_TAG).map(([k,t])=>[t,k]));
+// метки видов шагов: пишем на языке интерфейса, читаем и русские, и английские
+const KIND_LIST=['gem','supports','gear','resist','ascendancy','quest','passives'];
+const kindTag=k=>k==='note'?'':tHas('kindtag.'+k)?tt('kindtag.'+k):'';
+const tagKind=g=>KIND_LIST.find(k=>I18N.langs.some(l=>I18N.d[l]['kindtag.'+k]===g));
 const SPLIT=/^(.{4,60}?)(?:\s—\s|\.\s|:\s)(.+)$/; // строка без «|»: первая фраза и есть дело
-const stepsToText=S=>S.map(s=>`${s.lvl}: ${KIND_TAG[s.kind]?KIND_TAG[s.kind]+': ':''}${s.t}${s.w?' | '+s.w:SPLIT.test(s.t)?' |':''}`).join('\n');
-const parseLines=txt=>txt.split('\n').map(l=>l.match(/^\s*(\d+)\s*[:–-]\s*(?:([а-яё]+)\s*:\s*)?(.+)$/i)).filter(Boolean).map(m=>{
+const stepsToText=S=>S.map(s=>`${s.lvl}: ${kindTag(s.kind)?kindTag(s.kind)+': ':''}${s.t}${s.w?' | '+s.w:SPLIT.test(s.t)?' |':''}`).join('\n');
+const parseLines=txt=>txt.split('\n').map(l=>l.match(/^\s*(\d+)\s*[:–-]\s*(?:(\p{L}+)\s*:\s*)?(.+)$/iu)).filter(Boolean).map(m=>{
   let t=m[3],w='';const p=t.match(/^(.*?)\s+\|(?:\s+(.*))?$/);if(p)[,t,w]=p;else{const c=t.match(SPLIT);if(c)[,t,w]=c}
-  const tag=(m[2]||'').toLowerCase(),kind=TAG_KIND[tag]||'note';
+  const tag=(m[2]||'').toLowerCase(),kind=tagKind(tag)||'note';
   return{lvl:Math.max(1,Math.min(100,+m[1])),kind,t:tag&&kind==='note'?tag+': '+t:t,w:w||''}});
 // правленый текст заменяет шаги, остальное (умения, пассивки, оружие) берётся из билда
 function textToBuild(txt,base){
   const was=buildSteps(base),{level,title,why,...asc}=base.ascendancy||{};
-  const notes=parseLines(txt).map(s=>{const o=was.find(x=>x.kind===s.kind&&x.t===s.t),n={level:s.lvl,kind:s.kind,title:{ru:s.t}};
-    if(s.w)n.why={ru:s.w};
+  const notes=parseLines(txt).map(s=>{const o=was.find(x=>x.kind===s.kind&&x.t===s.t),n={level:s.lvl,kind:s.kind,title:{[I18N.lang]:s.t}};
+    if(s.w)n.why={[I18N.lang]:s.w};
     const sk=s.kind==='gem'?base.skills.map(x=>x.id).filter(x=>s.t.includes(x)):[];if(sk.length)n.skills=sk;
     if(o?.icon)n.icon=o.icon;
-    const d=o?.done||(s.kind==='resist'?{resist:true}:s.kind==='gear'&&/сапоги/i.test(s.t)?{slot:'Boots',stat:'ms'}:null);if(d)n.done=d;
+    const d=o?.done||(s.kind==='resist'?{resist:true}:s.kind==='gear'&&/сапоги|boots/i.test(s.t)?{slot:'Boots',stat:'ms'}:null);if(d)n.done=d;
     return n});
   return{...base,...(base.ascendancy?{ascendancy:asc}:{}),skills:base.skills.map(s=>({...s,step:false})),notes}}
 
