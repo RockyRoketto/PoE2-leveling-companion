@@ -1,0 +1,175 @@
+package helper
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"path"
+	"regexp"
+	"strings"
+	"time"
+)
+
+var (
+	reData  = regexp.MustCompile(`^/data/(?:icons/)?[A-Za-z0-9_-]+\.(?:webp|json)$`)
+	reAsset = regexp.MustCompile(`^/app/src/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.(?:js|css|json)$`)
+)
+
+var assetTypes = map[string]string{
+	".js":   "text/javascript; charset=utf-8",
+	".css":  "text/css; charset=utf-8",
+	".json": "application/json; charset=utf-8",
+}
+
+// Server serves the page, the data packs and the event stream on 127.0.0.1 only.
+type Server struct {
+	Hub     *Hub
+	Learner *Learner
+	Updater *Updater
+	App     fs.FS // root holds index.html and src/
+	Data    fs.FS // bundled data: icons, manifest, packs
+	Builds  []fs.FS
+	Port    int
+}
+
+func (s *Server) hostOK(r *http.Request) bool {
+	h := r.Host
+	if i := strings.LastIndex(h, ":"); i >= 0 {
+		h = h[:i]
+	}
+	return h == "127.0.0.1" || h == "localhost"
+}
+
+func send(w http.ResponseWriter, body []byte, ctype, cache string) {
+	h := w.Header()
+	h.Set("Content-Type", ctype)
+	h.Set("Cache-Control", cache)
+	h.Set("Content-Length", fmt.Sprint(len(body)))
+	_, _ = w.Write(body)
+}
+
+func sendFile(w http.ResponseWriter, fsys fs.FS, name, ctype, cache string) {
+	b, err := fs.ReadFile(fsys, name)
+	if err != nil {
+		http.NotFound(w, nil)
+		return
+	}
+	send(w, b, ctype, cache)
+}
+
+func (s *Server) Handler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.hostOK(r) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
+		if r.Method == http.MethodPost {
+			s.post(w, r)
+			return
+		}
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		s.get(w, r)
+	})
+}
+
+func (s *Server) post(w http.ResponseWriter, r *http.Request) {
+	o := r.Header.Get("Origin")
+	if o != fmt.Sprintf("http://127.0.0.1:%d", s.Port) && o != fmt.Sprintf("http://localhost:%d", s.Port) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	if r.URL.Path != "/learn" {
+		http.NotFound(w, r)
+		return
+	}
+	if r.ContentLength > 8192 {
+		http.Error(w, "too large", http.StatusRequestEntityTooLarge)
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(r.Body, 8193))
+	var data struct {
+		Lines []any `json:"lines"`
+	}
+	if err != nil || len(body) > 8192 || json.Unmarshal(body, &data) != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	for i, l := range data.Lines {
+		if i >= 40 {
+			break
+		}
+		line := fmt.Sprint(l)
+		if r := []rune(line); len(r) > 200 {
+			line = string(r[:200])
+		}
+		s.Learner.LearnMod(line)
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) get(w http.ResponseWriter, r *http.Request) {
+	p := r.URL.Path
+	switch {
+	case p == "/" || p == "/index.html":
+		sendFile(w, s.App, "index.html", "text/html; charset=utf-8", "no-cache")
+	case reAsset.MatchString(p):
+		sendFile(w, s.App, strings.TrimPrefix(p, "/app/"), assetTypes[path.Ext(p)], "no-cache")
+	case reData.MatchString(p):
+		name := strings.TrimPrefix(p, "/data/")
+		if strings.HasSuffix(name, ".json") {
+			src := s.Data
+			if name != "manifest.json" {
+				src = s.Updater.Files()
+			}
+			sendFile(w, src, name, "application/json; charset=utf-8", "no-cache")
+		} else {
+			sendFile(w, s.Data, name, "image/webp", "max-age=604800")
+		}
+	case p == "/data-info":
+		b, _ := json.Marshal(s.Updater.Info())
+		send(w, b, "application/json", "no-cache")
+	case p == "/builds":
+		b, _ := json.Marshal(LoadBuilds(s.Builds...))
+		send(w, b, "application/json; charset=utf-8", "no-cache")
+	case p == "/events":
+		s.events(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func (s *Server) events(w http.ResponseWriter, r *http.Request) {
+	fl, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "no streaming", http.StatusInternalServerError)
+		return
+	}
+	h := w.Header()
+	h.Set("Content-Type", "text/event-stream")
+	h.Set("Cache-Control", "no-cache")
+	h.Set("Connection", "keep-alive")
+	w.WriteHeader(http.StatusOK)
+	ch, done := s.Hub.Subscribe()
+	defer done()
+	tick := time.NewTicker(15 * time.Second)
+	defer tick.Stop()
+	for {
+		var msg string
+		select {
+		case msg = <-ch:
+		case <-tick.C:
+			msg = ": ping\n\n"
+		case <-r.Context().Done():
+			return
+		}
+		if _, err := io.WriteString(w, msg); err != nil {
+			return
+		}
+		fl.Flush()
+	}
+}

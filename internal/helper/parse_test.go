@@ -1,0 +1,95 @@
+package helper
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+const pfx = "2025/01/01 10:00:00 1 a [INFO Client 1] "
+
+func feed(h *Hub, lines ...string) {
+	for i := range lines {
+		lines[i] = pfx + lines[i]
+	}
+	h.ProcessLines(lines, true, nil)
+}
+
+func TestLevelEnAndRu(t *testing.T) {
+	h := NewHub()
+	feed(h, ": Hero (Ranger) is now level 5")
+	s := h.Snapshot()
+	if *s.Name != "Hero" || *s.Cls != "Ranger" || *s.Level != 5 {
+		t.Fatalf("%+v", s)
+	}
+	feed(h, ": Hero (Следопыт) достигает 7 уровня")
+	if *h.Snapshot().Level != 7 {
+		t.Fatal("ru level")
+	}
+}
+
+func TestZoneSceneArea(t *testing.T) {
+	h := NewHub()
+	feed(h, ": You have entered Clearfell.")
+	if *h.Snapshot().Zone != "Clearfell" {
+		t.Fatal("en zone")
+	}
+	feed(h, ": Вы вошли в область Клирфелл.")
+	if *h.Snapshot().Zone != "Клирфелл" {
+		t.Fatal("ru zone")
+	}
+	feed(h, "[SCENE] Set Source [Акт 2]")
+	if *h.Snapshot().Zone != "Клирфелл" {
+		t.Fatal("scene act must be skipped")
+	}
+	feed(h, `Generating level 6 area "G1_2"`)
+	s := h.Snapshot()
+	if *s.AreaLevel != 6 || *s.AreaID != "G1_2" || !reflect.DeepEqual(s.Seen, []string{"G1_2"}) {
+		t.Fatalf("%+v", s)
+	}
+}
+
+func TestAllocAndDeath(t *testing.T) {
+	h := NewHub()
+	feed(h, ": Hero (Ranger) is now level 3",
+		"Successfully allocated passive skill id: a1, x",
+		"Successfully allocated passive skill id: b2, x",
+		"Successfully unallocated passive skill id: a1, x",
+		": Hero has been slain.", ": Other has been slain.")
+	s := h.Snapshot()
+	if !reflect.DeepEqual(s.Alloc, []string{"b2"}) || s.Fresh != 2 || s.Deaths != 1 {
+		t.Fatalf("%+v", s)
+	}
+	feed(h, ": Hero был повержен.")
+	if h.Snapshot().Deaths != 2 {
+		t.Fatal("ru death")
+	}
+}
+
+func TestUnknownIgnored(t *testing.T) {
+	h := NewHub()
+	feed(h, ": something unexpected")
+	if h.Snapshot().Level != nil {
+		t.Fatal("level set")
+	}
+}
+
+func TestInitialReadFromFile(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "Client.txt")
+	body := pfx + ": Hero (Ranger) is now level 2\r\n" + pfx + "Successfully allocated passive skill id: a1, x\r\n" +
+		pfx + `Generating level 3 area "G1_1"` + "\r\n" + pfx + ": You have entered Clearfell.\r\n"
+	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h := NewHub()
+	var pos int64
+	var buf []byte
+	if err := h.initialRead(p, &pos, &buf, nil); err != nil {
+		t.Fatal(err)
+	}
+	s := h.Snapshot()
+	if !s.Online || *s.Level != 2 || *s.Zone != "Clearfell" || len(s.Alloc) != 1 || pos != int64(len(body)) {
+		t.Fatalf("%+v pos=%d", s, pos)
+	}
+}

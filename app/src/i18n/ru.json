@@ -1,6 +1,7 @@
 {
  "app.title": "PoE2 помощник",
  "bar.compact": "Компакт",
+ "bar.top": "Поверх",
  "bar.enemies": "враги {n} ур.",
  "bar.gameOn": "Игра подключена",
  "bar.lvShort": "{n} ур",

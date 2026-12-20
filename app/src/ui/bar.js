@@ -1,13 +1,14 @@
 /* ---------- низ ---------- */
 const skLvl=k=>Math.max(DB.skills[k]?.lv||1,steps().find(s=>s.skills.includes(k))?.lvl||skillOf(k)?.level||1);
 let DI=null;
+if(window.poeGetTop)poeGetTop().then(v=>{S.top=!!v;renderBar()}).catch(()=>{});
 const dataBadge=()=>DI&&DI.date?`<span class="dv${DI.stale?' old':''}" title="${esc(DI.version)}">${esc(DI.date)}</span>`:'';
 fetch('/data-info').then(r=>r.ok?r.json():null).then(d=>{DI=d;if(d)renderBar()}).catch(()=>{});
 function renderBar(){
   const t=totals(),z=Z()[zoneId()];
   $('#bar').innerHTML=`<div class="lv"><b>${S.lvl}</b><div>${esc(S.name||tt('bar.waiting'))}<small>${[z?zname(z):S.zone||S.cls,z&&(z.t?tt('bar.town'):tt('bar.enemies',{n:z.l}))].filter(Boolean).map(esc).join(', ')}</small></div></div>
    <div class="sk">${skillIds().filter(k=>DB.skills[k]).map(k=>{const l=skLvl(k),h=S.have[k];return`<button class="${h?'has':l>S.lvl?'no':''}" data-skill="${esc(k)}" aria-label="${esc(skName(k))}" aria-pressed="${!!h}" data-tip="skill:${k}">${im(DB.skills[k].i,'')}${h?'<i>✓</i>':l>S.lvl?`<span>${tt('bar.lvShort',{n:l})}</span>`:''}</button>`}).join('')}</div>
-   <div class="rs">${RES.map(k=>`<span style="color:var(--${k})" title="${LBL[k]}">${t[k]}%</span>`).join('')}</div>${proReady?`<div class="seg">${['simple','pro'].map(k=>`<button class="${isPro()===(k==='pro')?'on':''}" data-mode="${k}">${tt('mode.'+k)}</button>`).join('')}</div>`:''}${dataBadge()}<button class="lbtn ${S.compact?'on':''}" data-a="compact" aria-pressed="${!!S.compact}">${tt('bar.compact')}</button><button class="lbtn" data-a="set"><i class="dot ${helperOn?(gameOn?'on':'wait'):''}" title="${tt(helperOn?(gameOn?'bar.gameOn':'bar.waiting'):'bar.noHelper')}"></i> ${tt('bar.settings')}</button>`}
+   <div class="rs">${RES.map(k=>`<span style="color:var(--${k})" title="${LBL[k]}">${t[k]}%</span>`).join('')}</div>${proReady?`<div class="seg">${['simple','pro'].map(k=>`<button class="${isPro()===(k==='pro')?'on':''}" data-mode="${k}">${tt('mode.'+k)}</button>`).join('')}</div>`:''}${dataBadge()}${window.poeSetTop?`<button class="lbtn ${S.top?'on':''}" data-a="top" aria-pressed="${!!S.top}">${tt('bar.top')}</button>`:''}<button class="lbtn ${S.compact?'on':''}" data-a="compact" aria-pressed="${!!S.compact}">${tt('bar.compact')}</button><button class="lbtn" data-a="set"><i class="dot ${helperOn?(gameOn?'on':'wait'):''}" title="${tt(helperOn?(gameOn?'bar.gameOn':'bar.waiting'):'bar.noHelper')}"></i> ${tt('bar.settings')}</button>`}
 const TABS={gear:tGear,map:tMap,tree:tTree,stat:tStat,vs:tVs};
 let proReady=false;const isPro=()=>proReady&&S.mode==='pro'&&!S.compact;
 function renderTab(){if(isPro()){renderPro();return}document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));$('#tab').innerHTML=(TABS[S.tab]||tGear)()}

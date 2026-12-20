@@ -19,6 +19,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='wear')wear();else if(d.a==='skip'){veil=false;drawVeil()}
   else if(d.a==='gemx'){gemSide=null;renderLeft()}
   else if(d.a==='savecustom'){const t=$('#custom').value.trim();store.set('custom',t&&t!==stepsToText(buildSteps(base))?t:null);useBuild(S.build);renderAll()}
+  else if(d.a==='top'){S.top=!S.top;poeSetTop(S.top);renderBar()}
   else if(d.a==='compact'){S.compact=!S.compact;view=null;save();renderAll()}
   else if(d.a==='import')doImport();
   else if(d.ubdel){if(confirm(tt('ev.delBuild')))dropBuild(d.ubdel)}

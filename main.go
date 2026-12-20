@@ -1,0 +1,163 @@
+// PoE2 Leveling Companion: one exe with its own window (WebView2), no console.
+package main
+
+import (
+	"context"
+	"fmt"
+	"io/fs"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"sync/atomic"
+	"time"
+
+	webview2 "github.com/jchv/go-webview2"
+	"golang.org/x/sys/windows"
+
+	"github.com/RockyRoketto/poe-leveling-companion/internal/helper"
+)
+
+const title = "PoE2 Leveling Companion"
+
+func userDir() string {
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		h, _ := os.UserHomeDir()
+		base = filepath.Join(h, ".cache")
+	}
+	return filepath.Join(base, "poe-leveling-companion")
+}
+
+func message(text string) {
+	t, _ := windows.UTF16PtrFromString(text)
+	c, _ := windows.UTF16PtrFromString(title)
+	windows.MessageBox(0, t, c, 0x10)
+}
+
+func sub(fsys fs.FS, dir string) fs.FS {
+	s, err := fs.Sub(fsys, dir)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return s
+}
+
+func main() {
+	dir := userDir()
+	_ = os.MkdirAll(dir, 0o755)
+	if f, err := os.OpenFile(filepath.Join(dir, "app.log"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); err == nil {
+		log.SetOutput(f)
+		defer f.Close()
+	}
+
+	port := 8765
+	if p, err := strconv.Atoi(os.Getenv("POE2_PORT")); err == nil && p > 0 {
+		port = p
+	}
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil {
+		if !focusExisting(title) {
+			message(fmt.Sprintf("Port %d is busy. Close the other helper and start again.", port))
+		}
+		return
+	}
+
+	// POE2_ROOT: serve app/, data/, builds/ from a folder (UI development); else the embedded copy.
+	var root fs.FS = embedded
+	if r := os.Getenv("POE2_ROOT"); r != "" {
+		root = os.DirFS(r)
+	}
+	exe, _ := os.Executable()
+	hub := helper.NewHub()
+	learner := helper.NewLearner(dir)
+	srv := &helper.Server{
+		Hub: hub, Learner: learner, Port: port,
+		App: sub(root, "app"), Data: sub(root, "data"),
+		Builds:  []fs.FS{sub(root, "builds"), os.DirFS(filepath.Join(filepath.Dir(exe), "builds"))},
+		Updater: helper.NewUpdater(sub(root, "data"), filepath.Join(dir, "data")),
+	}
+	httpSrv := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	go func() { _ = httpSrv.Serve(ln) }()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	srv.Updater.Start()
+	arg := ""
+	if len(os.Args) > 1 {
+		arg = os.Args[1]
+	}
+	go hub.Tail(ctx, func() string { return helper.FindLog(arg) }, learner)
+	go hub.WatchClipboard(ctx, dir)
+
+	if os.Getenv("POE2_NOWINDOW") != "" { // headless: for checks
+		<-ctx.Done()
+		return
+	}
+	runWindow(dir, fmt.Sprintf("http://127.0.0.1:%d/", port))
+	cancel()
+	_ = httpSrv.Close()
+}
+
+func runWindow(dir, url string) {
+	saved, have := loadWinState(dir)
+	w := webview2.NewWithOptions(webview2.WebViewOptions{
+		DataPath:      filepath.Join(dir, "webview"),
+		AutoFocus:     true,
+		WindowOptions: webview2.WindowOptions{Title: title, Width: defaultW, Height: defaultH, Center: true},
+	})
+	if w == nil {
+		message("Microsoft Edge WebView2 Runtime is missing.\nInstall it from https://developer.microsoft.com/microsoft-edge/webview2/ and start again.")
+		return
+	}
+	defer w.Destroy()
+	hwnd := uintptr(w.Window())
+	setIcons(hwnd)
+
+	if have && visible(saved) {
+		setBounds(hwnd, saved.X, saved.Y, saved.W, saved.H)
+	} else {
+		s := dpiScale(hwnd)
+		w.SetSize(int(defaultW*s), int(defaultH*s), webview2.HintNone)
+	}
+	var top atomic.Bool
+	top.Store(have && saved.Top)
+	setTopmost(hwnd, top.Load())
+
+	_ = w.Bind("poeGetTop", func() bool { return top.Load() })
+	_ = w.Bind("poeSetTop", func(on bool) bool {
+		top.Store(on)
+		w.Dispatch(func() { setTopmost(hwnd, on) })
+		return on
+	})
+
+	// the window is destroyed before Run returns, so keep the last known bounds on disk
+	stop := make(chan struct{})
+	go func() {
+		var last winState
+		t := time.NewTicker(time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-t.C:
+			}
+			r, ok := getRect(hwnd)
+			if !ok || r.R-r.L < minW || r.B-r.T < minH || r.L < -30000 {
+				continue // minimized or gone
+			}
+			cur := winState{int(r.L), int(r.T), int(r.R - r.L), int(r.B - r.T), top.Load()}
+			if cur != last {
+				saveWinState(dir, cur)
+				last = cur
+			}
+		}
+	}()
+	defer close(stop)
+
+	w.Navigate(url)
+	w.Run()
+}

@@ -1,0 +1,105 @@
+// Package helper reads the game client log and the clipboard and serves the UI.
+package helper
+
+import (
+	"encoding/json"
+	"sync"
+)
+
+// State is what the page sees; field names match the SSE "state" event.
+type State struct {
+	Log       *string  `json:"log"`
+	Online    bool     `json:"online"`
+	Level     *int     `json:"level"`
+	Zone      *string  `json:"zone"`
+	AreaLevel *int     `json:"area_level"`
+	AreaID    *string  `json:"area_id"`
+	Seen      []string `json:"seen"`
+	Cls       *string  `json:"cls"`
+	Name      *string  `json:"name"`
+	Deaths    int      `json:"deaths"`
+	Alloc     []string `json:"alloc"`
+	Fresh     int      `json:"fresh"`
+}
+
+type charProgress struct {
+	level  *int
+	cls    *string
+	deaths int
+	seen   []string
+	alloc  []string
+	fresh  int
+}
+
+// Hub holds the shared state and fans events out to connected pages.
+type Hub struct {
+	mu      sync.Mutex
+	st      State
+	chars   map[string]charProgress
+	clients map[chan string]struct{}
+}
+
+func NewHub() *Hub {
+	h := &Hub{chars: map[string]charProgress{}, clients: map[chan string]struct{}{}}
+	h.resetLocked()
+	return h
+}
+
+func (h *Hub) resetLocked() {
+	h.st.Level, h.st.Cls, h.st.Name = nil, nil, nil
+	h.st.Deaths, h.st.Fresh = 0, 0
+	h.st.Seen, h.st.Alloc = []string{}, []string{}
+	h.chars = map[string]charProgress{}
+}
+
+// Snapshot returns a copy of the state, safe to marshal.
+func (h *Hub) Snapshot() State {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.snapshotLocked()
+}
+
+func (h *Hub) snapshotLocked() State {
+	s := h.st
+	s.Seen = append([]string{}, s.Seen...)
+	s.Alloc = append([]string{}, s.Alloc...)
+	return s
+}
+
+func eventMsg(event string, data any) string {
+	b, _ := json.Marshal(data)
+	return "event: " + event + "\ndata: " + string(b) + "\n\n"
+}
+
+// Push sends an event to every connected page.
+func (h *Hub) Push(event string, data any) {
+	msg := eventMsg(event, data)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.sendLocked(msg)
+}
+
+func (h *Hub) sendLocked(msg string) {
+	for c := range h.clients {
+		select {
+		case c <- msg:
+		default: // a stuck page must not block the log reader
+		}
+	}
+}
+
+func (h *Hub) pushStateLocked() { h.sendLocked(eventMsg("state", h.snapshotLocked())) }
+
+// Subscribe registers a page; the first message is the current state.
+func (h *Hub) Subscribe() (chan string, func()) {
+	c := make(chan string, 64)
+	h.mu.Lock()
+	h.clients[c] = struct{}{}
+	c <- eventMsg("state", h.snapshotLocked())
+	h.mu.Unlock()
+	return c, func() {
+		h.mu.Lock()
+		delete(h.clients, c)
+		h.mu.Unlock()
+	}
+}

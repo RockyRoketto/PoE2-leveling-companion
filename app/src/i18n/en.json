@@ -1,6 +1,7 @@
 {
  "app.title": "PoE2 Leveling Companion",
  "bar.compact": "Compact",
+ "bar.top": "Pin",
  "bar.enemies": "enemies lv {n}",
  "bar.gameOn": "Game connected",
  "bar.lvShort": "lv {n}",
