@@ -1,11 +1,11 @@
 {
- "schema": 1,
+ "schema": 2,
  "version": "2026.12.20",
  "date": "2026-12-20",
  "zip": {
   "name": "data-pack.zip",
-  "size": 245311,
-  "sha256": "ac698fda7e522143a32326bf8c73b1c299d2f00e543fe43fdfee689eb0181917"
+  "size": 390710,
+  "sha256": "3159f4dfe08f12a238a182f68ff82064eb42d999e26a2a4882851da5cfc7cbed"
  },
  "files": {
   "gems.json": {
@@ -25,8 +25,8 @@
    "sha256": "325301549bafb5f2e86890ed9af64318ca63a809cb9de2e9122671d1718977f9"
   },
   "tree.json": {
-   "size": 122330,
-   "sha256": "4b14312749cdbda0599168bd8a66a0636d536f56f3472fc8582db11be608c268"
+   "size": 710703,
+   "sha256": "c2c45f5abe843f524f66bc29558b259668528b604539088a40cdb97cddd01217"
   },
   "world.json": {
    "size": 38803,
@@ -38,7 +38,7 @@
   "items.json": 1971,
   "skills.json": 38,
   "world.json": 124,
-  "tree.json": 1404,
+  "tree.json": 4458,
   "pro.json": 775
  }
 }

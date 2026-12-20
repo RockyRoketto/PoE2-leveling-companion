@@ -16,6 +16,4 @@ const owned=()=>auto()?new Set(S.alloc.map(x=>DB.tree.ids[x]).filter(Boolean)):n
 const rest=()=>{const o=owned();return seq().filter(x=>!o.has(x.n))};
 const spent=()=>auto()?S.alloc.filter(x=>!/ascend/i.test(x)).length:owned().size;
 const free=()=>S.lvl<2?0:auto()?Math.max(S.lvl-1-spent(),S.fresh?0:1):Math.max(0,S.lvl-1-spent());
-const clean=d=>d.filter(x=>!/^Копейщица:/.test(x)); // бонусы другого класса
-// на редкий узел без описания есть хотя бы номер
-function nodeInfo(n){const i=DB.tree.info[n];return i?{...i,d:clean(i.d)}:DB.tree.nodes[n]?{n:'Талант '+n,d:[],i:null}:undefined}
+const nodeInfo=n=>nodeText(n,build.class,DB.tree);

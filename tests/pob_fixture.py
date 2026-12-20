@@ -23,7 +23,7 @@ def make_pob(build, gems, tree):
     snipe = gem_tag("Snipe", by_name)
     groups.append('<Skill enabled="true"><Gem nameSpec="Item Skill" skillId="ItemSkillPlayer" gemId="" level="1" enabled="true"/></Skill>')
     route = sorted({n for goal in build["passives"] for n in goal["path"]})
-    nodes = sorted(route + [tree["root"], JUNK_NODE], reverse=True)  # PoB gives no useful order
+    nodes = sorted(route + [tree["starts"][build["class"]], JUNK_NODE], reverse=True)  # PoB gives no useful order
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding2>'
            '<Build level="60" className="%s" ascendClassName="%s" mainSocketGroup="1"/>'
            '<Skills activeSkillSet="1"><SkillSet id="1">%s</SkillSet></Skills>'

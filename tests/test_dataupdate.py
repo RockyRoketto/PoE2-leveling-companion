@@ -27,7 +27,7 @@ def make_pack(src, mutate=None, version="2999.01.01"):
             files[n] = {"size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
             z.writestr(n, raw)
     raw = buf.getvalue()
-    return raw, {"schema": 1, "version": version, "date": "2999-01-01", "files": files,
+    return raw, {"schema": dataupdate.SCHEMA, "version": version, "date": "2999-01-01", "files": files,
                  "zip": {"name": "data-pack.zip", "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}}
 
 
@@ -58,6 +58,14 @@ class DataTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             dataupdate.install(raw, m)
         self.assertFalse(os.path.exists(dataupdate.CACHE))
+
+    def test_broken_tree_is_rejected(self):
+        tree = datacheck.load_all(dataupdate.DATA)[0]["tree.json"]
+        self.assertEqual(datacheck._tree(tree), [])
+        self.assertTrue(datacheck._tree(dict(tree, starts={"Ranger": 50459})))
+        self.assertTrue(datacheck._tree(dict(tree, edges=tree["edges"][:-200])))
+        self.assertTrue(datacheck._tree(dict(tree, edges=tree["edges"] + [[1, 2]])))
+        self.assertTrue(datacheck._tree(dict(tree, en={})))
 
     def test_bad_hash_is_rejected(self):
         raw, m = make_pack(dataupdate.DATA)

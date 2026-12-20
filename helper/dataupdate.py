@@ -15,7 +15,7 @@ from config import DATA, ROOT, say
 BASE = os.environ.get("POE2_DATA_URL") or "https://github.com/RockyRoketto/poe-leveling-companion/releases/download/data-latest/"
 CACHE = os.environ.get("POE2_CACHE") or os.path.join(
     os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".cache"), "poe-leveling-companion", "data")
-SCHEMA = 1
+SCHEMA = 2
 MAX_ZIP = 20 * 1024 * 1024
 MAX_FILE = 60 * 1024 * 1024
 STALE_DAYS = 28

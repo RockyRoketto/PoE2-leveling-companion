@@ -1,8 +1,6 @@
 /* Импортёры: PoB-код и ручной JSON -> билд формата 1. Без страницы и состояния, описание в docs/build-format.md
    ctx: {gems: data/gems.json, tree: data/tree.json}. Результат: {build, warns} или {error, errors?}.
    warns: что угадано или потеряно, [{code, n?, names?}]; тексты для них рисует интерфейс */
-// стартовый узел дерева в data/tree.json один (tree.root), это Следопыт и Охотница
-const TREE_CLASSES=['Ranger','Huntress'];
 const IMPORT_WEIGHTS=()=>Object.keys(ARCH_WEIGHTS);
 const xmlKids=(e,t)=>[...e.children].filter(c=>c.tagName===t);
 
@@ -48,8 +46,8 @@ function guessWeights(d){
 
 /* ---------- пассивки ---------- */
 // PoB не хранит порядок взятия. Идём от корня по взятым узлам: ближние цели раньше, заметные узлы раньше мелких
-function pobPassives(ids,tree){
-  const T=tree.nodes,root=tree.root,have=new Set(ids.filter(n=>T[n]&&n!==root)),near=new Map();
+function pobPassives(ids,tree,root){
+  const T=tree.nodes,starts=new Set(Object.values(tree.starts)),have=new Set(ids.filter(n=>T[n]&&!starts.has(n))),near=new Map();
   for(const[x,y]of tree.edges)if((have.has(x)||x===root)&&(have.has(y)||y===root))
     for(const[u,v]of[[x,y],[y,x]]){if(!near.has(u))near.set(u,[]);near.get(u).push(v)}
   const from=new Map([[root,null]]),dist=new Map([[root,0]]),q=[root];
@@ -81,8 +79,9 @@ function pobToBuild(xml,ctx){
   const w2=[{code:'levels'}];
   if(b.ascendancy)w2.push({code:'asclevel'});
   if(granted)w2.push({code:'granted',n:granted});
-  if(!TREE_CLASSES.includes(cls))w2.push({code:'treeclass'}); // дерево в данных покрывает только область старта этих классов
-  else{const p=pobPassives(ids,ctx.tree);
+  const start=treeRoot(cls,ctx.tree);
+  if(start===undefined)w2.push({code:'treeclass'}); // класса нет в данных: старт неизвестен
+  else{const p=pobPassives(ids,ctx.tree,start);
     if(p.passives.length)b.passives=p.passives;else w2.push({code:'nopassives'});
     if(p.detour)w2.push({code:'detour',n:p.detour});
     if(p.loose)w2.push({code:'loose',n:p.loose});

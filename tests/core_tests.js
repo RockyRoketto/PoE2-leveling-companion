@@ -8,10 +8,16 @@ const PF=FX.builds['pathfinder-explosive-concoction'],LICH=FX.builds['lich-conta
 const clone=x=>JSON.parse(JSON.stringify(x));
 const flat=S=>S.map(s=>[s.lvl,s.kind,s.t,s.w].join(' # ')).sort();
 
+const START=new Set(Object.values(FX.tree.starts)),CLASSES=Object.keys(FX.tree.starts),NEAR=new Map();
+for(const[x,y]of FX.tree.edges)for(const[u,v]of[[x,y],[y,x]]){if(!NEAR.has(u))NEAR.set(u,[]);NEAR.get(u).push(v)}
+// каждый узел касается уже взятого, чужих стартов на пути нет
+const connected=(b,r)=>{const own=new Set([FX.tree.starts[b.class]]);
+  for(const{n}of r.seq){if(START.has(n))throw Error('start on the way '+n);if(!NEAR.get(n).some(m=>own.has(m)))throw Error('gap at '+n);own.add(n)}};
+
 for(const[id,b]of Object.entries(FX.builds)){
   test(id+' is valid',()=>eq(validateBuild(b,{weights:Object.keys(ARCH_WEIGHTS)}),[]));
   test(id+' route is complete and connected',()=>{const r=buildRoute(b,FX.tree);eq(r.lost,[]);
-    const own=new Set([FX.tree.root]);for(const{n}of r.seq){if(!FX.tree.edges.some(([x,y])=>x===n&&own.has(y)||y===n&&own.has(x)))throw Error('gap at '+n);own.add(n)}});
+    connected(b,r)});
   test(id+' text round trip keeps the steps',()=>{const S=buildSteps(b),t=textToBuild(stepsToText(S),b);eq(validateBuild(t),[]);
     eq(flat(buildSteps(t)),flat(S));eq(buildSteps(t).map(s=>[s.skills,s.done,s.icon]),S.map(s=>[s.skills,s.done,s.icon]))});
   test(id+' step keys are unique and language independent',()=>{const k=buildSteps(b).map(s=>s.k);eq(new Set(k).size,k.length);eq(buildSteps(b,'en').map(s=>s.k),k)})}
@@ -19,9 +25,9 @@ test('pathfinder gives the same steps as the old guide, in order',()=>eq(buildSt
 test('lich gives the same steps as the old guide',()=>eq(flat(buildSteps(LICH)),flat(parseLines(FX.lich))));
 test('old default texts are recognised',()=>eq([textHash(FX.pathfinder),textHash(FX.lich)],[2689444032,824473453]));
 test('pathfinder route is the old one',()=>eq(buildRoute(PF,FX.tree).seq.map(x=>x.n),FX.tree.route.flatMap(r=>r[2])));
-test('a goal without a path gets the shortest one',()=>{const b={passives:[{to:PF.passives[0].to}]},r=buildRoute(b,FX.tree);eq(r.lost,[]);
+test('a goal without a path gets the shortest one',()=>{const b={class:'Ranger',passives:[{to:PF.passives[0].to}]},r=buildRoute(b,FX.tree);eq(r.lost,[]);
   if(r.seq.length>PF.passives[0].path.length)throw Error('longer than the guide: '+r.seq.length);eq(r.seq.at(-1).n,b.passives[0].to)});
-test('a broken path is rebuilt, an unknown goal is reported',()=>{const to=PF.passives[0].to,r=buildRoute({passives:[{to,path:[1,to]},{to:999999}]},FX.tree);
+test('a broken path is rebuilt, an unknown goal is reported',()=>{const to=PF.passives[0].to,r=buildRoute({class:'Ranger',passives:[{to,path:[1,to]},{to:999999}]},FX.tree);
   eq(r.seq.at(-1).n,to);eq(r.seq.some(x=>x.n===1),false);eq(r.lost,[999999])});
 test('edited text replaces steps only',()=>{const t=textToBuild('5: гем: Snipe | текст\n7: шмот: Сапоги\n9: просто строка',PF),S=buildSteps(t);
   eq(S.map(s=>[s.lvl,s.kind,s.t,s.skills]),[[5,'gem','Snipe',['Snipe']],[7,'gear','Сапоги',[]],[9,'note','просто строка',[]]]);
@@ -56,7 +62,7 @@ test('pob import takes the main group from the file',()=>{const b=pobToBuild(POB
   eq(b.skills.filter(s=>s.main).map(s=>s.id),[PF.skills[1].id])});
 test('pob import gives a complete connected route over the same nodes',()=>{const b=pobToBuild(POB.xml,CTX).build,r=buildRoute(b,FX.tree);
   eq(r.lost,[]);eq(r.seq.map(x=>x.n).sort((x,y)=>x-y),POB.route);
-  const own=new Set([FX.tree.root]);for(const{n}of r.seq){if(!FX.tree.edges.some(([x,y])=>x===n&&own.has(y)||y===n&&own.has(x)))throw Error('gap at '+n);own.add(n)}});
+  connected(b,r)});
 test('pob import is the same for any node order',()=>{const q=n=>POB.xml.replace(/nodes="[^"]*"/,`nodes="${n}"`),a=POB.nodes.slice().reverse().join(',');
   eq(pobToBuild(q(a),CTX).build.passives,pobToBuild(POB.xml,CTX).build.passives)});
 test('pob import reports what it guessed or lost',()=>{const r=pobToBuild(POB.xml,CTX);
@@ -105,7 +111,7 @@ test('pob weapon attacks and item skills are not gems to learn',()=>{
   eq(names(r.build),['Escape Shot']);eq(mains(r),['Escape Shot']);eq(r.warns.find(w=>w.code==='granted').n,1)});
 test('pob same skill in two groups is one skill',()=>{const r=imp({skills:GR([G('Snipe'),G('Ice Bite I')])+GR([G('Snipe'),G('Cold Attunement')])});
   eq(r.build.skills.map(s=>[s.id,s.supports]),[['Snipe',['Ice Bite I']]])});
-test('pob passives of another class are not made up',()=>{const r=imp({cls:'Witch',skills:GR([G('Snipe')]),tree:spec(PF.passives[0].path)});
+test('pob passives of an unknown class are not made up',()=>{const r=imp({cls:'Nobody',skills:GR([G('Snipe')]),tree:spec(PF.passives[0].path)});
   eq(r.build.passives,undefined);eq(codes(r).includes('treeclass'),true);eq(codes(r).includes('nopassives'),false);eq(names(r.build),['Snipe'])});
 test('pob notable cut off from the root is reported with the nodes added',()=>{const to=PF.passives[0].to,r=imp({skills:GR([G('Snipe')]),tree:spec([to])});
   eq(r.build.passives,[{to}]);eq(r.warns.find(w=>w.code==='detour').n,1);
@@ -113,6 +119,26 @@ test('pob notable cut off from the root is reported with the nodes added',()=>{c
 test('pob small node cut off from the root is loose',()=>{const n=PF.passives[0].path[1];eq(FX.tree.nodes[n][2],0);
   const r=imp({skills:GR([G('Snipe')]),tree:spec([n])});eq(codes(r),['levels','nopassives','loose']);eq(r.build.passives,undefined)});
 test('pob complete route has nothing added',()=>eq(pobToBuild(POB.xml,CTX).warns.some(w=>w.code==='added'),false));
+
+/* ---------- the tree of every class ---------- */
+const T=FX.tree,num=o=>Object.keys(o).map(Number);
+test('every playable class has a start',()=>{for(const c of['Warrior','Ranger','Huntress','Mercenary','Witch','Sorceress','Monk','Druid'])if(!T.nodes[treeRoot(c,T)])throw Error(c);
+  eq([treeRoot('Nobody',T),treeRoot('constructor',T)],[undefined,undefined])});
+// дальние заметные узлы со всех сторон дерева: маршрут к ним идёт мимо чужих стартов
+const FAR=num(T.nodes).filter(n=>T.nodes[n][2]===1&&!T.lock[n]).sort((a,b)=>a-b).filter((n,i)=>i%90===0);
+for(const c of CLASSES){
+  test(c+' reaches notables all over the tree',()=>{const b={class:c,passives:FAR.map(to=>({to}))},r=buildRoute(b,T);eq(r.lost,[]);connected(b,r);
+    eq(r.seq.filter(x=>T.lock[x.n]),[]);eq(new Set(r.seq.map(x=>x.n)).size,r.seq.length)});
+  test(c+' pob import keeps the allocated nodes',()=>{const took=buildRoute({class:c,passives:FAR.slice(0,3).map(to=>({to}))},T).seq.map(x=>x.n);
+    const r=imp({cls:c,skills:GR([G('Snipe')]),tree:spec([T.starts[c],...took].sort((a,b)=>a-b))}),way=buildRoute(r.build,T);
+    eq(codes(r),['levels']);connected(r.build,way);eq(way.seq.map(x=>x.n).sort((a,b)=>a-b),took.slice().sort((a,b)=>a-b))})}
+test('locked nodes are taken only when the goal is behind them',()=>{const n=num(T.lock).find(x=>T.lock[x]==='Druid'&&NEAR.get(x).every(m=>T.lock[m]));
+  const b={class:'Druid',passives:[{to:n}]},r=buildRoute(b,T);eq(r.lost,[]);connected(b,r)});
+test('another start is never a goal',()=>eq(buildRoute({class:'Witch',passives:[{to:T.starts.Ranger}]},T),{seq:[],lost:[T.starts.Ranger]}));
+test('every node has a text for every class',()=>{for(const c of CLASSES)for(const n of num(T.nodes)){const i=nodeText(n,c,T);if(!i?.n||i.d.some(d=>/[[\]|]|^Копейщица/.test(d)))throw Error(c+' '+n+' '+JSON.stringify(i))}});
+test('a node can differ by class',()=>{const n=PF.passives[0].path[0];eq(nodeText(n,'Ranger',T).d,['10% увеличение урона снарядов']);eq(nodeText(n,'Huntress',T).d,['10% увеличение урона от атак'])});
+test('lines the calculators read are in russian',()=>{const n=num(T.en).find(n=>!T.info[n]&&!T.same[n]&&T.en[n][1]==='+10 to Strength');if(n)eq(nodeText(n,'Warrior',T).d[0],'+10 к силе');
+  eq(lineRu('12% increased Attack Damage'),'12% увеличение урона от атак');eq(lineRu('12% increased Attack Damage while moving'),'12% increased Attack Damage while moving')});
 
 // plain ascii, so the dump survives any code page
 Promise.all(PENDING).then(()=>{document.body.innerHTML='<pre id="out"></pre>';

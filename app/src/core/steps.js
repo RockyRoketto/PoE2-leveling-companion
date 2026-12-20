@@ -33,18 +33,25 @@ function textToBuild(txt,base){
   return{...base,...(base.ascendancy?{ascendancy:asc}:{}),skills:base.skills.map(s=>({...s,step:false})),notes}}
 
 /* ---------- порядок пассивок ---------- */
-// цель без пути: кратчайшая дорога от уже взятого, keystone по пути не берём
-function pathTo(to,own,near,tree){
+// старт зависит от класса; у незнакомого класса его нет
+const treeRoot=(cls,tree)=>Object.hasOwn(tree.starts,cls)?tree.starts[cls]:undefined;
+// цель без пути: кратчайшая дорога от уже взятого. По пути не берём keystone, чужие старты и закрытые узлы;
+// закрытые только если иначе не дойти, то есть сама цель за ними
+const pathTo=(to,own,near,tree)=>findPath(to,own,near,tree,false)||findPath(to,own,near,tree,true);
+function findPath(to,own,near,tree,locked){
+  const starts=new Set(Object.values(tree.starts));if(starts.has(to))return null;
   const from=new Map([...own].map(n=>[n,null])),q=[...own];
   for(let i=0;i<q.length;i++){const u=q[i];if(u===to)break;
-    for(const v of near.get(u)||[])if(!from.has(v)&&(v===to||tree.nodes[v]?.[2]!==2)){from.set(v,u);q.push(v)}}
+    for(const v of near.get(u)||[])if(!from.has(v)&&(v===to||tree.nodes[v]?.[2]!==2&&!starts.has(v)&&(locked||!tree.lock[v]))){from.set(v,u);q.push(v)}}
   if(!from.has(to))return null;const p=[];for(let n=to;n!=null&&!own.has(n);n=from.get(n))p.push(n);return p.reverse()}
 // -> {seq:[{n узел, t цель}], lost:[цели, до которых не дойти]}
 function buildRoute(b,tree){
-  const own=new Set([tree.root]),near=new Map(),seq=[],lost=[];
+  const root=treeRoot(b.class,tree),near=new Map(),seq=[],lost=[],starts=new Set(Object.values(tree.starts));
+  if(root===undefined)return{seq,lost:(b.passives||[]).map(g=>g.to)};
+  const own=new Set([root]);
   for(const[x,y]of tree.edges)for(const[u,v]of[[x,y],[y,x]]){if(!near.has(u))near.set(u,[]);near.get(u).push(v)}
   for(const g of b.passives||[]){if(own.has(g.to))continue;
-    const ok=g.path?.filter(n=>!own.has(n)),have=new Set(own),fits=ok?.every(n=>{const r=tree.nodes[n]&&(near.get(n)||[]).some(m=>have.has(m));have.add(n);return r});
+    const ok=g.path?.filter(n=>!own.has(n)),have=new Set(own),fits=ok?.every(n=>{const r=tree.nodes[n]&&!starts.has(n)&&(near.get(n)||[]).some(m=>have.has(m));have.add(n);return r});
     const p=fits?ok:tree.nodes[g.to]?pathTo(g.to,own,near,tree):null; // дерево поменялось: ищем дорогу заново
     if(!p){lost.push(g.to);continue}
     for(const n of p){own.add(n);seq.push({n,t:g.to})}}

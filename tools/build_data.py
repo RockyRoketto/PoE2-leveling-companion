@@ -26,7 +26,7 @@ def main():
         ggg = os.path.join(ROOT, "vendor", "ggg")
         run("tools/fetch_sources.py", ggg)
         run("tools/pob_gems.py")
-        run("tools/ids.py", os.path.join(ggg, "data.json"), "data/tree.json")
+        run("tools/ggg_tree.py", os.path.join(ggg, "data.json"), "data/tree.json")
     run("tools/data_pack.py", "dist", *args)
     shutil.copyfile(os.path.join(ROOT, "dist", "manifest.json"), os.path.join(ROOT, "data", "manifest.json"))
 

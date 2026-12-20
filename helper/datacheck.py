@@ -15,9 +15,10 @@ SPEC = {
 }
 ROOT_KEYS = {
     "world.json": ("acts", "zones"),
-    "tree.json": ("root", "route", "info", "pass", "nodes", "edges", "ids"),
+    "tree.json": ("starts", "route", "info", "pass", "nodes", "edges", "ids", "lock", "en", "over", "same"),
     "pro.json": ("gems", "req", "mon"),
 }
+CLASSES = ("Warrior", "Ranger", "Huntress", "Mercenary", "Witch", "Sorceress", "Monk", "Druid")
 ZONE_KEYS = ("n", "s", "a", "l", "t", "w", "b", "o", "c")
 PRO_GEM_KEYS = ("en", "ru", "tags", "tier")
 
@@ -72,6 +73,33 @@ def validate(folder, previous=None):
     return errs
 
 
+def _tree(t):
+    """Каждый класс может дойти до любого узла, у каждого узла есть имя."""
+    errs, nodes, near = [], t["nodes"], {}
+    for a, b in t["edges"]:
+        near.setdefault(str(a), []).append(str(b))
+        near.setdefault(str(b), []).append(str(a))
+    if any(k not in nodes for k in near):
+        errs.append("tree.json: ребро ведёт в несуществующий узел")
+    starts = t.get("starts") or {}
+    miss = [c for c in CLASSES if str(starts.get(c)) not in nodes]
+    if miss:
+        errs.append("tree.json: нет старта у классов " + ", ".join(miss))
+    else:
+        seen = {str(starts[CLASSES[0]])}
+        queue = list(seen)
+        for u in queue:
+            for v in near.get(u, ()):
+                if v not in seen:
+                    seen.add(v)
+                    queue.append(v)
+        if len(seen) < len(nodes):
+            errs.append("tree.json: до узлов не дойти (%d)" % (len(nodes) - len(seen)))
+    if any(k not in (t.get("en") or {}) for k in nodes):
+        errs.append("tree.json: есть узлы без имени")
+    return errs
+
+
 def _deep(data):
     errs = []
     w = data.get("world.json")
@@ -85,9 +113,7 @@ def _deep(data):
             errs.append("pro.json: у гема не хватает полей")
     t = data.get("tree.json")
     if isinstance(t, dict) and isinstance(t.get("nodes"), dict) and isinstance(t.get("edges"), list):
-        nodes = t["nodes"]
-        if any(str(a) not in nodes or str(b) not in nodes for a, b in t["edges"][:2000]):
-            errs.append("tree.json: ребро ведёт в несуществующий узел")
+        errs += _tree(t)
         ids = set(map(str, (t.get("ids") or {}).values()))
         lost = [n for r in t.get("route", []) for n in r[2] if str(n) not in ids]
         if lost:

@@ -39,7 +39,7 @@ A `gem` note that lists `skills` replaces the generated steps of these skills, `
 
 ## Steps
 
-`buildSteps` turns a build into steps sorted by level: the ascendancy, then skills, then notes. `buildRoute` turns `passives` into the order of single nodes.
+`buildSteps` turns a build into steps sorted by level: the ascendancy, then skills, then notes. `buildRoute` turns `passives` into the order of single nodes, from the start of the build's `class` (`starts` in `data/tree.json`). The route never goes through another class's start, and goes through locked nodes (`lock`) only if the goal is behind them.
 
 ## Importers
 
@@ -54,13 +54,13 @@ What a PoB import has to guess, each one is a `warns` entry:
 |---|---|
 | `levels` | skill levels are the character level at which the gem (its `tier`) can be cut, not a guide's level; `source.gem` is set to the tier |
 | `asclevel` | the ascendancy has no level, so it makes no step |
-| `treeclass` | passives are skipped: `data/tree.json` covers only the start area of Ranger and Huntress (`TREE_CLASSES`), a route for another class would be made up |
+| `treeclass` | passives are skipped: the class has no start in `data/tree.json` (`starts`) |
 | `nopassives` | no allocated node is in the tree |
 | `granted` | weapon attacks and skills from items (any group with a `source`) are skipped |
 | `detour` | notables not connected to the root through allocated nodes, their goals have no `path` and the route finds one |
 | `added` | nodes the route takes that the player did not allocate (because of `detour`) |
 | `loose` | allocated small nodes not connected to the root, left out |
-| `dropped` | allocated nodes that are not in `data/tree.json` (ascendancy nodes, or areas the data does not cover), left out |
+| `dropped` | allocated nodes that are not in `data/tree.json` (ascendancy nodes, or nodes removed from the game), left out |
 | `unknowngems` | names not in `gems.json`, kept as they are |
 | `lost` | passive goals the tree cannot reach |
 

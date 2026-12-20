@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "helper"))
 import datacheck  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
-SCHEMA = 1  # менять, когда формат данных ломает старые версии программы
+SCHEMA = 2  # менять, когда формат данных ломает старые версии программы
 
 
 def next_version(prev):
