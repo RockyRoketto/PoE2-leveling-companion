@@ -12,3 +12,7 @@ button.ln:hover b{color:#fff}.box{flex:none;width:1.3rem;height:1.3rem;border:1p
 .soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0 1rem}
 .vs{columns:2;column-gap:1.8rem;padding:.2rem .3rem}.vs div{break-inside:avoid;margin-bottom:.9rem}.vs p{margin:.2rem 0 0;font-size:.98rem}
 
+/* компактное окно: одна карточка для второго монитора */
+body.compact main{grid-template:minmax(0,1fr)/minmax(0,1fr)}body.compact #right,body.compact #pro{display:none}
+body.compact #bar{gap:.8rem;flex-wrap:wrap}body.compact .sk,body.compact .rs{display:none}
+#impOut .ok,#impOut .bad{margin:.3rem 0}

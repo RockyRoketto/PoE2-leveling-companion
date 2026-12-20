@@ -18,6 +18,9 @@ document.addEventListener('click',e=>{
   else if(d.a==='wear')wear();else if(d.a==='skip'){veil=false;drawVeil()}
   else if(d.a==='gemx'){gemSide=null;renderLeft()}
   else if(d.a==='savecustom'){const t=$('#custom').value.trim();store.set('custom',t&&t!==stepsToText(buildSteps(base))?t:null);useBuild(S.build);renderAll()}
+  else if(d.a==='compact'){S.compact=!S.compact;view=null;save();renderAll()}
+  else if(d.a==='import')doImport();
+  else if(d.ubdel){if(confirm('Удалить билд?'))dropBuild(d.ubdel)}
   else if(d.a==='check'){const t=$('#itemIn').value.trim();if(t){$('#set').classList.remove('on');handleItem(t)}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on')}});
 $('#lvl').onchange=e=>{S.lvl=Math.max(1,Math.min(100,+e.target.value||1));view=null;save();renderAll()};

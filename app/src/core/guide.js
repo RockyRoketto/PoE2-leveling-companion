@@ -4,14 +4,14 @@ const NO_BUILD={format:1,id:'',name:'',class:'',skills:[],passives:[],notes:[]};
 const OLD_TEXT=[2689444032,824473453];
 let BUILDS=[],base=NO_BUILD,build=NO_BUILD,STEPS=[],ROUTE=[];
 function loadBuilds(list){
-  BUILDS=list.filter(b=>{const e=validateBuild(b,{weights:Object.keys(ARCH_WEIGHTS)});if(e.length)console.warn('build',b?.id,e);return!e.length});
+  BUILDS=[...list,...store.get('ubuilds',[]).map(b=>({...b,user:1}))].filter(b=>{const e=validateBuild(b,{weights:Object.keys(ARCH_WEIGHTS)});if(e.length)console.warn('build',b?.id,e);return!e.length});
   const c=store.get('custom',null);if(c&&(OLD_TEXT.includes(textHash(c))||c.startsWith('1: асценданси: Создавай персонажа')||/\d: гем: Snipe \| (Один жирный|Стартовый)/.test(c)))store.set('custom',null);
   useBuild(S.build)}
 function useBuild(id){
   base=BUILDS.find(b=>b.id===id)||BUILDS[0]||NO_BUILD;if(base.id)S.build=base.id;
   const c=store.get('custom',null);build=c?textToBuild(c,base):base;STEPS=buildSteps(build);ROUTE=DB.tree?buildRoute(build,DB.tree).seq:[];
   view=null;$('#custom').value=c||stepsToText(STEPS);
-  $('#builds').innerHTML=BUILDS.map(b=>`<button class="lbtn ${b===base?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}</button>`).join('')}
+  $('#builds').innerHTML=BUILDS.map(b=>`<button class="lbtn ${b===base?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}</button>${b.user?`<button class="lbtn" data-ubdel="${esc(b.id)}" aria-label="Удалить билд">✕</button>`:''}`).join('')}
 const steps=()=>STEPS;
 const skillIds=()=>build.skills.map(s=>s.id),skillOf=k=>build.skills.find(s=>s.id===k);
 const isLoot=s=>s.kind==='gear'||s.kind==='resist';
