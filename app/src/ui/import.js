@@ -4,15 +4,33 @@ const impWarn=w=>tHas('imp.warn.'+w.code)?tt('imp.warn.'+w.code,{n:w.n,names:(w.
 const impMsg=(cls,t)=>{$('#impOut').innerHTML=`<div class="${cls}">${t}</div>`};
 const userBuilds=()=>store.get('ubuilds',[]);
 let GEMS=null;
-async function doImport(){
-  const text=$('#imp').value;
-  try{GEMS||=await fetch('/data/gems.json').then(r=>r.json())}catch{impMsg('bad',tt('imp.nogems'));return}
+// общий путь для настроек и стартового окна: разбор текста, сохранение, переход на новый гайд
+async function importFromText(text,out){
+  try{GEMS||=await fetch('/data/gems.json').then(r=>r.json())}catch{out('bad',tt('imp.nogems'));return null}
   const r=await importAny(text,{gems:GEMS,tree:DB.tree});
-  if(r.error){impMsg('bad',esc(impErr(r.error))+(r.errors?'<br>'+r.errors.slice(0,4).map(esc).join('<br>'):''));return}
-  const b=r.build;b.id='u'+textHash(JSON.stringify(b)).toString(36);
-  store.set('ubuilds',[...userBuilds().filter(x=>x.id!==b.id),b]);
+  if(r.error){out('bad',esc(impErr(r.error))+(r.errors?'<br>'+r.errors.slice(0,4).map(esc).join('<br>'):''));return null}
+  const b=r.build;b.id=guideId(b);
+  store.set('ubuilds',guidesAdd(userBuilds(),b));
   loadBuilds(BUILDS.filter(x=>!x.user));S.build=b.id;store.set('custom',null);useBuild(b.id);save();
+  return{b,warns:r.warns}}
+async function doImport(){
+  const r=await importFromText($('#imp').value,impMsg);if(!r)return;
   $('#imp').value='';renderAll();
-  impMsg('ok',tt('imp.loaded')+': '+esc(loc(b.name))+r.warns.map(w=>'<div class="mu">'+esc(impWarn(w))+'</div>').join(''))}
-function dropBuild(id){store.set('ubuilds',userBuilds().filter(b=>b.id!==id));if(S.build===id){S.build='';store.set('custom',null)}
-  loadBuilds(BUILDS.filter(x=>!x.user));save();renderAll()}
+  impMsg('ok',tt('imp.loaded')+': '+esc(loc(r.b.name))+r.warns.map(w=>'<div class="mu">'+esc(impWarn(w))+'</div>').join(''))}
+function dropBuild(id){const left=guidesRemove(userBuilds(),id);store.set('ubuilds',left);
+  if(S.build===id){S.build=guidesAfterRemove(left,id);store.set('custom',null)}
+  loadBuilds(BUILDS.filter(x=>!x.user));save();renderAll();if(!left.length)showStart()}
+/* ---------- стартовое окно и список гайдов в настройках ---------- */
+const showStart=()=>{$('#start').classList.add('on');$('#set').classList.remove('on');$('#startIn').focus()};
+async function startImport(){
+  const out=(c,t)=>{$('#startOut').innerHTML=`<div class="${c}">${t}</div>`};
+  const r=await importFromText($('#startIn').value,out);if(!r)return;
+  $('#startIn').value='';$('#startOut').innerHTML='';$('#start').classList.remove('on');renderAll()}
+let renaming=null;
+function renderGuides(){
+  const l=userBuilds();
+  $('#guides').innerHTML=l.map(b=>b.id===renaming
+    ?`<div class="row grow"><input class="gname" data-gid="${esc(b.id)}" maxlength="${GUIDE_NAME_MAX}" value="${esc(loc(b.name))}"><button class="lbtn" data-gok="${esc(b.id)}">OK</button></div>`
+    :`<div class="row grow"><button class="lbtn gsel ${b.id===S.build?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}</button><button class="lbtn" data-gren="${esc(b.id)}" aria-label="${esc(tt('set.renameGuide'))}">✎</button><button class="lbtn" data-ubdel="${esc(b.id)}" aria-label="${esc(tt('set.delBuild'))}">✕</button></div>`).join('');
+  const i=$('#guides .gname');if(i){i.focus();i.select()}}
+function renameGuide(id,name){store.set('ubuilds',guidesRename(userBuilds(),id,name));renaming=null;loadBuilds(BUILDS.filter(x=>!x.user));renderAll()}

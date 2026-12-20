@@ -22,9 +22,14 @@ document.addEventListener('click',e=>{
   else if(d.a==='top'){S.top=!S.top;poeSetTop(S.top);renderBar()}
   else if(d.a==='compact'){S.compact=!S.compact;view=null;save();renderAll()}
   else if(d.a==='import')doImport();
+  else if(d.a==='startimp')startImport();
+  else if(d.gren){renaming=d.gren;renderGuides()}
+  else if(d.gok)renameGuide(d.gok,$('#guides .gname').value);
   else if(d.ubdel){if(confirm(tt('ev.delBuild')))dropBuild(d.ubdel)}
   else if(d.a==='check'){const t=$('#itemIn').value.trim();if(t){$('#set').classList.remove('on');handleItem(t)}}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on')}});
+addEventListener('keydown',e=>{
+  if(e.target.classList?.contains('gname')){if(e.key==='Enter')renameGuide(e.target.dataset.gid,e.target.value);else if(e.key==='Escape'){renaming=null;renderGuides();e.stopPropagation()}return}
+  if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on')}},true);
 $('#lvl').onchange=e=>{S.lvl=Math.max(1,Math.min(100,+e.target.value||1));view=null;save();renderAll()};
 document.querySelectorAll('.pr').forEach((x,i)=>{x.value=S.pr[i];x.onchange=()=>{S.pr[i]=+x.value||0;save();renderAll()}});
 const log=t=>{$('#log').insertAdjacentHTML('afterbegin',`<div>${new Date().toLocaleTimeString()} ${esc(t)}</div>`)};

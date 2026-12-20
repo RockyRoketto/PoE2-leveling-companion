@@ -196,3 +196,12 @@ test('guide: no class, no skills and a lone link are reported',async()=>{
   eq((await importAny('Level 3: Escape Shot',CTX)).error,'noclass');eq((await importAny('Ranger guide, have fun and good luck',CTX)).error,'noskills');
   eq((await importAny('https://example.com/guide',CTX)).error,'link')});
 test('guide: a link line next to the text is ignored',async()=>eq((await importAny('https://example.com/x\nRanger\n1: Escape Shot',CTX)).error,undefined));
+test('guides: add replaces the same id, rename trims and keeps others, remove picks a neighbour',()=>{
+  const a={id:'ua',name:'A'},b={id:'ub',name:'B'};
+  eq(guidesAdd([a,b],{id:'ua',name:'A2'}).map(x=>x.name),['B','A2']);
+  eq(guidesRename([a,b],'ub','  Моя   Рейнджер ').map(x=>x.name),['A','Моя Рейнджер']);
+  eq(guidesRename([a,b],'ub','   '),[a,b]);eq(guideName('x'.repeat(100)).length,GUIDE_NAME_MAX);
+  eq(guidesRemove([a,b],'ua'),[b]);eq(guidesAfterRemove([a,b],'ua'),'ua');eq(guidesAfterRemove([b],'ua'),'ub');eq(guidesAfterRemove([],'ua'),'')});
+test('guides: a renamed guide is still a valid build and shows its new name',async()=>{
+  const r=await importAny('Ranger\nLevel 3: Escape Shot',CTX);const b=r.build;b.id=guideId(b);
+  const l=guidesRename([b],b.id,'Рейнджер Вася');eq(validateBuild(l[0]),[]);eq(loc(l[0].name,'en'),'Рейнджер Вася')});

@@ -17,7 +17,7 @@ async function start(){
   if(location.protocol==='file:'){fetch('http://127.0.0.1:8765/',{mode:'no-cors'}).then(()=>location.replace('http://127.0.0.1:8765/')).catch(()=>{});warn(tt('link.runStart'));renderAll();return}
   try{const[a,b,c,d,e]=await Promise.all(['data/items','data/skills','data/world','data/tree','builds'].map(n=>fetch(n==='builds'?'/builds':`/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()})));DB={items:a,skills:b,world:c,tree:d};loadBuilds(e)}
   catch{warn(tt('link.oldHelper2'))}
-  renderAll();const es=new EventSource('/events');
+  renderAll();if(!userBuilds().length)showStart();const es=new EventSource('/events');
   es.onopen=()=>{helperOn=true;renderBar()};es.onerror=()=>{helperOn=false;renderBar()};
   es.addEventListener('state',e=>applyState(JSON.parse(e.data)));es.addEventListener('item',e=>handleItem(JSON.parse(e.data).text))}
 start();

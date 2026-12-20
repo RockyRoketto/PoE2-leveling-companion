@@ -11,7 +11,7 @@ function useBuild(id){
   base=BUILDS.find(b=>b.id===id)||BUILDS[0]||NO_BUILD;if(base.id)S.build=base.id;
   const c=store.get('custom',null);build=c?textToBuild(c,base):base;STEPS=buildSteps(build);ROUTE=DB.tree?buildRoute(build,DB.tree).seq:[];
   view=null;$('#custom').value=c||stepsToText(STEPS);
-  $('#builds').innerHTML=BUILDS.map(b=>`<button class="lbtn ${b===base?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}</button>${b.user?`<button class="lbtn" data-ubdel="${esc(b.id)}" aria-label="${esc(tt('set.delBuild'))}">✕</button>`:''}`).join('')}
+  $('#builds').innerHTML=BUILDS.filter(b=>!b.user).map(b=>`<button class="lbtn ${b===base?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}</button>`).join('');renderGuides()}
 const steps=()=>STEPS;
 const skillIds=()=>build.skills.map(s=>s.id),skillOf=k=>build.skills.find(s=>s.id===k);
 const isLoot=s=>s.kind==='gear'||s.kind==='resist';

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pob_fixture import make_pob  # noqa: E402
-SCRIPTS = ["app/src/i18n/i18n.js", "app/src/core/util.js", "app/src/core/gloss.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/nodes.js", "app/src/core/import.js", "app/src/core/guideimport.js", "tests/core_tests.js"]
+SCRIPTS = ["app/src/i18n/i18n.js", "app/src/core/util.js", "app/src/core/gloss.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/nodes.js", "app/src/core/import.js", "app/src/core/guideimport.js", "app/src/core/guides.js", "tests/core_tests.js"]
 
 
 def browsers():

@@ -28,3 +28,6 @@
 @media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.4s infinite alternate}@keyframes p{from{stroke-opacity:.3}to{stroke-opacity:1}}}
 #fsv{min-width:2rem;text-align:center;font-size:1.15rem;color:var(--pale)}
 #bar .dv{flex:none;color:var(--mu);font-size:.8em}#bar .dv.old{color:#e0a23a}#bar .dv.old::before{content:'! '}
+#start{position:fixed;inset:0;z-index:40;display:none;padding:1rem;overflow:auto;background:#000d}#start.on{display:flex;align-items:center;justify-content:center}
+#start .sbox{width:min(40rem,100%);display:block;height:auto;min-height:0;padding:1.6rem 1.8rem}#start h2{margin:0 0 .8rem;color:var(--gold);font-family:var(--disp)}#start textarea{width:100%;font:.85rem/1.45 Consolas,monospace;height:45vh;min-height:10rem;resize:none;display:block}#start .row{margin-top:.6rem}#startOut{margin-top:.6rem}
+#guides .grow{margin:.25rem 0}#guides .gsel{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#guides .gname{flex:1;min-width:0;padding:.35rem .6rem;background:var(--sunk);border:1px solid var(--ln2)}
