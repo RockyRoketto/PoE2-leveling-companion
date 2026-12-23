@@ -1,45 +1,79 @@
+<div align="center">
+
+<img src="assets/icon.png" width="96" alt="">
+
 # PoE Leveling Companion
 
-A leveling helper for Path of Exile 2. Load a build and play: the app reads `Client.txt` and the clipboard and guides you through the leveling process. English and Russian game clients are supported.
+**A leveling guide for Path of Exile 2 that follows your game**
 
-Русская версия: [README.ru.md](README.ru.md)
+[![version](https://img.shields.io/github/v/release/RockyRoketto/poe-leveling-companion?label=version&color=e9b872)](https://github.com/RockyRoketto/poe-leveling-companion/releases/latest)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-4a4a52)
+
+### [⬇ Download poe2-companion.exe](https://github.com/RockyRoketto/poe-leveling-companion/releases/latest/download/poe2-companion.exe)
+
+**English** · [Русский](README.ru.md) · [What's new](CHANGELOG.en.md)
+
+</div>
+
+<img src="docs/screens/en/main.jpg" width="100%" alt="The main window: the next step on the left, the gear doll and what to look for on the right">
+
+Load a build and play. The app reads the game log `Client.txt` and the items you copy with Ctrl+C, and tells you what to do next: which gem to socket, which passive to take, where to go, what gear to look for. It is a single exe, the interface and game names are in English or Russian, and both game clients are supported; screenshots show sample data.
+
+[Getting started](#getting-started) · [Following the game](#following-the-game) · [Builds](#builds) · [Map and tree](#map-and-tree) · [Pro mode](#pro-mode) · [Updates and removal](#updates-and-removal) · [Privacy](#network-and-privacy)
+
+## Getting started
+
+1. Download `poe2-companion.exe` and run it (Windows 10 or 11). If Windows says "Unknown publisher" (the exe is not code-signed), click "More info" → "Run anyway". No installation, no console, no Python.
+2. Load a build: a `.build` file, a Path of Building code, or put one together yourself.
+3. Play. To check a dropped item, point at it in the game and press Ctrl+C.
+
+The window remembers its size and position; the "Pin" button in the bottom bar keeps it above the game.
+
+**Requirements.** WebView2 Runtime (preinstalled on Windows 11).
 
 ## Features
 
-- Follows your progress from the game log: zone, level, kills. No manual clicking needed.
-- Step-by-step guide: which gem to take or socket, which passive to pick, where to go next.
-- Two interface modes: **Simple** (only the next step) and **Pro** (gem requirements, tags, item stats, passive route).
+### Following the game
+
+- Zone, level and kills come from the game log, with no manual clicking.
+- One next step at a time, plus what else is in this area: bosses with hints, quest places, missed rewards.
+- Gear advice for any build: resistances, life, flasks, charms, spirit, gem levels.
 - Compact window: a single card for a second monitor.
-- Three ways to load a build:
-  1. **.build file** (the format of the in-game build planner). Get it with the "Download Build File" button on a build page; a zip with several files is read too. Tried with Maxroll and Mobalytics, one build each; from Mobalytics only the campaign stages are taken.
-  2. **PoB code** (Path of Building 2). The same field takes a pobb.in link or the text of a guide.
-  3. **Build your own**: pick the class, ascendancy, skills with their supports, passives and weapon from lists. See [docs/builder.md](docs/builder.md).
-- The program's own build format: [docs/build-format.md](docs/build-format.md).
-- Full passive tree for all classes.
-- Several guides at once: each character from the log opens its own guide. The “My characters” screen shows level, act and guide, and switches between characters by hand: the log names a character only at a level up or death. Guides and character progress can be saved to a file and restored.
-- The program and its data update themselves. Offline, it keeps working on the last saved data.
-- English and Russian interface and game names.
-- A "Report" button in settings for bugs and unrecognised log lines.
+- Several guides at once: each character from the log opens its own guide. The "My characters" screen shows level, act and guide, and switches between characters by hand: the log names a character only at a level up or death.
 
-## Run
+### Builds
 
-Download `poe2-companion.exe` from [Releases](https://github.com/RockyRoketto/poe-leveling-companion/releases) and start it. No installation, no console, no Python. Windows 10/11 with the WebView2 runtime is needed (preinstalled on Windows 11).
+1. **.build file** (the format of the in-game build planner). Get it with the "Download Build File" button on a build page; a zip with several files is read too. Tried with Maxroll and Mobalytics, one build each; from Mobalytics only the campaign stages are taken.
+2. **PoB code** (Path of Building 2). The same field takes a pobb.in link or the text of a guide.
+3. **Build your own**: pick the class, ascendancy, skills with their supports, passives and weapon from lists. See [docs/builder.md](docs/builder.md).
 
-The exe is not signed, so Windows SmartScreen may warn about an unknown publisher. Each release has a `.sha256` file to check the download, and the exe is built from this source by [the release workflow](.github/workflows/release.yml).
+Guides and character progress can be saved to a file and restored. The program's own format: [docs/build-format.md](docs/build-format.md).
 
-The window remembers its size and position; the "Pin" button in the bottom bar keeps it above the game. More: [desktop window](docs/desktop.md).
+<img src="docs/screens/en/start.jpg" width="100%" alt="Start screen: load a file or a PoB code, or pick a class and build your own">
 
-### From source
+### Map and tree
 
-Go 1.27+:
+The act map shows where you are, where to go next and which permanent bonuses are still waiting.
 
-```
-pwsh -File tools/build_exe.ps1
-```
+<img src="docs/screens/en/map.jpg" width="100%" alt="Act 1 map with the current zone and the list of permanent bonuses">
 
-The result is `dist/poe2-companion.exe` with the page, data and builds inside. There is also an older Python helper (`start.bat`, or `start.vbs` without a console) that opens the same page in a browser at http://localhost:8765; it does not download missing icons.
+The full passive tree of every class, with the route of your build and the next points.
 
-## Safety and honesty
+<img src="docs/screens/en/tree.jpg" width="100%" alt="Passive tree with the route to the next goal">
+
+### Pro mode
+
+Tiles with numbers: damage by gem level, survivability, gem requirements and tags, item stats, the passive route. You choose which tiles to show.
+
+<img src="docs/screens/en/pro.jpg" width="100%" alt="Pro mode: tiles with the next step, damage, survivability and the map">
+
+## Updates and removal
+
+The program and its data update themselves from this repository's Releases. Offline, it keeps working on the data inside the exe or the last downloaded pack.
+
+To remove it, delete the exe and the folder `%LOCALAPPDATA%\poe-leveling-companion`.
+
+## Network and privacy
 
 What the program does, checked against the code:
 
@@ -56,9 +90,19 @@ Link import is polite: one request per pasted link, an honest `User-Agent` (`poe
 
 The data is not an official product of Grinding Gear Games: the passive tree comes from their public export, gem numbers from Path of Building, Russian names, areas and pictures from poe2db. See [NOTICE.md](NOTICE.md).
 
-## Development
+## For developers
 
+A single Go exe without CGO: a window with WebView2 around a page in plain JavaScript and CSS, with data and builds embedded. You need Go (version as in `go.mod`) and PowerShell.
+
+```powershell
+./tools/build_exe.ps1
 ```
+
+The result is `dist/poe2-companion.exe`. Each release is built from this source by [the release workflow](.github/workflows/release.yml) and has a `.sha256` file to check the download. There is also an older Python helper (`start.bat`, or `start.vbs` without a console) that opens the same page in a browser at http://localhost:8765; it does not download missing icons.
+
+Checks:
+
+```powershell
 python -m unittest discover tests
 python tools/check_i18n.py
 python tools/build_data.py --offline
@@ -67,8 +111,12 @@ go test ./internal/...
 
 Docs: [build format](docs/build-format.md), [builder](docs/builder.md), [localization](docs/i18n.md), [desktop window](docs/desktop.md).
 
-## Credits and license
+[MIT](LICENSE) license. Third-party data and trademarks: [NOTICE.md](NOTICE.md). This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Path of Exile is a trademark of Grinding Gear Games.
 
-MIT, see [LICENSE](LICENSE). Third-party data and trademarks: [NOTICE.md](NOTICE.md).
+---
 
-This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Path of Exile is a trademark of Grinding Gear Games.
+<div align="center">
+
+© RockyRoketto
+
+</div>
