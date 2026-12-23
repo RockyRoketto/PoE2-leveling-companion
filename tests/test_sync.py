@@ -86,7 +86,7 @@ class SeedTest(unittest.TestCase):
         return seed_data.seed(m, raw, base, out), len(list(out.iterdir()))
 
     def test_previous_pack_is_continued(self):
-        self.assertEqual(self.seed("abc"), (None, 6))
+        self.assertEqual(self.seed("abc"), (None, 7))
 
     def test_repository_edit_wins(self):
         why, files = self.seed("def")

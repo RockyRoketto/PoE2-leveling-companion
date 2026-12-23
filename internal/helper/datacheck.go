@@ -2,7 +2,9 @@ package helper
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -36,21 +38,26 @@ func subLen(key string) func(any) int {
 	}
 }
 
-var packFiles = []string{"gems.json", "items.json", "skills.json", "world.json", "tree.json", "pro.json"}
+var packFiles = []string{"gems.json", "items.json", "skills.json", "world.json", "tree.json", "pro.json", "endgame.json"}
+
+// optionalFiles may be absent: packs made before the file existed stay valid.
+var optionalFiles = map[string]bool{"endgame.json": true}
 
 var specs = map[string]fileSpec{
-	"gems.json":   {true, []string{"id", "name", "effect", "type", "str", "dex", "int", "support"}, lenOf},
-	"items.json":  {false, nil, lenOf},
-	"skills.json": {false, []string{"ru", "i", "lv", "d"}, lenOf},
-	"world.json":  {false, nil, subLen("zones")},
-	"tree.json":   {false, nil, subLen("nodes")},
-	"pro.json":    {false, nil, subLen("gems")},
+	"gems.json":    {true, []string{"id", "name", "effect", "type", "str", "dex", "int", "support"}, lenOf},
+	"items.json":   {false, nil, lenOf},
+	"skills.json":  {false, []string{"ru", "i", "lv", "d"}, lenOf},
+	"world.json":   {false, nil, subLen("zones")},
+	"tree.json":    {false, nil, subLen("nodes")},
+	"pro.json":     {false, nil, subLen("gems")},
+	"endgame.json": {false, nil, subLen("maps")},
 }
 
 var rootKeys = map[string][]string{
-	"world.json": {"acts", "zones"},
-	"tree.json":  {"starts", "route", "info", "pass", "nodes", "edges", "ids", "lock", "en", "over", "same"},
-	"pro.json":   {"gems", "req", "mon"},
+	"world.json":   {"acts", "zones"},
+	"tree.json":    {"starts", "route", "info", "pass", "nodes", "edges", "ids", "lock", "en", "over", "same"},
+	"pro.json":     {"gems", "req", "mon"},
+	"endgame.json": {"maps", "chain", "trials"},
 }
 
 var classes = []string{"Warrior", "Ranger", "Huntress", "Mercenary", "Witch", "Sorceress", "Monk", "Druid", "Duelist", "Shadow"}
@@ -61,6 +68,9 @@ func loadAll(folder string) (map[string]any, []string) {
 	data, errs := map[string]any{}, []string{}
 	for _, name := range packFiles {
 		b, err := os.ReadFile(filepath.Join(folder, name))
+		if optionalFiles[name] && errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
 		var v any
 		if err == nil {
 			err = json.Unmarshal(b, &v)
@@ -274,4 +284,14 @@ func treeChecks(t map[string]any) []string {
 		errs = append(errs, fmt.Sprintf("tree.json: %d route nodes have no id", lost))
 	}
 	return errs
+}
+
+// DataFiles returns where to read a database from: the active pack, or the build
+// for a file an older pack does not have.
+func (u *Updater) DataFiles(name string) fs.FS {
+	active := u.Files()
+	if _, err := fs.Stat(active, name); err != nil && optionalFiles[name] {
+		return u.bundled
+	}
+	return active
 }

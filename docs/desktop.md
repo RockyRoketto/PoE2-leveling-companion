@@ -34,7 +34,7 @@ The program is one Windows exe written in Go. It runs the local helper (log, cli
 
 1. `python -m unittest discover tests`, `go test ./internal/...`, `python tools/check_i18n.py`, `python tools/check_data.py`.
 2. Push a tag `v1.2.3`. `.github/workflows/release.yml` repeats the checks, builds the exe with that version and publishes it with a `.sha256` file and `version.json`, which installed programs read. A manual run of the workflow only builds the exe and keeps it as an artifact.
-3. `.github/workflows/data.yml` refreshes the data pack every day. New gem names, items, changed zones and pictures come from poe2db: about 45 list pages and the missing pictures only, one request per second; if the site refuses, the previous data stays. Each run continues the previous package, unless `data/` in the repository was edited. The workflow also re-enables itself, because GitHub stops schedules after 60 days without commits.
+3. `.github/workflows/data.yml` refreshes the data pack every day. New gem names, items, changed zones and pictures come from poe2db: about 45 list pages, the pages of new endgame maps and the missing pictures only, one request per second; if the site refuses, the previous data stays. Each run continues the previous package, unless `data/` in the repository was edited. The workflow also re-enables itself, because GitHub stops schedules after 60 days without commits.
 
 ## Updates on the player's computer
 

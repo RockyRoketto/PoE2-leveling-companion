@@ -6,9 +6,10 @@ import "regexp"
 var (
 	reScene     = regexp.MustCompile(`\[SCENE\] Set Source \[([^\]]+)\]`)
 	reSkipScene = regexp.MustCompile(`(?i)^\((?:null|unknown)\)$|^(?:Акт|Act) \d+$`)
-	reArea      = regexp.MustCompile(`Generating level (\d+) area "([^"]+)"`)
+	reArea      = regexp.MustCompile(`Generating level (\d+) area "([^"]+)"(?: with seed (\d+))?`)
+	reSession   = regexp.MustCompile(`\*{5} LOG FILE OPENING`)
 	reAlloc     = regexp.MustCompile(`Successfully (un|de)?-?allocated passive skill id: ([^,\s]+)`)
-	commonOld   = []string{"allocated passive", "Generating level"}
+	commonOld   = []string{"allocated passive", "Generating level", "LOG FILE OPENING"}
 
 	enLevel = regexp.MustCompile(`\] : (.+?) \(([^()]+)\) is now level (\d+)`)
 	enZone  = regexp.MustCompile(`\] : You have entered (.+?)\.?\s*$`)

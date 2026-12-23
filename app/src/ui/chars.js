@@ -9,6 +9,7 @@ const allChars=()=>({...charRecords(),...(S.name?{[S.name]:charSave(S,store.get(
 function applyRec(rec){
   const c=charLoad(rec,BUILDS.map(b=>b.id));Object.assign(S,c.state);
   if(c.guide){store.set('custom',c.guide.custom);useBuild(c.guide.id)}else renderGuides();
+  S.maps=[];S.mapIds=[];S.mapCount=0;S.areaId=null;
   last=null;view=null;actSel=null;document.querySelectorAll('.pr').forEach((x,i)=>x.value=S.pr[i])}
 // уходим с текущего и открываем прогресс другого; name '' значит только что созданный, ещё без имени
 function useChar(name){

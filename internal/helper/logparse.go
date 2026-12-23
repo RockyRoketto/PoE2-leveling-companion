@@ -25,7 +25,8 @@ const startArea = "G1_1"
 func (h *Hub) saveChar() {
 	st := &h.st
 	if st.Name != nil {
-		h.chars[*st.Name] = charProgress{st.Level, st.Cls, st.Deaths, st.Seen, st.Alloc, st.Fresh}
+		h.chars[*st.Name] = charProgress{level: st.Level, cls: st.Cls, deaths: st.Deaths, seen: st.Seen, alloc: st.Alloc, fresh: st.Fresh,
+			maps: st.Maps, mapIDs: st.MapIDs}
 	}
 }
 
@@ -35,10 +36,11 @@ func (h *Hub) switchChar(name string) {
 	h.saveChar()
 	if p, ok := h.chars[name]; ok {
 		st.Level, st.Cls, st.Deaths, st.Seen, st.Alloc, st.Fresh = p.level, p.cls, p.deaths, p.seen, p.alloc, p.fresh
+		st.Maps, st.MapIDs = append([]MapRun{}, p.maps...), append([]string{}, p.mapIDs...)
 	} else if st.Name != nil {
 		st.Level, st.Cls, st.Deaths, st.Alloc, st.Fresh = nil, nil, 0, []string{}, 0
-		st.Seen = []string{}
-		if st.AreaID != nil {
+		st.Seen, st.Maps, st.MapIDs = []string{}, []MapRun{}, []string{}
+		if st.AreaID != nil && !isMapArea(*st.AreaID) {
 			st.Seen = []string{*st.AreaID}
 		}
 	}
@@ -52,6 +54,7 @@ func (h *Hub) newChar() {
 	st.Name, st.Cls, st.Level = nil, nil, ip(1)
 	st.Deaths, st.Fresh, st.New = 0, 0, true
 	st.Seen, st.Alloc = []string{}, []string{}
+	st.Maps, st.MapIDs = []MapRun{}, []string{}
 }
 
 func (h *Hub) leftStart() bool {
@@ -147,13 +150,19 @@ func (h *Hub) ProcessLines(lines []string, silent bool, l *Learner) {
 			}
 			continue
 		}
+		if reSession.MatchString(line) {
+			st.MapCount = 0
+			continue
+		}
 		if m := reArea.FindStringSubmatch(line); m != nil {
 			n, _ := strconv.Atoi(m[1])
 			if m[2] == startArea && st.Level != nil && *st.Level >= 2 && h.leftStart() {
 				h.newChar()
 			}
 			st.AreaLevel, st.AreaID = ip(n), sp(m[2])
-			if !contains(st.Seen, m[2]) {
+			if isMapArea(m[2]) {
+				h.enterMap(m[2], n, m[3])
+			} else if !contains(st.Seen, m[2]) {
 				st.Seen = append(st.Seen, m[2])
 			}
 			changed = true
@@ -167,6 +176,7 @@ func (h *Hub) ProcessLines(lines []string, silent bool, l *Learner) {
 					h.switchChar(who)
 				}
 				st.Deaths++
+				h.mapDeath()
 				changed = true
 				continue
 			}

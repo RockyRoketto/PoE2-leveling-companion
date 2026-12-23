@@ -129,6 +129,8 @@ class Handler(BaseHTTPRequestHandler):
             js = name.endswith(".json")
             # базы из свежего пакета, если он есть; картинки всегда из сборки
             folder = dataupdate.ACTIVE["dir"] if js and name != "manifest.json" else DATA
+            if name == "endgame.json" and not os.path.isfile(os.path.join(folder, name)):
+                folder = DATA  # в старом пакете этого файла нет
             self.send_file(os.path.join(folder, *name.split("/")),
                            "application/json; charset=utf-8" if js else "image/webp",
                            "no-cache" if js else "max-age=604800")

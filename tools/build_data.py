@@ -41,6 +41,7 @@ def main():
         soft("tools/gem_icons.py")
         soft("tools/items_sync.py", "--fresh")
         soft("tools/world_sync.py", "--fresh")
+        soft("tools/endgame_data.py")
     run("tools/names.py")
     run("tools/data_pack.py", "dist", *args)
     shutil.copyfile(os.path.join(ROOT, "dist", "manifest.json"), os.path.join(ROOT, "data", "manifest.json"))

@@ -79,6 +79,8 @@ def main():
     files = {}
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for name in sorted(datacheck.SPEC):
+            if name in datacheck.OPTIONAL and not os.path.exists(os.path.join(DATA, name)):
+                continue
             with open(os.path.join(DATA, name), "rb") as f:
                 raw = f.read()
             files[name] = {"size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}

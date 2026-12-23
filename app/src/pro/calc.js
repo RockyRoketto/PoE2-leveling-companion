@@ -68,7 +68,7 @@ function cDef(){const{o}=defNow();
  return setPick()+`<div class="out" data-out="def">${defOut()}</div>${tune('def',`${fld('def','mon',tt('pro.monsterLevel'),o.mon)}${fld('def','mul',tt('pro.strongerTimes'),o.mul,.5)}${fld('def','life',tt('pro.life2'),o.life)}${fld('def','es',tt('pro.energyShield'),o.es)}${fld('def','ar',tt('pro.armour2'),o.ar)}${fld('def','ev',tt('pro.evasion2'),o.ev)}${RES.map(k=>fld('def',k,LBL[k]+', %',o[k])).join('')}`)}`}
 
 /* ---------- резисты по актам ---------- */
-function cRes(){const t=totals(),a=P.pen??Math.max(0,Math.min(6,curAct()-1)),p=PEN[a][1],at=(k,i)=>t[k]-(k==='chaos'?0:PEN[i][1]);let miss=0;
+function cRes(){const t=totals(),a=P.pen??(inEnd()?6:Math.max(0,Math.min(6,curAct()-1))),p=PEN[a][1],at=(k,i)=>t[k]-(k==='chaos'?0:PEN[i][1]);let miss=0;
  const d=RES.map(k=>{const v=at(k,a),need=Math.max(0,S.cap-v);if(k!=='chaos')miss+=need;return`<div class="dial" style="--c:var(--${k});--v:${Math.max(0,Math.min(100,v/S.cap*100))}%"><u><b class="${v<0?'bad':''}">${v}%</b></u>${LBL[k]}<small>${need?`${tt('pro.toAdd')} ${need}%`:tt('pro.cap')}</small></div>`}).join('');
  return`<div class="dials">${d}</div><table class="pick1"><thead><tr><th>${tt('pro.ifYouDoNotMakeItUp')}</th>${RES.map(k=>`<th class="num" style="color:var(--${k})">${LBL[k]}</th>`).join('')}</tr></thead><tbody>${PEN.map(([n],i)=>`<tr data-x="pen:${i}" class="${i===a?'sel':''}"><td><button>${n}</button></td>${RES.map(k=>`<td class="num ${at(k,i)<0?'bad':''}">${at(k,i)}%</td>`).join('')}</tr>`).join('')}</tbody></table>
  ${roomy?`<p class="sumline">${tt('pro.penalty',{a:PEN[a][0],p})} ${tt('pro.capMiss',{v:`<b>${miss}%</b>`,extra:miss?tt('pro.capExtra',{n:Math.ceil(miss/25),w:tt('pro.mod',{n:Math.ceil(miss/25)})}):''})}</p>`:''}`}

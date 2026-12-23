@@ -1,6 +1,7 @@
 /* ---------- карта ---------- */
 function split2(n){const w=n.split(' ');if(n.length<12||w.length<2)return[n];let m=1,best=99;for(let j=1;j<w.length;j++){const d=Math.abs(w.slice(0,j).join(' ').length-w.slice(j).join(' ').length);if(d<best)best=d,m=j}return[w.slice(0,m).join(' '),w.slice(m).join(' ')]}
 function tMap(){
+  if(inEnd())return tEnd();
   const A=DB.world.acts;if(!A.length)return'';const cur=curAct(),a=actSel||cur,id=zoneId(),nz=nextZone(),pos={};
   const cells=(A[a-1].g||[]).filter(c=>c.length===3);
   if(cells.length){const xs=[...new Set(cells.map(c=>c[1]))].sort((x,y)=>x-y),ys=[...new Set(cells.map(c=>c[0]))].sort((x,y)=>x-y);cells.forEach(c=>pos[c[2]]??=[xs.indexOf(c[1]),ys.indexOf(c[0])])}

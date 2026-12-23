@@ -10,6 +10,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from check_endgame import check_endgame
 from check_world import check_world
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -246,14 +247,14 @@ def check_manifest(d, rep):
         got = len(data) if f != "tree.json" else len(data["nodes"])
         if f == "pro.json":
             got = len(data["gems"])
-        if f == "world.json":
-            got = len(data["zones"])
+        if f in ("world.json", "endgame.json"):
+            got = len(data["zones" if f == "world.json" else "maps"])
         if got != n:
             rep.err("пакет", f"manifest: {f} {n} записей, в файле {got}")
 
 
 def load_all():
-    d = {n: load(n) for n in ("gems", "items", "skills", "tree", "world", "pro", "manifest")}
+    d = {n: load(n) for n in ("gems", "items", "skills", "tree", "world", "pro", "manifest", "endgame")}
     builds = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(BUILDS.glob("*.json"))}
     return d, builds
 
@@ -265,6 +266,7 @@ def run():
     ru_gems = check_gems(d, rep)
     check_names(d, ru_gems, rep)
     check_world(d, rep, text_problems)
+    check_endgame(d, rep, text_problems)
     check_builds(d, builds, rep)
     check_manifest(d, rep)
     return rep, d, builds

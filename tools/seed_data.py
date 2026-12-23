@@ -26,6 +26,8 @@ def seed(manifest, pack, base, data=DATA):
         files = {}
         with zipfile.ZipFile(path) as z:
             for name in datacheck.SPEC:
+                if name in datacheck.OPTIONAL and name not in z.namelist():
+                    continue  # старый пакет: остаётся файл из репозитория
                 files[name] = z.read(name)
         for name, raw in files.items():
             with open(os.path.join(tmp, name), "wb") as f:

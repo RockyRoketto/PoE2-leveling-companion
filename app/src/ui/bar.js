@@ -16,8 +16,8 @@ function charName(){
   const opt=(v,t,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(t)}</option>`;
   return`<select id="charpick" aria-label="${esc(tt('stat.char'))}">${S.name?'':opt('',tt(isNew?'bar.newChar':'bar.waiting'),true)}${l.map(c=>opt(c.name,c.lvl?`${c.name}, ${tt('bar.lvShort',{n:c.lvl})}`:c.name,c.current)).join('')}</select>${btn}`}
 function renderBar(){
-  const t=totals(),z=Z()[zoneId()];
-  $('#bar').innerHTML=`<div class="lv"><b>${S.lvl}</b><div>${charName()}<small>${[z?zname(z):S.zone||S.cls,z&&(z.t?tt('bar.town'):tt('bar.enemies',{n:z.l}))].filter(Boolean).map(esc).join(', ')}</small></div></div>
+  const t=totals(),z=Z()[zoneId()],onMap=isMapArea(S.areaId);
+  $('#bar').innerHTML=`<div class="lv"><b>${S.lvl}</b><div>${charName()}<small>${[z?zname(z):onMap?mapName(S.areaId):S.zone||S.cls,z?(z.t?tt('bar.town'):tt('bar.enemies',{n:z.l})):onMap&&S.area&&tt('bar.enemies',{n:S.area})].filter(Boolean).map(esc).join(', ')}</small></div></div>
    <div class="sk">${skillIds().filter(k=>DB.skills[k]).map(k=>{const l=skLvl(k),h=S.have[k];return`<button class="${h?'has':l>S.lvl?'no':''}" data-skill="${esc(k)}" aria-label="${esc(skName(k))}" aria-pressed="${!!h}" data-tip="skill:${k}">${im(DB.skills[k].i,'')}${h?'<i>✓</i>':l>S.lvl?`<span>${tt('bar.lvShort',{n:l})}</span>`:''}</button>`}).join('')}</div>
    <div class="rs">${RES.map(k=>`<span style="color:var(--${k})" title="${LBL[k]}">${t[k]}%</span>`).join('')}</div>${proReady?`<div class="seg">${['simple','pro'].map(k=>`<button class="${isPro()===(k==='pro')?'on':''}" data-mode="${k}">${tt('mode.'+k)}</button>`).join('')}</div>`:''}${dataBadge()}${updBtn()}${window.poeSetTop?`<button class="lbtn ${S.top?'on':''}" data-a="top" aria-pressed="${!!S.top}">${tt('bar.top')}</button>`:''}<button class="lbtn ${S.compact?'on':''}" data-a="compact" aria-pressed="${!!S.compact}">${tt('bar.compact')}</button><button class="lbtn" data-a="set"><i class="dot ${helperOn?(gameOn?'on':'wait'):''}" title="${tt(helperOn?(gameOn?'bar.gameOn':'bar.waiting'):'bar.noHelper')}"></i> ${tt('bar.settings')}</button>`}
 const TABS={gear:tGear,map:tMap,tree:tTree,stat:tStat,vs:tVs};

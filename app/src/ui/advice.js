@@ -10,7 +10,7 @@ function advice(){
   if(!build.id&&!build.skills.length)return[];
   const z=Z()[zoneId()],field=z&&!z.t,t=totals(),bw=build.weapon,known=z||S.seen.some(i=>Z()[i]);
   const main=mainFirst(skillIds()).find(k=>S.have[k]&&S.gl[k]&&!replaced(k));
-  return gearAdvice({lvl:S.lvl,at:field?z.l:S.lvl,act:S.lvl>64?7:known?curAct():actByLvl(S.lvl),kind:build.weights||'ranged',gear:S.gear,res:t,cap:S.cap,got:S.got,bag:S.bag,
+  return gearAdvice({lvl:S.lvl,at:inEnd()?findLevel(S.areaId,S.area,S.maps,S.lvl):field?z.l:S.lvl,act:S.lvl>64||inEnd()?7:known?curAct():actByLvl(S.lvl),kind:build.weights||'ranged',gear:S.gear,res:t,cap:S.cap,got:S.got,bag:S.bag,
     weapon:bw?.class,noWeapon:!!bw?.until&&skillDone(bw.until),told:advTold(),gem:main&&{name:skName(main),l:S.gl[main]},zone:i=>zname(Z()[i])})}
 const adviceRow=a=>`<div class="ln">${advIcon(a)}<div><b class="${a.hot?'ok':''}">${esc(a.t)}</b><span class="mu">${esc(a.w)}</span></div></div>`;
 const adviceList=()=>{const A=advice();return A.length?`<h3 class="rule">${tt('adv.title')}</h3><div class="two tight adv">${A.map(adviceRow).join('')}</div>`:''};

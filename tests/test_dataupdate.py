@@ -21,6 +21,8 @@ def make_pack(src, mutate=None, version="2999.01.01"):
     files, buf = {}, io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for n in datacheck.SPEC:
+            if n in datacheck.OPTIONAL and not os.path.exists(os.path.join(src, n)):
+                continue
             raw = open(os.path.join(src, n), "rb").read()
             if mutate and n == mutate[0]:
                 raw = mutate[1](raw)
@@ -44,6 +46,17 @@ class DataTest(unittest.TestCase):
 
     def test_bundled_data_is_valid(self):
         self.assertEqual(datacheck.validate(dataupdate.DATA), [])
+
+    def test_pack_without_the_endgame_file_installs(self):
+        src = os.path.join(self.tmp, "old")
+        os.makedirs(src)
+        for n in datacheck.SPEC:
+            if n not in datacheck.OPTIONAL:
+                shutil.copyfile(os.path.join(dataupdate.DATA, n), os.path.join(src, n))
+        self.assertEqual(datacheck.validate(src, datacheck.counts(datacheck.load_all(dataupdate.DATA)[0])), [])
+        raw, m = make_pack(src)
+        dataupdate.install(raw, m)
+        self.assertFalse(os.path.exists(os.path.join(dataupdate.CACHE, "endgame.json")))
 
     def test_sharp_drop_is_rejected(self):
         prev = {n: c * 2 for n, c in datacheck.counts(datacheck.load_all(dataupdate.DATA)[0]).items()}

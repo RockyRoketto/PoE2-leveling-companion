@@ -13,7 +13,7 @@ P = "2025/01/01 10:00:00 1 a [INFO Client 1] "
 
 def reset():
     CHARS.clear()
-    STATE.update(level=None, cls=None, name=None, deaths=0, seen=[], alloc=[], fresh=0,
+    STATE.update(level=None, cls=None, name=None, deaths=0, seen=[], alloc=[], fresh=0, maps=[], map_ids=[], map_count=0,
                  zone=None, area_level=None, area_id=None, new=False)
 
 
@@ -74,6 +74,23 @@ class ParseTest(unittest.TestCase):
     def test_unknown_line_ignored(self):
         self.feed(": something unexpected")
         self.assertIsNone(STATE["level"])
+
+    def test_maps_of_a_synthetic_log(self):
+        # the area lines are made up: no real endgame log is available yet
+        def enter(level, area, seed):
+            self.feed('Generating level %d area "%s" with seed %s' % (level, area, seed))
+        self.feed(": Hero (Ranger) is now level 66")
+        enter(70, "MapSteamingSprings", 123)
+        self.feed(": Hero has been slain.")
+        enter(70, "HideoutFelled", 1)
+        enter(70, "MapSteamingSprings", 123)
+        self.assertEqual(STATE["maps"], [{"id": "MapSteamingSprings", "level": 70, "seed": "123", "deaths": 1}])
+        self.assertEqual((STATE["map_count"], STATE["seen"]), (1, ["HideoutFelled"]))
+        for i in range(30):
+            enter(72, "MapForge", 1000 + i)
+        self.assertEqual((len(STATE["maps"]), STATE["map_ids"]), (20, ["MapSteamingSprings", "MapForge"]))
+        self.feed("***** LOG FILE OPENING *****")
+        self.assertEqual(STATE["map_count"], 0)
 
 
 if __name__ == "__main__":

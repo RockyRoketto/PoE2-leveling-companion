@@ -23,6 +23,10 @@ type State struct {
 	Fresh     int      `json:"fresh"`
 	New       bool     `json:"new"` // a just created character, name not in the log yet
 	Chars     []Char   `json:"chars"`
+	// endgame, kept apart from Seen: it must not grow with every map
+	Maps     []MapRun `json:"maps"`      // last maps, the current or latest one at the end
+	MapIDs   []string `json:"map_ids"`   // every kind of map area ever entered
+	MapCount int      `json:"map_count"` // new maps since the game was started
 }
 
 // Char is one known character of this log, for the picker.
@@ -33,6 +37,8 @@ type Char struct {
 }
 
 type charProgress struct {
+	maps   []MapRun
+	mapIDs []string
 	level  *int
 	cls    *string
 	deaths int
@@ -59,6 +65,7 @@ func (h *Hub) resetLocked() {
 	h.st.Level, h.st.Cls, h.st.Name = nil, nil, nil
 	h.st.Deaths, h.st.Fresh, h.st.New = 0, 0, false
 	h.st.Seen, h.st.Alloc = []string{}, []string{}
+	h.st.Maps, h.st.MapIDs, h.st.MapCount = []MapRun{}, []string{}, 0
 	h.chars = map[string]charProgress{}
 }
 
@@ -73,6 +80,8 @@ func (h *Hub) snapshotLocked() State {
 	s := h.st
 	s.Seen = append([]string{}, s.Seen...)
 	s.Alloc = append([]string{}, s.Alloc...)
+	s.Maps = append([]MapRun{}, s.Maps...)
+	s.MapIDs = append([]string{}, s.MapIDs...)
 	s.Chars = []Char{}
 	for name, p := range h.chars {
 		if s.Name == nil || name != *s.Name {

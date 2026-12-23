@@ -4,7 +4,9 @@ import threading
 
 STATE = {"log": None, "online": False, "level": None, "zone": None,
          "area_level": None, "area_id": None, "seen": [], "cls": None, "name": None, "deaths": 0,
-         "alloc": [], "fresh": 0, "new": False, "chars": []}  # alloc: вкачанные таланты, fresh: сколько вложено с последнего уровня
+         "alloc": [], "fresh": 0, "new": False, "chars": [],
+         # эндгейм отдельно от seen: последние карты (текущая в конце), виды карт и новые карты с запуска игры
+         "maps": [], "map_ids": [], "map_count": 0}  # alloc: вкачанные таланты, fresh: сколько вложено с последнего уровня
 CHARS = {}  # прогресс остальных персонажей, чтобы не терять при переключении
 LOCK = threading.Lock()
 CLIENTS = []

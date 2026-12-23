@@ -12,11 +12,14 @@ SPEC = {
     "world.json": (dict, None, lambda o: len(o.get("zones", {}))),
     "tree.json": (dict, None, lambda o: len(o.get("nodes", {}))),
     "pro.json": (dict, None, lambda o: len(o.get("gems", []))),
+    "endgame.json": (dict, None, lambda o: len(o.get("maps", {}))),
 }
+OPTIONAL = ("endgame.json",)  # в старом пакете его нет: это не ошибка
 ROOT_KEYS = {
     "world.json": ("acts", "zones"),
     "tree.json": ("starts", "route", "info", "pass", "nodes", "edges", "ids", "lock", "en", "over", "same"),
     "pro.json": ("gems", "req", "mon"),
+    "endgame.json": ("maps", "chain", "trials"),
 }
 CLASSES = ("Warrior", "Ranger", "Huntress", "Mercenary", "Witch", "Sorceress", "Monk", "Druid", "Duelist", "Shadow")
 ZONE_KEYS = ("n", "s", "a", "l", "t", "w", "b", "o", "c")
@@ -31,6 +34,8 @@ def load_all(folder):
     """Читает все файлы пакета; возвращает (данные, ошибки)."""
     data, errs = {}, []
     for name in SPEC:
+        if name in OPTIONAL and not os.path.exists(os.path.join(folder, name)):
+            continue
         try:
             with open(os.path.join(folder, name), encoding="utf-8") as f:
                 data[name] = json.load(f)

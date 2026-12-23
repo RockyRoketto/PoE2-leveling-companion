@@ -142,7 +142,7 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(name, ".json") {
 			src := s.Data
 			if name != "manifest.json" {
-				src = s.Updater.Files()
+				src = s.Updater.DataFiles(name)
 			}
 			sendFile(w, src, name, "application/json; charset=utf-8", "no-cache")
 		} else {

@@ -13,7 +13,7 @@ const MODS=[
  ['tree',tt('pro.tree'),()=>tTree(),()=>free()?`<b class="ok">${free()} ${tt('pro.pt',{n:free()})} ${tt('pro.free')}</b>`:`${tt('pro.allocated2')} ${spent()}`],
  ['pass',tt('pro.passiveOrder'),mPass,()=>rest()[0]?esc(nodeInfo(rest()[0].n).n):''],
  ['sum',tt('pro.passiveTotals'),mSum,()=>`${tt('pro.allocated2')} ${spent()}`],
- ['map',tt('pro.map'),()=>tMap(),()=>`${tt('pro.act2')} ${curAct()}`],
+ ['map',tt('pro.map'),()=>tMap(),()=>inEnd()?'':`${tt('pro.act2')} ${curAct()}`],
  ['ahead',tt('pro.areasAhead'),mAhead,()=>''],
  ['doll',tt('pro.worn'),mDoll,()=>''],
  ['cmp',tt('pro.buildSkills'),mCmp,()=>''],
