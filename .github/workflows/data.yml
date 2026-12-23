@@ -5,11 +5,20 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write # keep-alive step
 concurrency: data-update
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
+      # GitHub switches scheduled workflows off after 60 days without commits; enabling it again resets the timer.
+      # First step on purpose: a broken source must not stop the schedule
+      - name: Keep the schedule alive
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/data.yml/enable"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # tags: icons are compared with the first release
@@ -17,19 +26,25 @@ jobs:
         with:
           python-version: "3.11"
       - name: Fetch previous package
-        # иконки прошлых запусков кладём обратно, чтобы не качать их с сайта каждый день
+        # сборка продолжает прошлый пакет: иконки и найденное раньше не качаем заново
         run: |
           BASE="https://github.com/${{ github.repository }}/releases/download/data-latest"
-          curl -fsSL -o prev.json "$BASE/manifest.json" || echo "no previous package"
-          if curl -fsSL -o icons-prev.zip "$BASE/icons-extra.zip"; then unzip -nq icons-prev.zip -d data/icons; fi
+          echo "DATA_BASE=$(git rev-parse HEAD:data)" >> "$GITHUB_ENV"
+          curl -fsSL --retry 3 -o prev.json "$BASE/manifest.json" || echo "no previous package"
+          if curl -fsSL --retry 3 -o icons-prev.zip "$BASE/icons-extra.zip"; then unzip -nq icons-prev.zip -d data/icons; fi
+          if [ -s prev.json ] && curl -fsSL --retry 3 -o pack-prev.zip "$BASE/data-pack.zip"; then
+            python tools/seed_data.py prev.json pack-prev.zip "$(git rev-parse HEAD:data)"
+          fi
       - name: Build and validate package
         # любая ошибка проверки роняет шаг: пакет не публикуется, игроки остаются на прошлом
         run: |
-          ARGS=()
+          ARGS=(--base "$DATA_BASE")
           if [ -s prev.json ]; then ARGS+=(--prev prev.json); fi
           FIRST=$(git tag -l 'v*' --sort=v:refname | head -n 1)
           if [ -n "$FIRST" ]; then ARGS+=(--icons-since "$FIRST"); fi
           python tools/build_data.py "${ARGS[@]}"
+          # придирчивая проверка имён и встроенных билдов: только предупреждение, обновление из-за неё не встаёт
+          python tools/check_data.py || echo "::warning::check_data.py found problems"
       - name: Publish package
         env:
           GH_TOKEN: ${{ github.token }}

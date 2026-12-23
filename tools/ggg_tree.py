@@ -106,7 +106,10 @@ def build(src, old):
         got = {k: w for k, w in got.items() if w != en[k]}
         if got:
             over[c["name"]] = got
-    info = old["info"]
+    # узел после патча стал другим: русское описание устарело, показываем свежее английское
+    info = {k: v for k, v in old["info"].items() if k not in en or k not in old.get("en", {}) or old["en"][k] == en[k]}
+    ids = {int(k) for k in keep if pool[k].get("id")}
+    route = [r for r in old["route"] if ids.issuperset(r[2])]
     known = {}
     for k, i in info.items():
         # строки вида "Копейщица: ..." относятся к одному узлу, на другие их не переносим
@@ -114,7 +117,7 @@ def build(src, old):
             known.setdefault(json.dumps(en[k]), int(k))
     same = {k: known[json.dumps(w)] for k, w in en.items() if k not in info and json.dumps(w) in known}
     return {
-        "starts": starts, "route": old["route"], "info": info, "pass": old["pass"],
+        "starts": starts, "route": route, "info": info, "pass": old["pass"],
         "nodes": {k: [round(pool[k]["x"]), round(pool[k]["y"]), 2 if pool[k].get("isKeystone") else 1 if pool[k].get("isNotable") else 0]
                   for k in keep},
         "edges": sorted([int(a), int(b)] for a in keep for b in near[a] if int(a) < int(b)),

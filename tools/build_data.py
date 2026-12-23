@@ -1,8 +1,8 @@
 """Полное обновление данных: исходники -> data/ -> проверка -> пакет в dist/.
 Запуск: python tools/build_data.py [--prev manifest.json] [--icons-since метка_git] [--offline]
 --offline: не качать исходники, только проверить и упаковать то, что лежит в data/.
-Имена и иконки гемов добираются с poe2db (6 страниц и только недостающие картинки, с паузами). Не вышло: остаются прежние.
-Предметы, умения билдов и локации (items, skills, world) обновляются руками после крупных патчей."""
+Имена и иконки гемов, новые предметы и изменившиеся локации добираются с poe2db (около 45 страниц и только недостающие
+картинки, с паузами). Не вышло: остаются прежние. Руками правится только skills.json (умения встроенных билдов)."""
 import os
 import shutil
 import subprocess
@@ -39,6 +39,8 @@ def main():
         run("tools/pro_data.py")
         soft("tools/gem_ru.py")
         soft("tools/gem_icons.py")
+        soft("tools/items_sync.py", "--fresh")
+        soft("tools/world_sync.py", "--fresh")
     run("tools/names.py")
     run("tools/data_pack.py", "dist", *args)
     shutil.copyfile(os.path.join(ROOT, "dist", "manifest.json"), os.path.join(ROOT, "data", "manifest.json"))

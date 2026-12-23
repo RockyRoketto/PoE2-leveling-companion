@@ -1,5 +1,6 @@
 """Собирает пакет данных: data-pack.zip + manifest.json.
-Запуск: python tools/data_pack.py [папка_вывода] [--prev manifest_прошлого.json] [--icons-since метка_git]
+Запуск: python tools/data_pack.py [папка_вывода] [--prev manifest_прошлого.json] [--icons-since метка_git] [--base хэш]
+--base: из какой версии папки data/ в репозитории собран пакет (tools/seed_data.py решает по ней, с чего начинать).
 --icons-since: иконки, которых не было в этой версии программы, сложить в icons-extra.zip рядом (программа докачает их сама).
 Версия: ГГГГ.ММ.ДД; если такая уже была, прибавляется .N."""
 import hashlib
@@ -61,6 +62,11 @@ def main():
         i = args.index("--icons-since")
         since = args[i + 1]
         del args[i:i + 2]
+    base = None
+    if "--base" in args:
+        i = args.index("--base")
+        base = args[i + 1]
+        del args[i:i + 2]
     out = args[0] if args else os.path.join(ROOT, "dist")
     errs = datacheck.validate(DATA, (prev or {}).get("counts"))
     if errs:
@@ -88,6 +94,8 @@ def main():
         "files": files,
         "counts": datacheck.counts(data),
     }
+    if base:
+        manifest["base"] = base
     icons = since and extra_icons(out, since)
     if icons:
         manifest["icons"] = icons
