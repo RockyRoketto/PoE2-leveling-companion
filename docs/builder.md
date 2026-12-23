@@ -16,6 +16,7 @@
 - Skill level and source are set as the PoB import does it (`autoLevel`: the level at which the character reaches the gem's tier, `source: {kind: 'skill', gem: tier}`). The arrows on the supports step move the level.
 - Ascendancy: after choosing one, its notables (and choice options) can be picked; the small nodes on the way are taken automatically, two points per trial, no more than the trials give (`core/asc.js`). The tracker gets a reminder per trial at the level from the data, with the nodes to take.
 - Passives are goals only (`passives: [{to}]`); the route and the point cost come from `buildRoute`. A goal is level `points + 1`: the first point is given at level 2.
+- Weapon sets: the `I+II` button of a goal moves it to set I, set II and back to both (`set` of the goal, `sets` in the draft). Keystones have no button. The points of each set are shown out of 24.
 - Weapon: `weapon.class` is one of the classes in [build-format.md](build-format.md); the tiles use item icons from `data/icons` (`warstaff05` for the quarterstaff, `primaltalisman` for the talisman). The profile (`weights`) defaults to the one the main skill's tags suggest.
 - Editing a saved build opens the same screens over it. Fields the constructor does not know (`notes`, `source`, `done`, `why`, `until`, `step`, ...) are kept; references to a removed skill are cleaned. Editing replaces the saved guide under the same `id`; step text edits made in the settings (`custom`) are reset, as after an import.
 

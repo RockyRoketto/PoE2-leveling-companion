@@ -49,7 +49,7 @@ const ACT={
   main(){upd(setMain(B.d,B.d.ui.cur))},
   up(){upd(moveSkill(B.d,B.d.ui.cur,B.d.ui.cur-1))},down(){upd(moveSkill(B.d,B.d.ui.cur,B.d.ui.cur+1))},
   del(){const d=removeSkill(B.d,B.d.ui.cur);B.d=d;go(d.skills.length?'sup':'main',{sock:0})},
-  goal(x){upd(toggleGoal(B.d,+x))},gup(x){upd(moveGoal(B.d,+x,+x-1))},gdown(x){upd(moveGoal(B.d,+x,+x+1))},
+  goal(x){upd(toggleGoal(B.d,+x))},gset(x){upd(cycleGoalSet(B.d,+x,DB.tree))},gup(x){upd(moveGoal(B.d,+x,+x-1))},gdown(x){upd(moveGoal(B.d,+x,+x+1))},
   wep(x){upd(setWeapon(B.d,x))},prof(x){upd(setWeights(B.d,x))},
   all(x){B.all=x==='1';B.q='';drawBld()},maybe(x){B.maybe=x==='1';drawBld()},
   quick(){B.quickOn=!B.quickOn;B.quickOut=null;drawBld()},

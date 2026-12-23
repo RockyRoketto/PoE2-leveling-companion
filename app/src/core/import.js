@@ -98,11 +98,14 @@ function pobToBuild(xml,ctx){
   if(granted)w2.push({code:'granted',n:granted});
   const v=(spec?.getAttribute('treeVersion')||'').split('_').map(Number);
   if(v.length>1&&(v[0]<POB_TREE[0]||v[0]===POB_TREE[0]&&v[1]<POB_TREE[1]))w2.push({code:'oldtree',names:[v.slice(0,2).join('.')]});
+  const setOf=new Map([1,2].flatMap(k=>xmlKids(spec||bd,'WeaponSet'+k).flatMap(nodesOf).map(n=>[n,k]))), // узлы наборов есть и в общем списке
+    third=new Set(xmlKids(spec||bd,'WeaponSet3').flatMap(nodesOf)),extra=ids.filter(n=>third.has(n)).length;
+  if(extra){ids=ids.filter(n=>!third.has(n));w2.push({code:'weaponset',n:extra})}
   const start=treeRoot(cls,ctx.tree);
   if(start===undefined)w2.push({code:'treeclass'}); // класса нет в данных: старт неизвестен
-  else{const steps=trees.used.map(x=>new Set(nodesOf(x.e))),rank=n=>steps.findIndex(s=>s.has(n)),p=pobPassives(ids,ctx.tree,start,rank);
+  else{const steps=trees.used.map(x=>new Set(nodesOf(x.e))),rank=n=>steps.findIndex(s=>s.has(n)),p=pobSetPassives(ids,setOf,ctx.tree,start,rank);
     if(p.passives.length)b.passives=p.passives;else w2.push({code:'nopassives'});
-    const spent=new Set(steps.flatMap(s=>[...s]).filter(n=>ctx.tree.nodes[n]&&!p.have.has(n)&&!Object.values(ctx.tree.starts).includes(n)));
+    const spent=new Set(steps.flatMap(s=>[...s]).filter(n=>ctx.tree.nodes[n]&&!p.have.has(n)&&!third.has(n)&&!Object.values(ctx.tree.starts).includes(n)));
     if(spent.size)w2.push({code:'respec',n:spent.size});
     if(p.detour)w2.push({code:'detour',n:p.detour});
     if(p.loose)w2.push({code:'loose',n:p.loose});

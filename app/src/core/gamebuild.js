@@ -43,8 +43,8 @@ function gbSkills(list,ctx){
 
 // порядок из файла: цепочки мелких узлов заканчиваются заметным, он и есть цель.
 // Узел, до которого ещё не дотянуться, ждёт соседа из файла: лишних узлов программа тогда не добавляет
-function gbPassives(ids,tree,root){
-  const near=new Map(),own=new Set([root]),out=[],left=ids.filter(n=>n!==root);
+function gbPassives(ids,tree,own0){
+  const near=new Map(),own=new Set(own0),out=[],left=ids.filter(n=>!own.has(n));
   for(const[x,y]of tree.edges)for(const[u,v]of[[x,y],[y,x]]){if(!near.has(u))near.set(u,[]);near.get(u).push(v)}
   let run=[];
   const flush=()=>{if(run.length){out.push({to:run.at(-1),path:run});run=[]}};
@@ -53,6 +53,14 @@ function gbPassives(ids,tree,root){
     own.add(n);
     if(i<0){flush();out.push({to:n})}else{run.push(n);if(tree.nodes[n][2]>0)flush()}}
   flush();return out}
+
+// заметный узел без единого соседа в файле взят не с дерева, а с амулета (помазание): дорогу к нему не строим.
+// gaps: сколько узлов файла не нашлось в дереве, такой разрыв ещё может быть настоящей дорогой
+function gbAnointed(b,ids,tree,gaps){
+  const has=new Set(ids),tied=new Set(Object.values(tree.starts));
+  for(const[x,y]of tree.edges){if(has.has(x))tied.add(y);if(has.has(y))tied.add(x)}
+  const extra=new Map();for(const x of buildRoute(b,tree).seq)if(!has.has(x.n))extra.set(x.t,(extra.get(x.t)||0)+1);
+  return b.passives.map(p=>p.to).filter(n=>tree.nodes[n][2]===1&&!tied.has(n)&&(extra.get(n)||0)>gaps)}
 
 // класс: по асценданси, без неё по единственному старту рядом с узлами файла
 function gbClass(asc,ids,tree){
@@ -77,15 +85,15 @@ function importGameBuild(o,ctx){
   const{skills,main,unknown,timed}=gbSkills(o.skills,ctx);
   if(!skills.length)return{error:'noskills'};
   const ascIds=new Map(Object.entries(asc?ctx.tree.asc[asc].nodes:{}).map(([k,n])=>[n.g,+k]));
-  const ids=[],mine=[],lostIds=[],spent=[],other=[];
+  const ids=[],setOf=new Map(),mine=[],lostIds=[],spent=[],other=[];
   const list=(o.passives||[]).map(gbObj).filter(p=>p&&typeof p.id==='string'&&!p.id.startsWith('QuestFlag')), // QuestFlag: пассивные награды заданий, не узлы дерева
     end=Math.max(0,...list.map(p=>gbSpan(p)[1]));
   for(const p of list){
-    if(p.weapon_set===2)other.push(p.id); // трекер ведёт один набор оружия
+    if(p.weapon_set>2)other.push(p.id); // третий набор трекер не ведёт
     else if(ascIds.has(p.id))mine.push(ascIds.get(p.id));
     else if(!Object.hasOwn(ctx.tree.ids,p.id))lostIds.push(p.id);
     else if(gbSpan(p)[1]<end)spent.push(p.id); // взяты временно, потом переучены
-    else ids.push(ctx.tree.ids[p.id])}
+    else{const n=ctx.tree.ids[p.id],s=p.weapon_set||0;setOf.set(n,setOf.has(n)&&setOf.get(n)!==s?0:s);if(!ids.includes(n))ids.push(n)}} // узел в обоих наборах общий
   const cls=gbClass(asc,ids,ctx.tree);if(!cls)return{error:'noclass'};
   if(!timed)warns.push({code:'levels'});
   if(other.length)warns.push({code:'weaponset',n:other.length});
@@ -96,12 +104,15 @@ function importGameBuild(o,ctx){
     if(mine.length)b.ascendancy.nodes=goals.length?goals:mine}
   const w=guessWeights(main);if(w)b.weights=w;
   b.skills=skills;
-  const start=treeRoot(cls,ctx.tree),passives=start===undefined?[]:gbPassives(ids,ctx.tree,start);
-  if(passives.length)b.passives=passives;else if(ids.length)warns.push({code:'treeclass'});
+  const start=treeRoot(cls,ctx.tree),passives=start===undefined?[]:orderSets(ids,setOf,ctx.tree,start,(l,own)=>({passives:gbPassives(l,ctx.tree,own)})).flatMap(p=>p.passives);
+  if(passives.length){b.passives=passives;const off=gbAnointed(b,ids,ctx.tree,lostIds.length);
+    if(off.length){b.passives=passives.filter(p=>!off.includes(p.to));if(!b.passives.length)delete b.passives;
+      warns.push({code:'anoint',n:off.length,names:off.map(n=>nodeText(n,cls,ctx.tree)?.n||String(n))})}}
+  else if(ids.length)warns.push({code:'treeclass'});
   const gear=gbGear(o.inventory_slots);if(gear.length)b.gear=gear;
   if(o.ascendancy&&!asc)warns.push({code:'noasc',names:[String(o.ascendancy)]});
   if(unknown.length)warns.push({code:'gameids',n:unknown.length,names:unknown});
   if(lostIds.length)warns.push({code:'nodeids',n:lostIds.length,names:lostIds.slice(0,6)});
   if(spent.length)warns.push({code:'respec',n:spent.length});
-  if(passives.length){const added=buildRoute(b,ctx.tree).seq.filter(x=>!ids.includes(x.n)).length;if(added)warns.push({code:'added',n:added})}
+  if(b.passives){const added=buildRoute(b,ctx.tree).seq.filter(x=>!ids.includes(x.n)).length;if(added)warns.push({code:'added',n:added})}
   return checkImport(b,ctx,warns)}

@@ -19,7 +19,7 @@
 
 - Only 7 of the 57 codes use the 1.0 tree. The search shows few newer ones, so most classes were checked on older trees. No Duelist build (Knight, Master at Arms) was found in the allowed sources.
 - Trees older than 1.0 cannot be carried over exactly: some routes are longer than a character has points for. The app warns about it.
-- Second weapon set: a PoB code lists the nodes of both sets together and they are all imported as ordinary ones. `.build` files still skip set 2.
+- Weapon sets are read from PoB codes and `.build` files since the second pass, a guide imported before that has to be imported again to get them.
 - Stages named by act or in words (`Act 2`, `Early Campaign`) have no level, so only the active one is taken, the others are named in a warning.
 - An active set without a level is put at level 65, after the campaign. This is a guess.
 - Skills not cut from an uncut gem have no gem level in the data and are shown from level 1, for example Blazing Vortex, Cadigan's Masterwork, Dart Traps, Herald of Chayula, Into The Shadows.

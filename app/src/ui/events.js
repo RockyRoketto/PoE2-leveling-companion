@@ -10,7 +10,7 @@ document.addEventListener('click',e=>{
   else if(d.skill){S.have[d.skill]=!S.have[d.skill];steps().filter(s=>s.skills.includes(d.skill)).forEach(s=>delete S.done[s.k]);save();renderAll()}
   else if(d.got){S.got[d.got]=!S.got[d.got];save();renderAll()}
   else if(d.act){actSel=+d.act;renderTab()}
-  else if(d.pt){S.ptOff=Math.max(0,Math.min(seq().length,owned().size+ +d.pt))-(S.lvl-2);view=null;save();renderAll()}
+  else if(d.pt){S.ptOff=Math.max(0,Math.min(seq().length,owned().size+ +d.pt))-planned();view=null;save();renderAll()}
   else if(d.fs!==undefined){S.font=+d.fs?Math.max(11,Math.min(28,S.font+ +d.fs)):FONT;save();fs();if(isPro())renderPro()}
   else if(d.guide){if(store.get('custom',null)&&!confirm(tt('ev.replaceSteps')))return;store.set('custom',null);useBuild(d.guide);save();renderAll()}
   else if(d.lang){S.lang=d.lang;save();location.reload()}

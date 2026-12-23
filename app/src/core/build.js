@@ -42,7 +42,7 @@ function validateBuild(b,o={}){
   const a=b.ascendancy;if(a!==undefined){if(!a||typeof a.id!=='string'||!a.id)bad('ascendancy','no id');else{if(a.level!==undefined&&!isLvl(a.level))bad('ascendancy.level','expected 1-100');opt('ascendancy.title',a.title);opt('ascendancy.why',a.why);icon('ascendancy.icon',a.icon);if(a.nodes!==undefined&&!(Array.isArray(a.nodes)&&a.nodes.every(x=>Number.isInteger(x)&&x>=0)))bad('ascendancy.nodes','not a list of node ids')}}
   const w=b.weapon;if(w!==undefined){if(!w||typeof w.class!=='string')bad('weapon','no class');else{ref('weapon.until',w.until);opt('weapon.why',w.why)}}
   const id=x=>Number.isInteger(x)&&x>=0;
-  list('passives',b.passives).forEach((g,i)=>{const p=`passives[${i}]`;if(!id(g.to))bad(p,'no target node');
+  list('passives',b.passives).forEach((g,i)=>{const p=`passives[${i}]`;if(!id(g.to))bad(p,'no target node');if(g.set!==undefined&&g.set!==1&&g.set!==2)bad(p+'.set','expected 1 or 2');
     if(g.path!==undefined&&!(Array.isArray(g.path)&&g.path.length&&g.path.every(id)&&g.path[g.path.length-1]===g.to))bad(p+'.path','must end with the target')});
   list('notes',b.notes).forEach((n,i)=>{const p=`notes[${i}]`,sk=n.skills;
     if(!isLvl(n.level))bad(p+'.level','expected 1-100');if(!KINDS.includes(n.kind))bad(p+'.kind','unknown '+n.kind);

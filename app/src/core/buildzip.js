@@ -26,8 +26,8 @@ function mergeStages(stages){
     const timed=e=>{const x={...gbObj(e),level_interval:span(gbObj(e))};if(x.support_skills)x.support_skills=x.support_skills.map(timed);return x};
     skills.push(...(o.skills||[]).map(timed));
     slots.push(...(o.inventory_slots||[]).map(timed));
-    for(const p of(o.passives||[]).map(gbObj)){const was=passives.get(p.id);
-      passives.set(p.id,{...p,level_interval:[was&&was.level_interval[1]>=from-1?was.level_interval[0]:from,end(i)]})}});
+    for(const p of(o.passives||[]).map(gbObj)){const k=p.id+'|'+(p.weapon_set||0),was=passives.get(k); // узел сменил набор оружия: прежняя запись закончилась
+      passives.set(k,{...p,level_interval:[was&&was.level_interval[1]>=from-1?was.level_interval[0]:from,end(i)]})}});
   const last=stages.at(-1).o;
   return{name:last.name,ascendancy:last.ascendancy,passives:[...passives.values()],skills,inventory_slots:slots}}
 

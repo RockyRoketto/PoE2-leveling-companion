@@ -11,6 +11,7 @@ const bTitle=()=>{const d=B.d,s=d.ui.step,k=d.skills[d.ui.cur];return s==='sup'&
 const mini=k=>k.sup.filter(Boolean).map(n=>bim(gemOf(n)?.i)).join('');
 const nodeName=id=>{const t=nodeText(id,B.d.cls,DB.tree);return t?t.n:String(id)};
 const pts=()=>passiveCost(B.d,DB.tree);
+const setsInfo=p=>p.sets[0]||p.sets[1]?p.sets.map((n,i)=>`, ${WSET_NAME[i+1]}: ${n>WSET_MAX?`<b class="bad">${n}</b>`:n}/${WSET_MAX}`).join(''):'';
 /* ---------- лист билда слева ---------- */
 function sheetLine(step,ic,lab,val,{c='',cur=false,html=''}={}){
   return`<button class="b-ln ${cur?'cur':''} ${val||html?'':'no'}" data-b="go" data-x="${step}" data-c="${c}" ${canGo(step)?'':'disabled'}>${ic||bim('')}<span><small>${lab}</small><b>${val||tt('bld.none')}</b>${html}</span></button>`}
@@ -23,7 +24,7 @@ function sheet(){
   ${sheetLine('asc','',tt('bld.step.asc'),d.asc&&esc(ascName(d.asc)),{cur:s==='asc',html:ascPicked()?`<small>${ascPicked()}</small>`:''})}
   ${sk||sheetLine('main','',tt('bld.mainSkill'),'',{cur:s==='main'})}
   ${d.skills.length?`<button class="b-ln no ${s==='more'?'cur':''}" data-b="go" data-x="more"><span><b>${tt('bld.addSkill')}</b></span></button>`:''}
-  ${sheetLine('pass','<i class="b-dia"></i>',d.goals.length?tt('bld.passives')+', '+tt('bld.points',{n:p.points}):tt('bld.passives'),d.goals.map(nodeName).join(', '),{cur:s==='pass'})}
+  ${sheetLine('pass','<i class="b-dia"></i>',d.goals.length?tt('bld.passives')+', '+tt('bld.points',{n:p.points})+setsInfo(p):tt('bld.passives'),d.goals.map(nodeName).join(', '),{cur:s==='pass'})}
   ${sheetLine('wep',w&&bim(w[1],'sq'),tt('bld.weapon'),w&&tt('weapon.'+w[0]),{cur:s==='wep'})}
   <span class="b-sp"></span><button class="gbtn" data-b="fin" ${draftReady(d)?'':'disabled'}>${tt('bld.toTracker')}</button></section>`}
 const ascPicked=()=>(B.d.nodes||[]).map(id=>esc(ascNode(DB.tree,B.d.asc,id)?.n||id)).join(', ');
@@ -75,10 +76,10 @@ const weapTiles=()=>WEAPONS.map(([k,i])=>bTile('wep',k,tt('weapon.'+k),bim(i,'sq
 function profiles(){const d=B.d,m=d.skills[mainOf(d)],eff=d.weights||(m&&guessWeights(gemOf(m.id)))||'';
   return`<div class="b-row">${B_PROFILES.map(p=>toggle('prof',p,tt('bld.prof.'+p),eff===p)).join('')}</div>`}
 function goalChips(){const g=B.d.goals;if(!g.length)return'';
-  return`<div class="b-chips">${g.map((id,i)=>`<span class="b-chip"><b>${i+1}</b> ${esc(nodeName(id))}<button data-b="gup" data-x="${i}" aria-label="${esc(tt('bld.up'))}" ${i?'':'disabled'}>◀</button><button data-b="gdown" data-x="${i}" aria-label="${esc(tt('bld.down'))}" ${i<g.length-1?'':'disabled'}>▶</button><button data-b="goal" data-x="${id}" aria-label="${esc(tt('bld.remove'))}">✕</button></span>`).join('')}</div>`}
+  return`<div class="b-chips">${g.map((id,i)=>`<span class="b-chip"><b>${i+1}</b> ${esc(nodeName(id))}${isKeystone(id,DB.tree)?'':`<button class="ws ws${goalSet(B.d,id)}" data-b="gset" data-x="${id}" title="${esc(tt('bld.wset'))}" aria-label="${esc(tt('bld.wset')+': '+WSET_NAME[goalSet(B.d,id)])}">${WSET_NAME[goalSet(B.d,id)]}</button>`}<button data-b="gup" data-x="${i}" aria-label="${esc(tt('bld.up'))}" ${i?'':'disabled'}>◀</button><button data-b="gdown" data-x="${i}" aria-label="${esc(tt('bld.down'))}" ${i<g.length-1?'':'disabled'}>▶</button><button data-b="goal" data-x="${id}" aria-label="${esc(tt('bld.remove'))}">✕</button></span>`).join('')}</div>`}
 function summary(){const d=B.d;
   return`<div class="b-sum">${d.skills.map(k=>{const g=gemOf(k.id);return`<div class="b-gem">${bim(g?.i)}<span><b>${esc(gname(g)||k.id)}</b><small>${k.sup.filter(Boolean).map(n=>esc(gname(gemOf(n))||n)).join(', ')||tt('bld.noSup')}</small></span><span class="b-num">${k.level}<small>${tt('bld.lvShort')}</small></span></div>`}).join('')}
-  ${d.goals.map(id=>{const t=nodeText(id,d.cls,DB.tree);return`<div class="b-gem"><i class="b-dia"></i><span><b>${esc(t?.n||id)}</b><small>${(t?.d||[]).slice(0,2).map(esc).join('<br>')}</small></span></div>`}).join('')}</div>`}
+  ${d.goals.map(id=>{const t=nodeText(id,d.cls,DB.tree);return`<div class="b-gem"><i class="b-dia"></i><span><b>${esc(t?.n||id)}</b>${setTag(goalSet(d,id))}<small>${(t?.d||[]).slice(0,2).map(esc).join('<br>')}</small></span></div>`}).join('')}</div>`}
 function tplRow(){const l=templates();if(!l.length)return'';
   return`<div class="b-row b-tpl"><span class="mu">${tt('bld.templates')}</span>${l.map((t,i)=>`<button class="lbtn" data-b="tpl" data-x="${i}">${esc(loc(t.name))}</button>`).join('')}</div>`}
 function stepBody(){
@@ -99,7 +100,7 @@ function navInfo(){const d=B.d,s=d.ui.step,k=d.skills[d.ui.cur];
   if(s==='sup'&&k)return tt('bld.picked',{n:filledSockets(k),m:k.sup.length});
   if(s==='asc'&&d.nodes?.length)return tt('bld.points',{n:ascPts()})+' / '+ascMax(DB.tree);
   if(s==='more')return tt('bld.skillsN',{n:d.skills.length});
-  if(s==='pass'){const p=pts();return p.points?tt('bld.pointsAt',{n:p.points,lvl:p.level})+(p.lost.length?', '+tt('bld.lost',{n:p.lost.length}):''):''}
+  if(s==='pass'){const p=pts();return p.points?tt('bld.pointsAt',{n:p.points,lvl:p.level})+setsInfo(p)+(p.lost.length?', '+tt('bld.lost',{n:p.lost.length}):''):''}
   return''}
 function nav(){const d=B.d,s=d.ui.step,i=B_STEPS.indexOf(s);
   const last=s==='done',more=s==='done'?`<button class="lbtn" data-b="tplsave">${tt('bld.saveTpl')}</button><button class="lbtn" data-b="copy">${tt('bld.copy')}</button>`:'';

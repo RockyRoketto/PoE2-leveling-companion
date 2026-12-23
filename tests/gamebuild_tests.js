@@ -36,7 +36,7 @@ test('.build variants: plain strings, a single level number, no levels at all, w
   const one=async o=>importAny(JSON.stringify({name:'v',ascendancy:'Duelist2',...o}),CTX);
   const a=(await one({passives:[TID[chain[0]],{id:TID[chain[1]],weapon_set:2},'QuestFlagRewardPassiveX'],
     skills:[{id:gid('Engage'),support_skills:[gid('Arcane Surge'),{id:gid('Rage III'),level_interval:20}]}]}));
-  eq(a.warns.map(w=>w.code),['levels','weaponset']);eq(a.build.passives.map(p=>p.to),[chain[0]]);
+  eq(a.warns.map(w=>w.code),['levels']);eq(a.build.passives.map(p=>[p.to,p.set]),[[chain[0],undefined],[chain[1],2]]);
   eq([a.build.skills[0].stages.at(-1),supAt(a.build.skills[0],19)],[{level:20,supports:['Arcane Surge','Rage III']},['Arcane Surge']]);
   const g=FX.gems.find(x=>!x.support&&x.tier===5&&x.game),b=await one({skills:[g.game]});
   eq([b.warns.map(w=>w.code),b.build.skills[0].level,b.build.skills[0].level>1],[['levels'],GEM_REQ[5],true])});

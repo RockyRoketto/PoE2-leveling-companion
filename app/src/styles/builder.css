@@ -34,7 +34,7 @@
 .b-quick{display:flex;gap:.5rem;align-items:flex-start;flex-wrap:wrap;flex:none}.b-quick textarea{flex:1;min-width:10rem;resize:none}.b-miss{width:100%;color:var(--warn)}
 /* лист билда */
 .b-sheet{overflow:auto;gap:.35rem}.b-sheet h2{margin-bottom:.4rem}
-.b-ln{display:flex;gap:.8rem;align-items:center;width:100%;border:1px solid transparent;border-bottom-color:var(--ln0);padding:.5rem .6rem;min-height:3.4rem}
+.b-ln{display:flex;flex:none;gap:.8rem;align-items:center;width:100%;border:1px solid transparent;border-bottom-color:var(--ln0);padding:.5rem .6rem;min-height:3.4rem}
 .b-ln:hover:not(:disabled){background:#2a1f1480}.b-ln.cur{border-color:var(--gold);background:#3a291566}.b-ln .b-im{width:2.4rem;height:2.4rem}.b-ln>span:not(.b-im){min-width:0;flex:1}
 .b-ln small{display:block;color:var(--mu);font-size:.82rem}.b-ln b{color:var(--pale);font-weight:600}.b-ln.no b{color:var(--mu);font-weight:400}
 .b-mini{display:flex;gap:.25rem;margin-top:.25rem}.b-mini .b-im{width:1.45rem;height:1.45rem;box-shadow:none}

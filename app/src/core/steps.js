@@ -42,22 +42,26 @@ function textToBuild(txt,base){
 const treeRoot=(cls,tree)=>Object.hasOwn(tree.starts,cls)?tree.starts[cls]:undefined;
 // цель без пути: кратчайшая дорога от уже взятого. По пути не берём keystone, чужие старты и закрытые узлы;
 // закрытые только если иначе не дойти, то есть сама цель за ними
-const pathTo=(to,own,near,tree)=>findPath(to,own,near,tree,false)||findPath(to,own,near,tree,true);
-function findPath(to,own,near,tree,locked){
-  const starts=new Set(Object.values(tree.starts));if(starts.has(to))return null;
+// busy: узлы другого набора оружия, через них не пройти
+const pathTo=(to,own,near,tree,busy)=>findPath(to,own,near,tree,false,busy)||findPath(to,own,near,tree,true,busy);
+function findPath(to,own,near,tree,locked,busy=new Set()){
+  const starts=new Set(Object.values(tree.starts));if(starts.has(to)||busy.has(to))return null;
   const from=new Map([...own].map(n=>[n,null])),q=[...own];
   for(let i=0;i<q.length;i++){const u=q[i];if(u===to)break;
-    for(const v of near.get(u)||[])if(!from.has(v)&&(v===to||tree.nodes[v]?.[2]!==2&&!starts.has(v)&&(locked||!tree.lock[v]))){from.set(v,u);q.push(v)}}
+    for(const v of near.get(u)||[])if(!from.has(v)&&!busy.has(v)&&(v===to||tree.nodes[v]?.[2]!==2&&!starts.has(v)&&(locked||!tree.lock[v]))){from.set(v,u);q.push(v)}}
   if(!from.has(to))return null;const p=[];for(let n=to;n!=null&&!own.has(n);n=from.get(n))p.push(n);return p.reverse()}
 // -> {seq:[{n узел, t цель}], lost:[цели, до которых не дойти]}
+// у узла одного набора оружия ещё s набор и p узел, на котором он держится. Общие идут первыми: порядок по уровням даёт planRoute
 function buildRoute(b,tree){
   const root=treeRoot(b.class,tree),near=new Map(),seq=[],lost=[],starts=new Set(Object.values(tree.starts));
   if(root===undefined)return{seq,lost:(b.passives||[]).map(g=>g.to)};
-  const own=new Set([root]);
+  const all=new Set([root]),mine=[all];
   for(const[x,y]of tree.edges)for(const[u,v]of[[x,y],[y,x]]){if(!near.has(u))near.set(u,[]);near.get(u).push(v)}
-  for(const g of b.passives||[]){if(own.has(g.to))continue;
-    const ok=g.path?.filter(n=>!own.has(n)),have=new Set(own),fits=ok?.every(n=>{const r=tree.nodes[n]&&!starts.has(n)&&(near.get(n)||[]).some(m=>have.has(m));have.add(n);return r});
-    const p=fits?ok:tree.nodes[g.to]?pathTo(g.to,own,near,tree):null; // дерево поменялось: ищем дорогу заново
+  const goals=b.passives||[],setOf=g=>!g.set||isKeystone(g.to,tree)||goals.some(x=>x.to===g.to&&x.set!==g.set)?0:g.set; // цель в обоих наборах общая
+  for(const s of[0,1,2])for(const g of goals){if(setOf(g)!==s)continue;
+    const own=mine[s]||=new Set(all),busy=s===2&&mine[1]?new Set([...mine[1]].filter(n=>!all.has(n))):undefined;if(own.has(g.to))continue;
+    const ok=g.path?.filter(n=>!own.has(n)),have=new Set(own),fits=ok?.every(n=>{const r=tree.nodes[n]&&!starts.has(n)&&!busy?.has(n)&&!(s&&isKeystone(n,tree))&&(near.get(n)||[]).some(m=>have.has(m));have.add(n);return r});
+    const p=fits?ok:tree.nodes[g.to]?pathTo(g.to,own,near,tree,busy):null; // дерево поменялось: ищем дорогу заново
     if(!p){lost.push(g.to);continue}
-    for(const n of p){own.add(n);seq.push({n,t:g.to})}}
+    for(const n of p){const x={n,t:g.to};if(s){x.s=s;x.p=near.get(n).find(m=>own.has(m))}own.add(n);seq.push(x)}}
   return{seq,lost}}

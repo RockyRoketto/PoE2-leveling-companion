@@ -13,7 +13,7 @@ Texts are either a string or `{"ru": "...", "en": "..."}`, one language is enoug
 | `weights` | no | item scoring profile: `melee`, `ranged`, `spell`, `flask`, `minion` |
 | `weapon` | no | `class` (`bow`, `crossbow`, `wand`, `staff`, `sceptre`, `spear`, `mace`, `quarterstaff`, `talisman`), `until`: skill after which weapons are not needed, `why` |
 | `skills` | yes | list, see below |
-| `passives` | no | goals in order: `to` is the target node, `path` is the way to it, ending with the target. Without `path`, or if the tree has changed, the shortest way is found |
+| `passives` | no | goals in order: `to` is the target node, `path` is the way to it, ending with the target. Without `path`, or if the tree has changed, the shortest way is found. `set`: `1` or `2` if the target and its way belong to one weapon set only, absent for both |
 | `notes` | no | list, see below |
 | `gear` | no | what the author suggests per slot: `slot`, `level`, `till`, `unique`, `base`, `stats` (stat priority, lines as written). Shown under the worn items |
 | `source` | no | where the build came from: `site` (`pobb.in`), `url` (`https://pobb.in/<id>`). Set by link import, shown next to the name |
@@ -45,16 +45,22 @@ A `gem` note that lists `skills` replaces the generated steps of these skills, `
 
 `buildSteps` turns a build into steps sorted by level: the ascendancy, then skills, then notes. `buildRoute` turns `passives` into the order of single nodes, from the start of the build's `class` (`starts` in `data/tree.json`). The route never goes through another class's start, and goes through locked nodes (`lock`) only if the goal is behind them.
 
+## Weapon sets
+
+`app/src/core/sets.js`. Nodes of a set (`s` in the route) hang on common nodes and nodes of the same set, never on the other set. Keystones, and a goal listed for both sets, are common. One point gives a node in each set, so a build costs its common nodes plus the larger of the two sets, as Path of Building counts it.
+
+`planRoute` gives every node the level at which it can be taken. Set points come from quests and also count as ordinary points: 4 by level 16, 8 by 33, 12 by 46, 16 by 54, 20 by 61, 24 by 65 (the table of Path of Building). They go to set nodes as soon as those can be reached, points from levels go in the order of the build. The tracker takes the largest of the table, the rewards ticked by the player and the set nodes already taken. The game log does not name the set, it is known from the build. A build without `set` is planned as before, one node per level.
+
 ## Importers
 
 `app/src/core/import.js`. `importAny(text, ctx)` takes whatever was pasted and returns `{build, warns}` or `{error}`. `ctx` is `{gems, tree}`, the data files `gems.json` and `tree.json`. Errors: `empty`, `link`, `decode`, `xml`, `poe1`, `noskills`, `noclass`, `json`, `invalid` (with `errors`, the list from `validateBuild`).
 
 - **JSON**: a build of this format, a code fence or BOM around it is fine. Goals outside the tree are reported.
-- **PoB code** (Path of Building for PoE 2): base64url + zlib, or the XML itself. Read from the active skill set and the active tree spec: class, ascendancy, skill groups (the first active gem of a group gets its supports), the main group, allocated nodes. A gem is matched by its effect, then by its gem id (a gem renamed by a patch gets its present name), then by name. Skills granted by the tree or by an item are taken if they have supports or are the main skill (`source.kind` `passive` or `item`). A code without skills but with a tree is imported with empty `skills`.
+- **PoB code** (Path of Building for PoE 2): base64url + zlib, or the XML itself. Read from the active skill set and the active tree spec: class, ascendancy, skill groups (the first active gem of a group gets its supports), the main group, allocated nodes (`WeaponSet1` and `WeaponSet2` of the tree become `set`). A gem is matched by its effect, then by its gem id (a gem renamed by a patch gets its present name), then by name. Skills granted by the tree or by an item are taken if they have supports or are the main skill (`source.kind` `passive` or `item`). A code without skills but with a tree is imported with empty `skills`.
 - **Stages in one PoB code** (`app/src/core/pobstages.js`): when two or more skill sets have a level in the title (`Levels 6 to 14`, `Lv. 15-28`, `Level 52+`), they become `stages` and `drop`; an active set without a level is put after the campaign (from 65). Trees with levels in the titles set the order of passives, the last one is the goal. Two variants of one stage: the active one is used. Titles without a level (`Act 2`) are not tied to levels, such sets are listed in `setsleft`.
 
 - **Guide text** (`app/src/core/guideimport.js`, `importGuide`): any other text, Russian or English. Level markers (`12:`, `Lvl 12`, `at level 12`, `на 12 уровне`, or a heading line with the level), gem names (English, or Russian from `GLOSS`), supports on the same line or the line after, class and ascendancy names, notable and keystone names of the tree (they become `passives` goals), kind words (`gear`, `resist`, `quest`, `passives`, `шмот`...) or a tag like `gem:` for other steps. A `# title` line names the build. A PoB code inside the text is the base (class, skills, passives), the text sets levels and steps. The class must be named in the text (or its ascendancy), else `noclass`.
-- **`.build` file** (the in-game build planner, `app/src/core/gamebuild.js`): JSON with `passives`, `skills`, `inventory_slots` and no `format`. Gems are matched by `gameId` of `gems.json` (`game`), passives by `ids` and `asc[..].nodes[..].g` of `tree.json`, the ascendancy by `asc[..].id`. Level intervals become `stages` and `drop`; passives of an interval that ends before the last one are skipped (respecced later); `level_interval` of passives is otherwise not kept. Formatting tags are removed. Format: <https://www.pathofexile.com/developer/docs/game#buildplanner> (version 1, experimental). Without any `level_interval` on skills their levels come from the gem tier. `weapon_set` 2 passives and `QuestFlag...` rewards are skipped. A zip or several `.build` files are read as stages of one build (`core/buildzip.js`): files with `Lvl A-B` in the name are merged, the rest are left out and named in a warning
+- **`.build` file** (the in-game build planner, `app/src/core/gamebuild.js`): JSON with `passives`, `skills`, `inventory_slots` and no `format`. Gems are matched by `gameId` of `gems.json` (`game`), passives by `ids` and `asc[..].nodes[..].g` of `tree.json`, the ascendancy by `asc[..].id`. Level intervals become `stages` and `drop`; passives of an interval that ends before the last one are skipped (respecced later); `level_interval` of passives is otherwise not kept. Formatting tags are removed. Format: <https://www.pathofexile.com/developer/docs/game#buildplanner> (version 1, experimental). Without any `level_interval` on skills their levels come from the gem tier. `weapon_set` 1 and 2 become `set`, 0 or none is common, 3 is skipped. `QuestFlag...` rewards are skipped. A zip or several `.build` files are read as stages of one build (`core/buildzip.js`): files with `Lvl A-B` in the name are merged, the rest are left out and named in a warning
 
 What a PoB import has to guess, each one is a `warns` entry:
 
@@ -78,7 +84,8 @@ What a PoB import has to guess, each one is a `warns` entry:
 | `gameids` | `.build` gem ids not in `gems.json`, skipped |
 | `nodeids` | `.build` passive ids not in the tree, skipped |
 | `respec` | passives that are taken only for a while, skipped |
-| `weaponset` | `.build` passives of the second weapon set, skipped |
+| `anoint` | `.build` notables with no neighbour in the file, most likely anointed on the amulet, left out of the route |
+| `weaponset` | passives of a third weapon set, skipped |
 | `stagefiles` | files of a zip that are not campaign stages, left out |
 | `noasc` | `.build` ascendancy id not in the tree data |
 

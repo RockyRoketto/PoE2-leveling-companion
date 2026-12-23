@@ -9,7 +9,7 @@ function loadBuilds(list){
   useBuild(S.build)}
 function useBuild(id){
   base=BUILDS.find(b=>b.id===id)||BUILDS[0]||NO_BUILD;if(base.id)S.build=base.id;
-  const c=store.get('custom',null);build=c?textToBuild(c,base):base;STEPS=buildSteps(build);ROUTE=DB.tree?buildRoute(build,DB.tree).seq:[];
+  const c=store.get('custom',null);build=c?textToBuild(c,base):base;STEPS=buildSteps(build);ROUTE=DB.tree?planRoute(buildRoute(build,DB.tree).seq):[];
   RU_TEXT=gemText(build.skills.flatMap(s=>[s.id,...s.supports||[],...(s.stages||[]).flatMap(x=>x.supports)]),GEM_RU);
   view=null;$('#custom').value=c||stepsToText(STEPS);
   $('#builds').innerHTML=BUILDS.filter(b=>!b.user).map(b=>`<button class="lbtn ${b===base?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}</button>`).join('');renderGuides()}

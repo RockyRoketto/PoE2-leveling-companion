@@ -1,9 +1,9 @@
 /* Конструктор билда: модель черновика. Без страницы и состояния, описание в docs/builder.md.
-   Черновик: {cls, asc, skills:[{id, level, source?, main?, sup:[5 гнёзд, имя или null]}], goals:[узлы], weapon, weights, name,
+   Черновик: {cls, asc, skills:[{id, level, source?, main?, sup:[5 гнёзд, имя или null]}], goals:[узлы], sets:{узел: 1|2, если цель только одного набора оружия}, weapon, weights, name,
    base: билд, с которого начали правку (его поля, которых мастер не знает, не теряются), ui:{step, cur, sock}}.
    Функции возвращают новый черновик; тот же объект значит «ничего не изменилось» */
 const SOCKETS=5;
-const newDraft=()=>({cls:'',asc:'',nodes:[],skills:[],goals:[],weapon:'',weights:'',name:'',base:null,ui:{step:'cls',cur:0,sock:0}});
+const newDraft=()=>({cls:'',asc:'',nodes:[],skills:[],goals:[],sets:{},weapon:'',weights:'',name:'',base:null,ui:{step:'cls',cur:0,sock:0}});
 const dClone=d=>JSON.parse(JSON.stringify(d));
 const withUi=(d,ui)=>({...d,ui:{...d.ui,...ui}});
 const padSupports=l=>[...l,...Array(Math.max(0,SOCKETS-l.length)).fill(null)];
@@ -11,7 +11,7 @@ const padSupports=l=>[...l,...Array(Math.max(0,SOCKETS-l.length)).fill(null)];
 function autoLevel(gem){const t=gem?.tier|0;return t>0?{level:Math.max(1,GEM_REQ[t]||0),source:{kind:'skill',gem:t}}:{level:1}}
 const mainOf=d=>Math.max(0,d.skills.findIndex(s=>s.main));
 /* ---------- класс, асценданси ---------- */
-function setClass(d,cls){if(d.cls===cls)return d;const x=dClone(d);x.cls=cls;x.asc='';x.nodes=[];x.goals=[];x.weapon='';return x}
+function setClass(d,cls){if(d.cls===cls)return d;const x=dClone(d);x.cls=cls;x.asc='';x.nodes=[];x.goals=[];x.sets={};x.weapon='';return x}
 const setAsc=(d,id)=>({...d,asc:d.asc===id?'':id,nodes:[]});
 function toggleAscNode(d,id,tree){const n=ascToggle(tree,d.asc,d.nodes||[],id);return n===(d.nodes||[])?d:{...d,nodes:n}}
 /* ---------- умения ---------- */
@@ -39,12 +39,16 @@ const filledSockets=s=>s.sup.filter(Boolean).length;
 // быстрый ввод: имена по порядку в пустые гнёзда
 function fillSupports(d,names,si=d.ui.cur){let x=d;for(const n of names){const s=x.skills[si];if(!s||!s.sup.includes(null)||s.sup.includes(n))continue;x=putSupport(x,n,s.sup.indexOf(null),si)}return x}
 /* ---------- пассивки ---------- */
-const toggleGoal=(d,id)=>({...d,goals:d.goals.includes(id)?d.goals.filter(g=>g!==id):[...d.goals,id]});
+const toggleGoal=(d,id)=>{const{[id]:_,...sets}=d.sets||{};return{...d,sets,goals:d.goals.includes(id)?d.goals.filter(g=>g!==id):[...d.goals,id]}};
+const goalSet=(d,id)=>d.sets?.[id]||0;
+// оба набора -> только I -> только II -> оба; ключевой узел всегда общий
+function cycleGoalSet(d,id,tree){if(!d.goals.includes(id)||isKeystone(id,tree))return d;
+  const{[id]:was=0,...sets}=d.sets||{};if(was<2)sets[id]=was+1;return{...d,sets}}
 const moveGoal=(d,from,to)=>{const g=moveItem(d.goals,from,to);return g===d.goals?d:{...d,goals:g}};
 // сколько очков уйдёт: узлы пути, как их строит само приложение. Уровень: первое очко даётся на втором
 function passiveCost(d,tree){
-  const r=buildRoute({class:d.cls,passives:d.goals.map(to=>({to}))},tree);
-  return{points:r.seq.length,lost:r.lost,level:r.seq.length?r.seq.length+1:0}}
+  const r=buildRoute({class:d.cls,passives:d.goals.map(to=>goalSet(d,to)?{to,set:goalSet(d,to)}:{to})},tree),use=setUse(r.seq.map(x=>x.s));
+  return{points:setPoints(use),sets:use.slice(1),lost:r.lost,level:planRoute(r.seq).at(-1)?.lvl||0}}
 /* ---------- остальное ---------- */
 const setWeapon=(d,k)=>({...d,weapon:d.weapon===k?'':k});
 const setWeights=(d,w)=>({...d,weights:d.weights===w?'':w});
@@ -74,7 +78,8 @@ function toBuild(d,ctx){
     if(u.length)x.supports=u;else delete x.supports;
     if(s.main)x.main=true;else delete x.main;
     if(x.until&&!ids.has(x.until))delete x.until;return x});
-  if(d.goals.length)b.passives=d.goals.map(to=>base.class===d.cls&&base.passives?.find(p=>p.to===to)||{to});else if(base.passives?.length)delete b.passives;
+  if(d.goals.length)b.passives=d.goals.map(to=>{const p=base.class===d.cls&&base.passives?.find(p=>p.to===to)||{to},set=goalSet(d,to);
+    if((p.set||0)===set)return p;const{set:_,...x}=p;return set?{...x,set}:x});else if(base.passives?.length)delete b.passives;
   if(base.notes){b.notes=base.notes.map(n=>({...n,...n.skills&&{skills:n.skills.filter(k=>ids.has(k))}}))
     .filter(n=>n.title!==undefined||!n.skills||n.skills.length).map(n=>{if(n.done?.skill&&!ids.has(n.done.skill)){const{done,...r}=n;return r}return n});
     if(!b.notes.length)delete b.notes}
@@ -83,10 +88,10 @@ function fromBuild(b,ctx){
   const d=newDraft(),base=JSON.parse(JSON.stringify(b));
   d.base=base;d.cls=b.class;d.asc=b.ascendancy?.id||'';d.nodes=[...b.ascendancy?.nodes||[]];d.weapon=b.weapon?.class||'';d.weights=b.weights||'';d.name=loc(b.name,ctx?.lang||I18N.lang);
   d.skills=b.skills.map(s=>{const x={id:s.id,level:s.level,sup:padSupports(s.supports||[])};if(s.source)x.source=JSON.parse(JSON.stringify(s.source));if(s.main)x.main=true;return x});
-  d.goals=(b.passives||[]).map(p=>p.to);d.ui.step='done';return d}
+  d.goals=(b.passives||[]).map(p=>p.to);d.sets=Object.fromEntries((b.passives||[]).filter(p=>p.set).map(p=>[p.to,p.set]));d.ui.step='done';return d}
 // копия для другого персонажа: без id и источника, при смене класса пассивки сбрасываются
 function copyDraft(d,{name,cls}={}){
   const x=dClone(d);if(x.base){delete x.base.id;delete x.base.source}
   if(name)x.name=guideName(name);
-  if(cls&&cls!==x.cls){x.cls=cls;x.asc='';x.nodes=[];x.goals=[];x.weapon='';if(x.base){delete x.base.passives;delete x.base.ascendancy;delete x.base.weapon}}
+  if(cls&&cls!==x.cls){x.cls=cls;x.asc='';x.nodes=[];x.goals=[];x.sets={};x.weapon='';if(x.base){delete x.base.passives;delete x.base.ascendancy;delete x.base.weapon}}
   return x}

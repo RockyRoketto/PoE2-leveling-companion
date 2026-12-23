@@ -107,7 +107,7 @@ test('sockets: the sockets of another skill are independent, bad input is ignore
 test('passives: the cost is the route, goals are toggled and reordered',()=>{
   const g=nodeChoices('Witch',FX.tree);let d=setClass(newDraft(),'Witch');d=toggleGoal(toggleGoal(toggleGoal(d,g[0].id),g[1].id),g[2].id);
   eq(d.goals,[g[0].id,g[1].id,g[2].id]);d=moveGoal(d,2,0);eq(d.goals[0],g[2].id);d=toggleGoal(d,g[2].id);eq(d.goals.length,2);
-  const c=passiveCost(d,FX.tree);eq([c.lost,c.level],[[],c.points+1]);eq(passiveCost(newDraft(),FX.tree),{points:0,lost:[],level:0})});
+  const c=passiveCost(d,FX.tree);eq([c.lost,c.level],[[],c.points+1]);eq(passiveCost(newDraft(),FX.tree),{points:0,sets:[0,0],lost:[],level:0})});
 test('classes: only those with ascendancies, node lists are sorted by distance',()=>{
   for(const c of BUILD_CLASSES()){if(!ASC_OF[c]?.length)throw Error(c);const n=nodeChoices(c,FX.tree);if(n.length<50)throw Error(c+' '+n.length);
     eq(n.every((x,i)=>!i||n[i-1].steps<=x.steps),true)}

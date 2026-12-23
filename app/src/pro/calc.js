@@ -20,7 +20,10 @@ const gemBy=k=>PRO.gems.find(g=>g.en===k),gName=g=>I18N.lang==='ru'?g.ru||g.en:g
 const minLvl=g=>Math.max(1,PRO.req[Math.max(0,g.tier-1)]);
 
 /* ---------- что известно о персонаже ---------- */
-const treeLines=()=>{const o=owned();return seq().filter(x=>o.has(x.n)).flatMap(x=>nodeInfo(x.n).d)};
+// узлы другого набора оружия не действуют: считаем общие и выбранный
+const inSet=x=>!x.s||x.s===(P.ws||1);
+const setPick=()=>twoSets()?`<div class="seg">${[1,2].map(s=>`<button class="${(P.ws||1)===s?'on':''}" data-x="ws:${s}" aria-pressed="${(P.ws||1)===s}">${esc(tt('wset.n',{n:WSET_NAME[s]}))}</button>`).join('')}</div>`:'';
+const treeLines=()=>{const o=owned();return seq().filter(x=>o.has(x.n)&&inSet(x)).flatMap(x=>nodeInfo(x.n).d)};
 const treeSum=re=>treeLines().reduce((a,d)=>{const m=d.match(re);return a+(m?+m[1]:0)},0);
 const gearSum=k=>Object.values(S.gear).reduce((a,g)=>a+(g.stats?.[k]||0),0);
 const spiritHave=()=>gearSum('spirit')+Object.keys(S.got).filter(k=>S.got[k]).reduce((a,k)=>{const[,i,n]=k.split('|');return a+(Z()[i]?.o.find(o=>o.n===n)?.r||[]).reduce((b,r)=>b+ +(r.match(/(\d+) к максимуму духа/)?.[1]||0),0)},0);
@@ -50,7 +53,7 @@ function dmgOut(){const{g,l,o,r}=dmgNow(),all=PRO.req.map((q,i)=>i+1<(g.tier||1)
  <div class="bars" role="img" aria-label="${tt('pro.damagePerSecondByGemLevel')}">${all.map((v,i)=>v===null?'':`<button data-x="dl:${i+1}" class="${i+1===l?'on':''} ${PRO.req[i]>S.lvl?'far':''}" title="${tt('pro.gemTitle',{n:i+1,v:n0(v),c:Math.max(1,PRO.req[i])})}"><i style="height:${Math.max(3,v/mx*100)}%"></i><span>${i+1}</span></button>`).join('')}</div>
  ${nx&&r.dps?`<p class="sumline">${tt('pro.gemGives',{n:l+1,v:`<b class="ok">+${n0((nx/r.dps-1)*100)}%</b>`,need:PRO.req[l]>S.lvl?tt('pro.needLvl',{n:PRO.req[l]}):tt('pro.lvlEnough')})}</p>`:''}`}
 function cDmg(){const{g,l,o}=dmgNow(),w=last&&weaponOf(last.it);
- return`<div class="pick"><label class="fld"><span>${tt('pro.skill')}</span><select id="dg" data-s="dg">${dmgGems().map(x=>`<option value="${esc(x.en)}" ${x===g?'selected':''}>${esc(gName(x))}</option>`).join('')}</select></label><label class="fld"><span>${tt('pro.gemLevel')}</span><input type="number" id="dl" data-s="dl" min="${g.tier||1}" max="20" value="${l}"></label></div>
+ return setPick()+`<div class="pick"><label class="fld"><span>${tt('pro.skill')}</span><select id="dg" data-s="dg">${dmgGems().map(x=>`<option value="${esc(x.en)}" ${x===g?'selected':''}>${esc(gName(x))}</option>`).join('')}</select></label><label class="fld"><span>${tt('pro.gemLevel')}</span><input type="number" id="dl" data-s="dl" min="${g.tier||1}" max="20" value="${l}"></label></div>
  <div class="out" data-out="dmg">${dmgOut()}</div>
  ${w?`<button class="lbtn" data-x="trylast">${tt('pro.tryOn')} ${esc(last.it.name)}</button>`:''}${tune('dmg',`${g.dmg?'<span class="mu wide">'+tt('pro.damageComesFromTheGemItselfTheWeaponDoes')+'</span>':fld('dmg','pmin',tt('pro.physFrom'),o.pmin)+fld('dmg','pmax',tt('pro.physTo'),o.pmax)+fld('dmg','emin',tt('pro.elementalFrom'),o.emin)+fld('dmg','emax',tt('pro.elementalTo'),o.emax)+fld('dmg','crit',tt('pro.critical')+' %',o.crit,.1)}${g.t==='Spell'&&!g.bm?'':fld('dmg','aps',tt('pro.attacksS'),o.aps,.05)}${fld('dmg','inc',tt('pro.increased')+' %',o.inc)}${fld('dmg','more',tt('pro.more')+' %',o.more)}${fld('dmg','spd',tt('pro.speed')+' %',o.spd)}${fld('dmg','cb',tt('pro.critBonus')+' %',o.cb)}`)}`}
 
@@ -62,7 +65,7 @@ function defOut(){const{o,i,hit,pool,rows}=defNow(),mx=Math.max(...rows.map(r=>r
  <p class="sumline">${tt('pro.mobKills',{m:o.mon,k:`<b>${n} ${tt('pro.hit',{n})}</b>`})}${weak.length<5?tt('pro.weakest',{v:`<b>${weak.map(r=>r[0].toLowerCase()).join(', ')}</b>`}):''}</p>
  <table><thead><tr><th>${tt('pro.damage')}</th><th colspan="2">${tt('pro.youSurviveOneHitUpTo')}</th><th class="num">${tt('pro.monsterTakesOff')}</th></tr></thead><tbody>${rows.map(([n,c,m,t])=>`<tr><td style="color:var(${c})">${n}</td><td class="meter"><i style="width:${m/mx*100}%;background:var(${c})"></i></td><td class="num"><b>${n0(m)}</b></td><td class="num">${n1(t)}</td></tr>`).join('')}</tbody></table>`}
 function cDef(){const{o}=defNow();
- return`<div class="out" data-out="def">${defOut()}</div>${tune('def',`${fld('def','mon',tt('pro.monsterLevel'),o.mon)}${fld('def','mul',tt('pro.strongerTimes'),o.mul,.5)}${fld('def','life',tt('pro.life2'),o.life)}${fld('def','es',tt('pro.energyShield'),o.es)}${fld('def','ar',tt('pro.armour2'),o.ar)}${fld('def','ev',tt('pro.evasion2'),o.ev)}${RES.map(k=>fld('def',k,LBL[k]+', %',o[k])).join('')}`)}`}
+ return setPick()+`<div class="out" data-out="def">${defOut()}</div>${tune('def',`${fld('def','mon',tt('pro.monsterLevel'),o.mon)}${fld('def','mul',tt('pro.strongerTimes'),o.mul,.5)}${fld('def','life',tt('pro.life2'),o.life)}${fld('def','es',tt('pro.energyShield'),o.es)}${fld('def','ar',tt('pro.armour2'),o.ar)}${fld('def','ev',tt('pro.evasion2'),o.ev)}${RES.map(k=>fld('def',k,LBL[k]+', %',o[k])).join('')}`)}`}
 
 /* ---------- резисты по актам ---------- */
 function cRes(){const t=totals(),a=P.pen??Math.max(0,Math.min(6,curAct()-1)),p=PEN[a][1],at=(k,i)=>t[k]-(k==='chaos'?0:PEN[i][1]);let miss=0;
