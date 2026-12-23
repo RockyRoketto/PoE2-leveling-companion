@@ -2,6 +2,7 @@
 __pycache__/
 items.log
 learn*.log
+found.json
 Client*.txt
 pg/
 vendor/

@@ -19,6 +19,7 @@ A leveling helper for Path of Exile 2. Load a build and play: the app reads `Cli
 - Several guides at once: each character from the log opens its own guide. The “My characters” screen shows level, act and guide, and switches between characters by hand: the log names a character only at a level up or death. Guides and character progress can be saved to a file and restored.
 - The program and its data update themselves. Offline, it keeps working on the last saved data.
 - English and Russian interface and game names.
+- A "Report" button in settings for bugs and unrecognised log lines.
 
 ## Run
 
@@ -46,6 +47,7 @@ What the program does, checked against the code:
 - **Never** reads game memory, changes game files, presses keys or moves the mouse.
 - **Finds the game** by the list of running programs and the Steam folders, only to locate `Client.txt`.
 - **Keeps on your computer**, in `%LOCALAPPDATA%\poe-leveling-companion`: guides, settings, character progress, downloaded pobb.in pages, texts of copied items (`items.log`, up to 300 KB) and log lines it could not recognise (`learn.log`, chat is never saved). Delete the folder to remove everything.
+- **Report** (only when you press "Report" in settings): program and data versions, interface language, area codes, unrecognised log and item lines, the last page errors and your comment. It also carries game data the program lacks or has wrong, collected in `found.json` while you play: unknown areas and maps (id, level, name), areas whose level differs from the data (maps and trials are not compared), unknown passive ids, and texts of items copied with Ctrl+C that were not fully understood (waystones, Djinn Barya and Inscribed Ultimatum always), with your note and price removed. Nothing but game item text is kept from the clipboard. Character names, chat, file paths, mail, links and IP addresses are cut out, and a game message that could carry a name has that word masked or is left out. The whole `Client.txt` is never attached. You see the full text; "Send" opens a pre-filled issue on GitHub in your browser, and you submit it there yourself. Issues are public. A long report can be saved to `poe2-report.txt` in the folder above and attached by hand.
 - **Network**: on start and every few hours it downloads fresh data, missing icons and new versions of the program from this repository's Releases. When you paste a `https://pobb.in/<id>` link, it downloads that one page. Nothing about you or your characters is sent. The local page is served on `127.0.0.1` and is not reachable from other computers.
 - **The window** is Microsoft Edge WebView2, a Microsoft component that makes its own requests to Microsoft servers.
 - **Works offline**: without a network it uses the data inside the exe or the last downloaded pack.

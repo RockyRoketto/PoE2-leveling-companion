@@ -15,6 +15,7 @@ document.addEventListener('click',e=>{
   else if(d.guide){if(store.get('custom',null)&&!confirm(tt('ev.replaceSteps')))return;store.set('custom',null);useBuild(d.guide);save();renderAll()}
   else if(d.lang){S.lang=d.lang;save();location.reload()}
   else if(d.a==='set')$('#set').classList.toggle('on');
+  else if(d.a?.startsWith('rep'))reportAction(d.a);
   else if(d.a==='backup')saveBackup();else if(d.a==='restore')$('#bakIn').click();
   else if(d.a==='center'){view=null;renderTab()}
   else if(d.a==='wear')wear();else if(d.a==='skip'){veil=false;drawVeil()}
@@ -33,7 +34,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='check'){const t=$('#itemIn').value.trim();if(t){$('#set').classList.remove('on');handleItem(t)}}});
 addEventListener('keydown',e=>{
   if(e.target.classList?.contains('gname')){if(e.key==='Enter')renameGuide(e.target.dataset.gid,e.target.value);else if(e.key==='Escape'){renaming=null;renderGuides();e.stopPropagation()}return}
-  if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on')}},true);
+  if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on');$('#report').classList.remove('on')}},true);
 $('#lvl').onchange=e=>{S.lvl=Math.max(1,Math.min(100,+e.target.value||1));view=null;save();renderAll()};
 document.querySelectorAll('.pr').forEach((x,i)=>{x.value=S.pr[i];x.onchange=()=>{S.pr[i]=+x.value||0;save();renderAll()}});
 const log=t=>{$('#log').insertAdjacentHTML('afterbegin',`<div>${new Date().toLocaleTimeString()} ${esc(t)}</div>`)};

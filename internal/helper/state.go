@@ -53,6 +53,10 @@ type Hub struct {
 	st      State
 	chars   map[string]charProgress
 	clients map[chan string]struct{}
+	// only for the report
+	Found  *Found
+	recent []string        // areas in the order of entering, the latest at the end
+	names  map[string]bool // every name of a level or death line, to hide them
 }
 
 func NewHub() *Hub {
@@ -67,6 +71,7 @@ func (h *Hub) resetLocked() {
 	h.st.Seen, h.st.Alloc = []string{}, []string{}
 	h.st.Maps, h.st.MapIDs, h.st.MapCount = []MapRun{}, []string{}, 0
 	h.chars = map[string]charProgress{}
+	h.recent, h.names = []string{}, map[string]bool{}
 }
 
 // Snapshot returns a copy of the state, safe to marshal.

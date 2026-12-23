@@ -10,6 +10,8 @@ STATE = {"log": None, "online": False, "level": None, "zone": None,
 CHARS = {}  # прогресс остальных персонажей, чтобы не терять при переключении
 LOCK = threading.Lock()
 CLIENTS = []
+RECENT = []  # только для отчёта: области по порядку входа
+NAMES = set()  # и все имена из строк уровня и смерти, чтобы вырезать их
 
 
 def push(event, data):

@@ -570,7 +570,7 @@
  "about.find.t": "Finds the game.",
  "about.find": "To locate Client.txt it looks at the list of running programs and the Steam folders.",
  "about.files.t": "Keeps on this computer.",
- "about.files": "Guides, settings, character progress, downloaded pobb.in pages, texts of copied items and log lines it could not recognise (no chat). Folder: %LOCALAPPDATA%\\poe-leveling-companion.",
+ "about.files": "Guides, settings, character progress, downloaded pobb.in pages, texts of copied items, log lines it could not recognise (no chat) and what its data lacks. Folder: %LOCALAPPDATA%\\poe-leveling-companion.",
  "about.net.t": "Network.",
  "about.net": "On start and every few hours it downloads fresh data, missing icons and new versions of the program from the project page on GitHub. For a pasted pobb.in link it downloads that one page. Nothing about you or your characters is sent.",
  "about.window.t": "Window.",
@@ -637,5 +637,17 @@
 "chars.del": "Delete character",
 "chars.delAsk": "Delete {name} and its progress?",
 "chars.empty": "No characters yet",
-"bak.chars": "Characters: {n}"
+"bak.chars": "Characters: {n}",
+"rep.title": "Report",
+"rep.note": "What happened",
+"rep.public": "Goes into a public GitHub issue",
+"rep.send": "Send",
+"rep.copy": "Copy",
+"rep.save": "Save file",
+"rep.long": "The link carries a short part",
+"rep.copied": "Copied",
+"rep.saved": "File saved",
+"rep.err": "Did not work",
+"about.report.t": "Report.",
+"about.report": "The Report button collects the program and data versions, the language, area codes, unrecognised log and item lines, page errors and your comment. Also what the program's data lacks: unknown areas and passives, a different area level, texts of items not fully understood (waystones and trial keys always) without notes and prices. Character names, chat, paths, mail, links and IP addresses are cut out. You see the whole text and send it yourself in the browser."
 }

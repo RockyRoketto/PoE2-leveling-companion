@@ -5,7 +5,7 @@ if(window.poeGetTop)poeGetTop().then(v=>{S.top=!!v;renderBar()}).catch(()=>{});
 const dataBadge=()=>DI&&DI.date?`<span class="dv${DI.stale?' old':''}" title="${esc(DI.version)}">${esc(DI.date)}</span>`:'';
 // свежая база скачалась на ходу: страница перечитывает её, когда человек ничего не вводит и не смотрит вердикт
 let dataVer=null,dataWait=0;
-const idle=()=>!veil&&!['set','start','bld','chars'].some(id=>$('#'+id).classList.contains('on'))&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+const idle=()=>!veil&&!['set','start','bld','chars','report'].some(id=>$('#'+id).classList.contains('on'))&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
 const reloadIdle=()=>{clearTimeout(dataWait);if(idle())location.reload();else dataWait=setTimeout(reloadIdle,15000)};
 const loadInfo=()=>fetch('/data-info').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;DI=d;dataVer??=d.version;renderBar();renderAbout();if(d.version!==dataVer)reloadIdle()}).catch(()=>{});
 const updBtn=()=>DI?.update&&window.poeRestart?`<button class="lbtn on" data-a="restart" title="${esc(tt('about.ver',{v:DI.update}))}">${tt('bar.update')}</button>`:'';

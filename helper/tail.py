@@ -6,7 +6,7 @@ from config import say
 from logfind import find_log
 from logparse import process_lines
 from parsers import OLD_KEYS
-from state import CHARS, STATE, push_state
+from state import CHARS, NAMES, RECENT, STATE, push_state
 
 
 def tail_loop():
@@ -25,6 +25,8 @@ def tail_loop():
                 start = max(0, size - 800000)
                 # прогресс собираем с нуля по всему логу: таланты могли быть вложены давно
                 CHARS.clear()
+                RECENT.clear()
+                NAMES.clear()
                 STATE.update(level=None, cls=None, name=None, deaths=0, seen=[], alloc=[], fresh=0, new=False,
                              maps=[], map_ids=[], map_count=0)
                 old = []

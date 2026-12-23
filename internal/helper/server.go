@@ -10,6 +10,7 @@ import (
 	"path"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -35,6 +36,13 @@ type Server struct {
 	Builds  []fs.FS
 	Pobbin  *Pobbin
 	Port    int
+	Dir     string // the user's folder: learn logs and the saved report
+	// stubbed in tests
+	OpenURL func(string) error
+	Reveal  func(string) error
+
+	reportMu sync.Mutex
+	report   *Report // the last one shown to the player: only it can be sent or saved
 }
 
 func (s *Server) hostOK(r *http.Request) bool {
@@ -97,6 +105,10 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/report") {
+		s.postReport(w, r)
 		return
 	}
 	if r.URL.Path != "/learn" {

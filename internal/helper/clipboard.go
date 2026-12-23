@@ -92,6 +92,7 @@ func (h *Hub) WatchClipboard(ctx context.Context, dir string) {
 		if ok && (strings.HasPrefix(t, "Item Class:") || strings.HasPrefix(t, "Класс предмета:")) && len([]rune(text)) < 20000 {
 			log.Print("item from clipboard")
 			saveItem(dir, text)
+			h.Found.Item(text, true)
 			h.Push("item", map[string]string{"text": text})
 		}
 	}

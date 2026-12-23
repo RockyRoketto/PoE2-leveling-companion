@@ -90,9 +90,15 @@ function resGain(it,slot){
   return eff(after)-eff(before);
 }
 
-function sendLearn(it){
+// для отчёта: предмет, который не узнан или понят не целиком; путевые камни и ключи испытаний всегда
+const SLOTS_KNOWN=['Boots','Gloves','Helmet','Body','Amulet','Belt','Ring','Shield','Quiver','Focus','Weapon'];
+const needsReport=(it,unknown)=>/waystone|barya|ultimatum|путевой камень|путевые камни|бари|барь|ультиматум/i.test(it.lines.slice(0,5).join(' '))
+  ||!SLOTS_KNOWN.includes(slotOf(it))&&!/flask|флакон/i.test(it.cls)
+  ||unknown.some(l=>!/^(Armour|Evasion Rating|Energy Shield|Block [Cc]hance|Броня|Уклонение|Энергетический щит|Шанс блока):/.test(l));
+function sendLearn(it,txt){
   if(!helperOn)return;
   const skip=/^(Item Class|Класс предмета|Rarity|Редкость|Requires|Требуется|Level|Уровень|Item Level|Quality|Качество|Sockets|Гнезда|Физический урон|Physical Damage|Шанс крит|Critical|Атак в секунду|Attacks per Second|Можно использовать)/i;
   const lines=it.lines.filter(l=>l!=='--------'&&/\d/.test(l)&&l.length<150&&!skip.test(l)&&!it.mods.includes(l));
   if(lines.length)fetch('/learn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines})}).catch(()=>{});
+  if(txt&&needsReport(it,lines))fetch('/report/item',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})}).catch(()=>{});
 }

@@ -7,7 +7,9 @@ from http.server import BaseHTTPRequestHandler
 
 from builds import load_builds
 import dataupdate
+import found
 import pobbin
+import report
 from config import DATA, PORT, POBBIN_CACHE, WEB
 from learn import learn_mod
 from logparse import pick_char
@@ -58,6 +60,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] == "/char":
             self.pick()
             return
+        if self.path.startswith("/report"):
+            self.report()
+            return
         if self.path.split("?")[0] != "/learn":
             self.close_connection = True
             self.send_error(404)
@@ -72,6 +77,42 @@ class Handler(BaseHTTPRequestHandler):
             for line in list(data.get("lines", []))[:40]:
                 learn_mod(str(line)[:200])
         except Exception:
+            self.close_connection = True
+            self.send_error(400)
+            return
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def report(self):
+        """/report строит и отдаёт текст; open и save берут только его, из запроса ничего."""
+        path = self.path.split("?")[0]
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 65536 or path not in ("/report", "/report/item", "/report/open", "/report/save"):
+            self.close_connection = True
+            self.send_error(400)
+            return
+        raw = self.rfile.read(n)
+        try:
+            if path == "/report/item":  # предмет, который страница поняла не целиком
+                found.item(str(json.loads(raw.decode("utf-8")).get("text") or ""))
+                self.send_response(204)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if path == "/report":
+                report.LAST.update(report.build(json.loads(raw.decode("utf-8"))))
+                self.send_body(json.dumps(report.LAST, ensure_ascii=False).encode("utf-8"),
+                               "application/json; charset=utf-8", "no-store")
+                return
+            if not report.LAST:
+                self.send_error(409)
+                return
+            if path == "/report/open":
+                report.open_issue(report.LAST["url"])
+            else:
+                report.save(report.LAST["text"])
+        except (ValueError, TypeError, AttributeError, OSError):
             self.close_connection = True
             self.send_error(400)
             return

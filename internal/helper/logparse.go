@@ -105,7 +105,9 @@ func (h *Hub) ProcessLines(lines []string, silent bool, l *Learner) {
 	st := &h.st
 	changed := false
 	for _, line := range lines {
+		h.Found.Line(line)
 		if name, cls, lvl, ok := matchLevel(line); ok {
+			h.names[name] = true
 			if lvl >= 1 && lvl <= 100 {
 				_, known := h.chars[name]
 				// other names (party members) are skipped: a new character always starts at level 2
@@ -155,11 +157,12 @@ func (h *Hub) ProcessLines(lines []string, silent bool, l *Learner) {
 			continue
 		}
 		if m := reArea.FindStringSubmatch(line); m != nil {
-			n, _ := strconv.Atoi(m[1])
+			n := atoi(m[1])
 			if m[2] == startArea && st.Level != nil && *st.Level >= 2 && h.leftStart() {
 				h.newChar()
 			}
 			st.AreaLevel, st.AreaID = ip(n), sp(m[2])
+			h.enterRecent(m[2], n)
 			if isMapArea(m[2]) {
 				h.enterMap(m[2], n, m[3])
 			} else if !contains(st.Seen, m[2]) {
@@ -169,6 +172,7 @@ func (h *Hub) ProcessLines(lines []string, silent bool, l *Learner) {
 			continue
 		}
 		if who, ok := matchDeath(line); ok {
+			h.names[who] = true
 			_, known := h.chars[who]
 			fresh := st.New && st.AreaID != nil && *st.AreaID == startArea
 			if known || fresh || (st.Name != nil && who == *st.Name) {
@@ -189,5 +193,16 @@ func (h *Hub) ProcessLines(lines []string, silent bool, l *Learner) {
 		h.pushStateLocked()
 	}
 }
+
+const maxRecent = 15
+
+func (h *Hub) enterRecent(id string, level int) {
+	h.recent = append(h.recent, areaCode(id)+" ("+itoa(level)+")")
+	if len(h.recent) > maxRecent {
+		h.recent = h.recent[len(h.recent)-maxRecent:]
+	}
+}
+
+func atoi(s string) int { n, _ := strconv.Atoi(s); return n }
 
 func itoa(i int) string { return strconv.Itoa(i) }

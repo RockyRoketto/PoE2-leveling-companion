@@ -19,7 +19,7 @@ function judge(it){
   return{it,slot:key,cur,c,big,can,why:d.join(', ')}}
 function handleItem(txt){
   gemV=gemDrop(txt);if(gemV){gemSide=gemV;if(!isPro())renderLeft();veil=true;log(`${tt('v.gemLog')}: ${gemAdvice(gemV.type,gemV.l).t}`);hideTip();drawVeil();clearTimeout(veilT);veilT=setTimeout(()=>{veil=false;drawVeil()},25000);return}
-  const it=parseItem(txt);sendLearn(it);last=judge(it);keepFlask(it);veil=true;log(`${it.name}: ${last.big}`);hideTip();drawVeil();renderTab();
+  const it=parseItem(txt);sendLearn(it,txt);last=judge(it);keepFlask(it);veil=true;log(`${it.name}: ${last.big}`);hideTip();drawVeil();renderTab();
   clearTimeout(veilT);veilT=setTimeout(()=>{veil=false;drawVeil()},25000)}
 function drawVeil(){
   const v=$('#veil');

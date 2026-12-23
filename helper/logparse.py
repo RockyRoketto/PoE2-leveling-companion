@@ -1,7 +1,8 @@
 """Применение строк лога к состоянию."""
+import found
 from learn import learn
 from parsers import common, match_death, match_level, match_zone
-from state import CHARS, STATE, push_state
+from state import CHARS, NAMES, RECENT, STATE, push_state
 
 
 # первая локация игры: побывав дальше, туда попадает только новый персонаж
@@ -77,9 +78,11 @@ def pick_char(name, level=0, cls=None, alloc=(), deaths=0):
 def process_lines(lines, silent):
     changed = False
     for line in lines:
+        found.line(line)
         lv = match_level(line)
         if lv and 1 <= lv[2] <= 100:
             name, cls, lvl = lv
+            NAMES.add(name)
             me = STATE["name"]
             # чужие имена (группа) пропускаем: новый персонаж всегда начинает с 2 уровня
             if (me is None and not STATE["new"]) or name == me or name in CHARS or lvl == 2:
@@ -121,6 +124,8 @@ def process_lines(lines, silent):
                 new_char()
             STATE["area_level"] = int(m.group(1))
             STATE["area_id"] = m.group(2)
+            RECENT.append("%s (%s)" % (m.group(2), m.group(1)))
+            del RECENT[:-15]
             if is_map(m.group(2)):
                 enter_map(m.group(2), int(m.group(1)), m.group(3) or "")
             elif m.group(2) not in STATE["seen"]:
@@ -128,6 +133,8 @@ def process_lines(lines, silent):
             changed = True
             continue
         who = match_death(line)
+        if who:
+            NAMES.add(who)
         if who and (who == STATE["name"] or who in CHARS
                     or (STATE["new"] and STATE["area_id"] == START_AREA)):
             if who != STATE["name"]:

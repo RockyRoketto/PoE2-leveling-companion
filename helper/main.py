@@ -16,7 +16,8 @@ from http.server import ThreadingHTTPServer
 
 from clipboard import clipboard_loop
 import dataupdate
-from config import PORT, say
+import found
+from config import PORT, ROOT, say
 from server import Handler
 from tail import tail_loop
 
@@ -31,6 +32,7 @@ def main():
         return
     server.daemon_threads = True
     dataupdate.start()
+    found.start(ROOT)
     for fn in (tail_loop, clipboard_loop):  # хоткеев больше нет: только Ctrl+C в игре
         threading.Thread(target=fn, daemon=True).start()
     say("Помощник запущен: http://127.0.0.1:%d  (закрой это окно, чтобы остановить)" % PORT)

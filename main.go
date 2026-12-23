@@ -94,6 +94,9 @@ func main() {
 		Pobbin:  helper.NewPobbin(filepath.Join(dir, "pobbin")),
 		Updater: helper.NewUpdater(sub(root, "data"), filepath.Join(dir, "data")),
 		AppUpd:  app,
+		Dir:     dir,
+		OpenURL: helper.OpenBrowser,
+		Reveal:  helper.RevealFile,
 	}
 	// the page asks /data-info again and shows what is new
 	news := func() { hub.Push("info", nil) }
@@ -101,6 +104,7 @@ func main() {
 	if app != nil {
 		app.OnReady = news
 	}
+	hub.Found = helper.NewFound(dir, helper.KnownFrom(srv.Updater.DataFiles, srv.Updater.DataVersion))
 	httpSrv := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = httpSrv.Serve(ln) }()
 

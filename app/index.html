@@ -29,12 +29,18 @@
  <h3 data-i="set.steps"></h3><div class="mu" data-i="set.stepsFmt"></div><textarea id="custom"></textarea><div class="row"><button class="lbtn" data-a="savecustom" data-i="set.save"></button></div>
  <h3 data-i="set.item"></h3><textarea id="itemIn" style="min-height:5rem"></textarea><div class="row"><button class="lbtn" data-a="check" data-i="set.check"></button></div>
  <h3 data-i="set.language"></h3><div class="row seg" id="langs"></div>
+ <div class="row"><button class="lbtn" data-a="report" data-i="rep.title"></button></div>
  <h3 data-i="set.log"></h3><div id="log"></div>
  <details id="about"><summary data-i="about.title"></summary><div id="aboutText"></div></details></aside>
 <div id="start"><div class="b-two"><section class="pan b-col b-door"><div class="b-row"><h2 data-i="imp.fileTitle" style="flex:1"></h2><button class="lbtn" data-b="startclose" data-i-aria="start.close">✕</button></div><div class="b-row"><button class="lbtn" data-a="startfile" data-i="imp.file"></button><input type="file" id="startFile" accept=".build,.json,.zip" multiple hidden></div><h2 data-i="imp.codeTitle"></h2><textarea id="startIn" spellcheck="false" data-i-aria="imp.codeTitle"></textarea><div class="b-row"><button class="lbtn" data-a="startimp" data-i="set.load"></button></div><div id="startOut"></div></section><section class="pan b-col" id="startBuild"></section></div></div>
 <div id="bld"></div>
 <div id="chars"></div>
+<div id="report"><section class="pan rpbox"><div class="row"><h2 style="flex:1" data-i="rep.title"></h2><button class="lbtn" data-a="repclose" data-i="set.close"></button></div>
+ <h3 data-i="rep.note"></h3><textarea id="repNote" maxlength="2000" data-i-aria="rep.note"></textarea>
+ <h3 data-i="rep.public"></h3><textarea id="repText" readonly spellcheck="false" data-i-aria="rep.public"></textarea><div class="mu" id="repLong" data-i="rep.long" hidden></div>
+ <div class="row"><button class="lbtn on" data-a="repsend" data-i="rep.send"></button><button class="lbtn" data-a="repcopy" data-i="rep.copy"></button><button class="lbtn" data-a="repsave" data-i="rep.save" id="repSave" hidden></button><span id="repOut" role="status"></span></div></section></div>
 <div id="tip" class="tip"></div>
+<script src="/app/src/core/errlog.js"></script>
 <script src="/app/src/i18n/i18n.js"></script>
 <script src="/app/src/core/util.js"></script>
 <script src="/app/src/core/weights.js"></script>
@@ -85,6 +91,7 @@
 <script src="/app/src/ui/builder-view.js"></script>
 <script src="/app/src/ui/builder.js"></script>
 <script src="/app/src/ui/chars.js"></script>
+<script src="/app/src/ui/report.js"></script>
 <script src="/app/src/ui/link.js"></script>
 <script src="/app/src/pro/calc.js"></script>
 <script src="/app/src/pro/pro.js"></script>

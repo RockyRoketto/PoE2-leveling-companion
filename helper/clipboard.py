@@ -3,6 +3,7 @@ import ctypes
 import os
 import time
 
+import found
 from config import ROOT, say
 from state import push
 from winapi import kernel32, user32
@@ -56,6 +57,7 @@ def clipboard_loop():
             if text and text.lstrip().startswith(("Item Class:", "Класс предмета:")) and len(text) < 20000:
                 say("Предмет из буфера обмена")
                 save_item(text)
+                found.item(text, only_special=True)
                 push("item", {"text": text})
         except Exception as e:
             say("Ошибка буфера обмена: %r" % (e,))

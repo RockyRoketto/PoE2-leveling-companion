@@ -131,6 +131,12 @@ func (u *Updater) Files() fs.FS {
 	return u.active
 }
 
+// DataVersion names the data in use.
+func (u *Updater) DataVersion() string {
+	v, _ := u.Info()["version"].(string)
+	return v
+}
+
 // Info is the /data-info answer.
 func (u *Updater) Info() map[string]any {
 	u.mu.Lock()

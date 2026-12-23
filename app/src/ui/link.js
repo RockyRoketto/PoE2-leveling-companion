@@ -10,7 +10,7 @@ function applyState(st){
   S.zone=st.zone||S.zone;S.area=st.area_level??S.area;S.areaId=st.area_id||null;S.maps=st.maps||[];S.mapIds=st.map_ids||[];S.mapCount=st.map_count||0;S.deaths=st.deaths??S.deaths;S.cls=st.cls||S.cls;S.name=st.name||S.name;
   const id=zoneId();S.seen=[...new Set([...S.seen,...(st.seen||[]),...(id?[id]:[])])];gameOn=!!st.online;save();renderAll()}
 const renderLangs=()=>{$('#langs').innerHTML=I18N.langs.map(l=>`<button class="lbtn ${I18N.lang===l?'on':''}" data-lang="${l}">${tt('lang.'+l)}</button>`).join('')};
-const renderAbout=()=>{$('#aboutText').innerHTML=['reads','never','find','files','net','window','data'].map(k=>`<p><b>${esc(tt('about.'+k+'.t'))}</b> ${esc(tt('about.'+k))}</p>`).join('')+(DI?.app?`<p class="mu">${esc(tt('about.ver',{v:DI.app}))}</p>`:'')};
+const renderAbout=()=>{$('#aboutText').innerHTML=['reads','never','find','files','net','report','window','data'].map(k=>`<p><b>${esc(tt('about.'+k+'.t'))}</b> ${esc(tt('about.'+k))}</p>`).join('')+(DI?.app?`<p class="mu">${esc(tt('about.ver',{v:DI.app}))}</p>`:'')};
 async function start(){
   applyStatic();renderLangs();renderAbout();loadGemDesc();
   fs();
