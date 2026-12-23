@@ -93,13 +93,14 @@ function guideToBuild(text,ctx,base){
       for(const g of act){let sk=skills.get(g.name);mentions.set(g.name,(mentions.get(g.name)||0)+1);
         if(!sk){let l=lvl;if(l==null){l=Math.max(1,GEM_REQ[g.tier|0]||1);guessed++}
           sk={id:g.name,level:l};if(g.tier>0&&!lvl)sk.source={kind:'skill',gem:g.tier};skills.set(g.name,sk)}
-        else if(lvl&&base&&!sk.guided){sk.level=lvl;if(sk.source?.gem&&sk.source.kind==='skill'&&!sk.source.note)delete sk.source}
+        else if(lvl&&base&&!sk.guided){sk.level=lvl;if(sk.drop<=lvl)delete sk.drop;if(sk.source?.gem&&sk.source.kind==='skill'&&!sk.source.note)delete sk.source}
         sk.guided=true;
+        if(first&&sup.length)delete sk.stages; // саппорты из текста важнее этапов из PoB
         if(first&&sup.length)sk.supports=[...new Set([...sk.supports||[],...sup])];
         if(first&&s.length>g.name.length+3&&!sk.why)sk.why=txtOf(s.replace(g.name,'').replace(/^[\s:—|,.-]+/,'').trim()||s);
         if(/main|основн|главн/i.test(s))mainHint.add(g.name);first=false;last=sk}
       continue}
-    if(!act.length&&sup.length&&last&&forced!=='gear'){last.supports=[...new Set([...last.supports||[],...sup])];continue}
+    if(!act.length&&sup.length&&last&&forced!=='gear'){delete last.stages;last.supports=[...new Set([...last.supports||[],...sup])];continue}
     if(lvl==null){if(!forced&&!nodes.length){unparsed.push(line);continue}lvl=1} // шаг без уровня: считаем с первого
     let kind=forced&&forced!=='gem'?forced:KIND_RE.find(k=>k[1].test(s))?.[0]||(nodes.length?'passives':'note');
     if(kind==='gem')kind='note';

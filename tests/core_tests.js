@@ -122,7 +122,7 @@ test('pob same skill in two groups is one skill',()=>{const r=imp({skills:GR([G(
 test('pob passives of an unknown class are not made up',()=>{const r=imp({cls:'Nobody',skills:GR([G('Snipe')]),tree:spec(PF.passives[0].path)});
   eq(r.build.passives,undefined);eq(codes(r).includes('treeclass'),true);eq(codes(r).includes('nopassives'),false);eq(names(r.build),['Snipe'])});
 test('pob notable cut off from the root is reported with the nodes added',()=>{const to=PF.passives[0].to,r=imp({skills:GR([G('Snipe')]),tree:spec([to])});
-  eq(r.build.passives,[{to}]);eq(r.warns.find(w=>w.code==='detour').n,1);
+  eq(r.build.passives.map(p=>[p.to,p.path.at(-1)]),[[to,to]]);eq(r.warns.find(w=>w.code==='detour').n,1);
   eq(r.warns.find(w=>w.code==='added').n,buildRoute(r.build,FX.tree).seq.length-1)});
 test('pob small node cut off from the root is loose',()=>{const n=PF.passives[0].path[1];eq(FX.tree.nodes[n][2],0);
   const r=imp({skills:GR([G('Snipe')]),tree:spec([n])});eq(codes(r),['levels','nopassives','loose']);eq(r.build.passives,undefined)});

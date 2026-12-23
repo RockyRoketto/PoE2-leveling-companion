@@ -17,74 +17,93 @@ async function pobDecode(code){
   try{return await inflate(bytes.slice(2),'deflate-raw')}catch{throw Error('decode')}}
 
 /* ---------- умения ---------- */
-// группы гемов активного набора -> skills. Уровень: когда персонаж дорастёт до камня нужного уровня (tier), это догадка
-function pobSkills(root,bd,ctx){
-  const byEff=new Map(),byName=new Map();for(const g of ctx.gems){byEff.set(g.effect,g);if(!byName.has(g.name)||byName.get(g.name).support)byName.set(g.name,g)} // Unleash: имя и у умения, и у саппорта, берём умение
-  const sk=root.querySelector('Skills'),out={skills:[],granted:0};if(!sk)return out;
-  const sets=xmlKids(sk,'SkillSet'),set=sets.find(s=>s.getAttribute('id')===sk.getAttribute('activeSkillSet'))||sets[0]||sk;
-  const seen=new Map(),mainGroup=(+bd.getAttribute('mainSocketGroup')||1)-1;let main=null;
+const gemTitle=g=>g.name.replace(/:\s*\{\d\}/,''); // «Spectre: {0}»: место для имени монстра
+// камень данных по записи PoB: по эффекту, потом по id камня (старое имя после переименования), потом по имени
+function pobGems(ctx){
+  const byEff=new Map(),byGame=new Map(),byName=new Map();
+  for(const g of ctx.gems){byEff.set(g.effect,g);if(g.game)byGame.set(g.game,g);if(!byName.has(g.name)||byName.get(g.name).support)byName.set(g.name,g)} // Unleash: имя и у умения, и у саппорта, берём умение
+  return e=>byEff.get(e.getAttribute('skillId'))||byGame.get(e.getAttribute('gemId'))||byName.get(e.getAttribute('nameSpec'))}
+const tierLevel=g=>Math.max(1,GEM_REQ[g?.tier|0]||0); // персонаж дорастёт до камня нужного уровня, это догадка
+// один набор -> {list:[{name, d, level, supports, source}], granted, main}. mainGroup: номер главной группы
+function pobSkillSet(set,mainGroup,find,grantLevel){
+  const out={list:[],granted:0},seen=new Map();let main=null;
   xmlKids(set,'Skill').forEach((gr,gi)=>{
     if(gr.getAttribute('enabled')==='false')return;
-    if(gr.getAttribute('source')){out.granted+=xmlKids(gr,'Gem').length;return} // атака оружия или умение предмета
-    const gems=[];
+    const src=gr.getAttribute('source')||'',gems=[];let lost=0;
     for(const e of xmlKids(gr,'Gem')){if(e.getAttribute('enabled')==='false')continue;
-      const id=e.getAttribute('skillId')||'',d=byEff.get(id)||byName.get(e.getAttribute('nameSpec')),name=d?.name||e.getAttribute('nameSpec');
-      if(!name||!d&&!e.getAttribute('gemId')){out.granted++;continue} // умение от предмета, не камень
-      gems.push({name,d,sup:d?d.support:/^Support/.test(id)})}
+      const d=find(e),name=d?gemTitle(d):e.getAttribute('nameSpec');
+      if(!name||!d&&!e.getAttribute('gemId')){lost++;continue} // умение от предмета, не камень
+      gems.push({name,d,sup:d?d.support:/^Support/.test(e.getAttribute('skillId')||'')})}
     const act=gems.filter(g=>!g.sup),sup=[...new Set(gems.filter(g=>g.sup).map(g=>g.name))];
+    // атака оружия, умение предмета или дерева: берём, только если в него вставлены саппорты или оно главное
+    if(src&&!(/^(Tree|Item):/.test(src)&&act.length&&(sup.length||gi===mainGroup))){out.granted+=gems.length+lost;return}
+    out.granted+=lost;
     act.forEach((g,i)=>{let s=seen.get(g.name);
-      if(!s){const t=g.d?.tier|0;s={id:g.name,level:Math.max(1,GEM_REQ[t]||0)};if(t>0)s.source={kind:'skill',gem:t};seen.set(g.name,s);out.skills.push(s)}
+      if(!s){const t=g.d?.tier|0;s={name:g.name,d:g.d,level:src?grantLevel(src,gems.filter(x=>x.sup)):tierLevel(g.d)};
+        if(src)s.source={kind:src.startsWith('Tree')?'passive':'item'};else if(t>0)s.source={kind:'skill',gem:t};
+        seen.set(g.name,s);out.list.push(s)}
       if(i===0&&sup.length&&!s.supports)s.supports=sup;
       if(gi===mainGroup&&i===(+gr.getAttribute('mainActiveSkill')||1)-1)main=s})});
-  const m=main||out.skills[0];if(m)m.main=true;
-  out.main=m&&byName.get(m.id);return out}
+  out.main=main||out.list[0];return out}
+// когда появляется умение от дерева или вещи: узел асценданси ждёт своего испытания, иначе по первому саппорту
+function pobGrantLevel(tree){return(src,sups)=>{
+  const id=+(src.match(/^Tree:(\d+)/)?.[1]||0),asc=Object.keys(tree.asc||{}).find(k=>tree.asc[k].nodes[id]);
+  if(asc&&tree.trials?.length){const i=ascByTrial(tree,asc,[id]).findIndex(l=>l.includes(id));return tree.trials[Math.max(0,i)].level}
+  return sups.length?Math.min(...sups.map(x=>tierLevel(x.d))):1}}
+function pobSkills(root,bd,ctx){
+  const sk=root.querySelector('Skills');if(!sk)return{skills:[],granted:0,left:[]};
+  const sets=xmlKids(sk,'SkillSet'),active=sets.find(s=>s.getAttribute('id')===sk.getAttribute('activeSkillSet'))||sets[0]||sk;
+  const st=pobStages(sets.length?sets:[sk],active),find=pobGems(ctx),grant=pobGrantLevel(ctx.tree),group=(+bd.getAttribute('mainSocketGroup')||1)-1;
+  const parts=st.used.map(x=>({from:x.from,now:x.e===active,...pobSkillSet(x.e,x.e===active?group:0,find,grant)})).filter(p=>p.list.length);
+  const skills=mergeSkillSets(parts),held=n=>skills.find(s=>s.id===n&&!s.drop);
+  const from=[parts.find(p=>p.now),parts.at(-1)].map(p=>p?.main).find(x=>x&&held(x.name))||parts.at(-1)?.list[0];
+  if(from)skills.find(s=>s.id===from.name).main=true;
+  return{skills,main:from?.d,granted:Math.max(0,...parts.map(p=>p.granted)),left:st.left,staged:parts.length>1}}
 
 // как считать предметы: по тегам главного умения
 function guessWeights(d){
   const t=new Set(`${d?.type||''}, ${d?.tags||''}`.split(/,\s*/));
   return t.has('Minion')?'minion':t.has('Spell')?'spell':t.has('Melee')?'melee':t.has('Attack')?'ranged':undefined}
 
-/* ---------- пассивки ---------- */
-// PoB не хранит порядок взятия. Идём от корня по взятым узлам: ближние цели раньше, заметные узлы раньше мелких
-function pobPassives(ids,tree,root){
-  const T=tree.nodes,starts=new Set(Object.values(tree.starts)),have=new Set(ids.filter(n=>T[n]&&!starts.has(n))),near=new Map();
-  for(const[x,y]of tree.edges)if((have.has(x)||x===root)&&(have.has(y)||y===root))
-    for(const[u,v]of[[x,y],[y,x]]){if(!near.has(u))near.set(u,[]);near.get(u).push(v)}
-  const from=new Map([[root,null]]),dist=new Map([[root,0]]),q=[root];
-  for(let i=0;i<q.length;i++)for(const v of near.get(q[i])||[])if(!from.has(v)){from.set(v,q[i]);dist.set(v,dist.get(q[i])+1);q.push(v)}
-  const chain=n=>{const p=[];for(;n!==root;n=from.get(n))p.push(n);return p.reverse()};
-  const byDist=(a,b)=>dist.get(a)-dist.get(b)||a-b,reach=q.slice(1),own=new Set(),out=[];
-  const take=n=>{if(own.has(n))return;const path=chain(n);path.forEach(x=>own.add(x));out.push({to:n,path})};
-  reach.filter(n=>T[n][2]>0).sort(byDist).forEach(take);
-  reach.sort(byDist).forEach(take);
-  const lone=[...have].filter(n=>!from.has(n)); // до корня по взятым не дойти: ядро найдёт кратчайшую дорогу
-  const far=lone.filter(n=>T[n][2]>0).sort((a,b)=>a-b);far.forEach(n=>out.push({to:n}));
-  return{passives:out,have,loose:lone.length-far.length,detour:far.length,dropped:ids.length-have.size-(ids.includes(root)?1:0)}}
-
 /* ---------- сборка ---------- */
+const POB_TREE=[1,0]; // первая версия дерева, узлы которой есть в данных; в более старых часть узлов другая
 function pobToBuild(xml,ctx){
   const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
   if(doc.querySelector('parsererror'))return{error:'xml'};
   if(root.tagName==='PathOfBuilding')return{error:'poe1'};
   const bd=root.tagName==='PathOfBuilding2'&&root.querySelector('Build'),cls=bd&&bd.getAttribute('className');
   if(!cls)return{error:'xml'};
-  const asc=bd.getAttribute('ascendClassName'),{skills,main,granted}=pobSkills(root,bd,ctx);
-  if(!skills.length)return{error:'noskills'};
-  const b={format:1,name:[asc&&asc!=='None'?asc:cls,main?.name||skills[0].id].join(', '),class:cls};
-  if(asc&&asc!=='None')b.ascendancy={id:asc};
+  const{skills,main,granted,left,staged}=pobSkills(root,bd,ctx);
+  const tr=root.querySelector('Tree'),specs=tr?xmlKids(tr,'Spec'):[],active=specs[(+tr?.getAttribute('activeSpec')||1)-1]||specs[0];
+  const trees=pobStages(specs,active);
+  // умения идут по этапам кампании: ведём её дерево, а не эндгеймовое, которое потребует переучивания
+  if(staged&&trees.staged&&trees.used.at(-1).late)trees.left.push(trees.used.pop().title);
+  const spec=trees.used.at(-1)?.e;
+  const nodesOf=s=>(s?.getAttribute('nodes')||'').split(',').filter(Boolean).map(Number).filter(Number.isInteger);
+  let ids=nodesOf(spec);
+  if(!skills.length&&!ids.some(n=>ctx.tree.nodes[n]))return{error:'noskills'}; // без умений билд полезен, только если есть дерево
+  const asc=pobAscName(bd,spec,ctx.tree,spec===active);
+  const b={format:1,name:[asc||cls,skills.find(s=>s.main)?.id].filter(Boolean).join(', '),class:cls};
+  if(asc)b.ascendancy={id:asc};
   const w=guessWeights(main);if(w)b.weights=w;
   b.skills=skills;
-  const tr=root.querySelector('Tree'),specs=tr?xmlKids(tr,'Spec'):[],spec=specs[(+tr?.getAttribute('activeSpec')||1)-1]||specs[0];
-  let ids=(spec?.getAttribute('nodes')||'').split(',').map(Number).filter(Number.isInteger);
-  const an=ascOf(ctx.tree,asc);
-  if(an){const goals=ascChoices(ctx.tree,asc).map(c=>c.id).filter(n=>ids.includes(n));
-    if(goals.length)b.ascendancy.nodes=goals;ids=ids.filter(n=>!an.nodes[n])}
-  const w2=[{code:'levels'}];
+  if(ascOf(ctx.tree,asc))for(const x of trees.used.slice().reverse()){ // в последнем дереве автор мог их не отметить
+    const mine=pobAscNodes(nodesOf(x.e),ctx.tree,asc),goals=ascChoices(ctx.tree,asc).map(c=>c.id).filter(n=>mine.includes(n));
+    if(goals.length){b.ascendancy.nodes=goals;break}}
+  const inAsc=n=>Object.values(ctx.tree.asc||{}).some(a=>a.nodes[n]);ids=ids.filter(n=>!inAsc(n)); // узлы асценданси, в том числе прежней
+  const w2=[];
+  if(!skills.length)w2.push({code:'emptyskills'});else if(!staged)w2.push({code:'levels'});
+  const rest=[...new Set([...left,...trees.left].filter(Boolean))];
+  if(staged||trees.staged||rest.length)w2.push(rest.length?{code:'setsleft',n:rest.length,names:rest.slice(0,6)}:{code:'setsused'});
   if(granted)w2.push({code:'granted',n:granted});
+  const v=(spec?.getAttribute('treeVersion')||'').split('_').map(Number);
+  if(v.length>1&&(v[0]<POB_TREE[0]||v[0]===POB_TREE[0]&&v[1]<POB_TREE[1]))w2.push({code:'oldtree',names:[v.slice(0,2).join('.')]});
   const start=treeRoot(cls,ctx.tree);
   if(start===undefined)w2.push({code:'treeclass'}); // класса нет в данных: старт неизвестен
-  else{const p=pobPassives(ids,ctx.tree,start);
+  else{const steps=trees.used.map(x=>new Set(nodesOf(x.e))),rank=n=>steps.findIndex(s=>s.has(n)),p=pobPassives(ids,ctx.tree,start,rank);
     if(p.passives.length)b.passives=p.passives;else w2.push({code:'nopassives'});
+    const spent=new Set(steps.flatMap(s=>[...s]).filter(n=>ctx.tree.nodes[n]&&!p.have.has(n)&&!Object.values(ctx.tree.starts).includes(n)));
+    if(spent.size)w2.push({code:'respec',n:spent.size});
     if(p.detour)w2.push({code:'detour',n:p.detour});
     if(p.loose)w2.push({code:'loose',n:p.loose});
     if(p.dropped>0)w2.push({code:'dropped',n:p.dropped});
@@ -95,7 +114,7 @@ function pobToBuild(xml,ctx){
 // общая проверка: формат, неизвестные камни, цели вне дерева
 function checkImport(b,ctx,warns){
   const errors=validateBuild(b,{weights:IMPORT_WEIGHTS()});if(errors.length)return{error:'invalid',errors};
-  const known=new Set(ctx.gems.flatMap(g=>[g.name,g.name.replace(/:\s*\{\d\}/,'')])),names=[...new Set(b.skills.flatMap(s=>[s.id,...s.supports||[]]).filter(n=>!known.has(n)))]; // «Spectre: {0}» приходит без места под имя
+  const known=new Set(ctx.gems.flatMap(g=>[g.name,gemTitle(g)])),names=[...new Set(b.skills.flatMap(s=>[s.id,...s.supports||[]]).filter(n=>!known.has(n)))]; // «Spectre: {0}» приходит без места под имя
   if(names.length)warns.push({code:'unknowngems',names});
   const lost=buildRoute(b,ctx.tree).lost;if(lost.length)warns.push({code:'lost',n:lost.length});
   return{build:b,warns}}
