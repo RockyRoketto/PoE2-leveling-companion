@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import gem_ru  # noqa: E402
 import names  # noqa: E402
 import world_en  # noqa: E402
+import world_rewards  # noqa: E402
 
 
 class WorldTest(unittest.TestCase):
@@ -25,6 +26,26 @@ class WorldTest(unittest.TestCase):
         n, g = {}, {}
         self.assertFalse(world_en.pair([("Boss", "А", [])], [("Chest", "B", [])], n, g))
         self.assertEqual(n, {})
+
+
+class RewardTest(unittest.TestCase):
+    CARD = ('<img src="/x/WorldMapContentBoss.webp" alt="x"></div><div class="flex-grow-1 ms-2"><div>%s</div>'
+            '<white>{%s}</div></div><div class="card">')
+
+    def test_two_descriptions_are_a_choice(self):
+        ru = "Objectives /" + self.CARD % ("Туша", "+10 к силе") + self.CARD % ("Туша", "+10 к ловкости")
+        us = "Objectives /" + self.CARD % ("Carcass", "+10 to Strength") + self.CARD % ("Carcass", "+10 to Dexterity")
+        z, gifts = {"a": 4, "o": [{"n": "Туша", "k": "Boss", "r": []}]}, {}
+        for _ in range(2):  # repeated build does not duplicate
+            world_rewards.add("G4_0", z, world_en.RE_OBJ, ru, us, {}, gifts)
+        self.assertEqual(z["o"][0]["r"], ["+10 к силе / +10 к ловкости"])
+        self.assertEqual(gifts, {("Туша", "+10 к силе / +10 к ловкости"): "+10 to Strength / +10 to Dexterity"})
+
+    def test_russian_only_line_is_skipped(self):
+        z = {"a": 4, "o": [{"n": "Туша", "k": "Boss", "r": []}]}
+        ru = "Objectives /" + self.CARD % ("Туша", "+10 к силе")
+        world_rewards.add("G4_0", z, world_en.RE_OBJ, ru, "", {}, {})
+        self.assertEqual(z["o"][0]["r"], [])
 
 
 class GemTest(unittest.TestCase):

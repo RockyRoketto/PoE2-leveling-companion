@@ -26,7 +26,7 @@ const setPick=()=>twoSets()?`<div class="seg">${[1,2].map(s=>`<button class="${(
 const treeLines=()=>{const o=owned();return seq().filter(x=>o.has(x.n)&&inSet(x)).flatMap(x=>nodeInfo(x.n).d)};
 const treeSum=re=>treeLines().reduce((a,d)=>{const m=d.match(re);return a+(m?+m[1]:0)},0);
 const gearSum=k=>Object.values(S.gear).reduce((a,g)=>a+(g.stats?.[k]||0),0);
-const spiritHave=()=>gearSum('spirit')+Object.keys(S.got).filter(k=>S.got[k]).reduce((a,k)=>{const[,i,n]=k.split('|');return a+(Z()[i]?.o.find(o=>o.n===n)?.r||[]).reduce((b,r)=>b+ +(r.match(/(\d+) к максимуму духа/)?.[1]||0),0)},0);
+const spiritHave=()=>gearSum('spirit')+Object.keys(S.got).filter(k=>S.got[k]).reduce((a,k)=>{const[,i,n]=k.split('|');return a+(Z()[i]?.o.find(o=>o.n===n)?.r||[]).reduce((b,r)=>b+ +(r.match(/(\d+) к (?:максимуму духа|духу)/)?.[1]||0),0)},0);
 const weaponOf=it=>{if(!it?.lines)return null;const t=it.lines.join('\n'),r=re=>t.match(re),f=x=>parseFloat(String(x).replace(',','.')),p=r(/(?:Физический урон|Physical Damage):\s*(\d+)\s*[-–]\s*(\d+)/),a=r(/(?:Атак в секунду|Attacks per Second):\s*([\d.,]+)/);
  if(!a)return null;const c=r(/(?:Шанс крит[^:]*|Critical Hit Chance):\s*([\d.,]+)/),e=[...t.matchAll(/^(?:Урон от (?:огня|холода|молнии|хаоса)|(?:Fire|Cold|Lightning|Chaos|Elemental) Damage):\s*(\d+)\s*[-–]\s*(\d+)/gm)];
  return{pmin:p?+p[1]:0,pmax:p?+p[2]:0,emin:e.reduce((s,m)=>s+ +m[1],0),emax:e.reduce((s,m)=>s+ +m[2],0),aps:f(a[1]),crit:c?f(c[1]):5}};

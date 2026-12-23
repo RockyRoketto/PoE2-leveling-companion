@@ -7,6 +7,7 @@ import re
 import sys
 
 import poe2db
+import world_rewards
 from poe2db import text
 
 PATH = poe2db.ROOT / "data" / "world.json"
@@ -82,11 +83,13 @@ def main():
             table[l].update(rows(poe2db.page(l, "Act_%d" % a) or ""))
     found, seen, shifted = {}, {}, []
     for zid, z in w["zones"].items():
-        if not z["o"] and not z["b"]:
+        if not z["o"] and not z["b"] and zid not in world_rewards.EXTRA:
             continue
         names, gifts = {}, {}
-        ok = pair(objectives(poe2db.page("ru", z["s"]) or ""), objectives(poe2db.page("us", z["s"]) or ""), names, gifts)
+        ru, us = poe2db.page("ru", z["s"]) or "", poe2db.page("us", z["s"]) or ""
+        ok = pair(objectives(ru), objectives(us), names, gifts)
         ok = pair(table["ru"].get(z["s"], []), table["us"].get(z["s"], []), names, gifts) and ok
+        world_rewards.add(zid, z, RE_OBJ, ru, us, names, gifts)
         if not ok:
             shifted.append(z["s"])
         found[zid] = names, gifts

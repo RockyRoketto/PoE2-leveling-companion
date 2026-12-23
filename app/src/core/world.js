@@ -5,7 +5,7 @@ const zname=z=>I18N.lang==='en'&&z.s?z.s.replace(/_/g,' '):z.n;
 function zoneId(){if(Z()[S.areaId])return S.areaId;return Object.keys(Z()).find(i=>(Z()[i].n===S.zone||Z()[i].s?.replace(/_/g,' ')===S.zone)&&(S.area==null||Z()[i].t||Z()[i].l===S.area))||null}
 // имя цели, награды и босса на языке интерфейса; английское (e, re, be) есть не у всех, тогда русское
 const oname=o=>I18N.lang==='en'&&o.e||o.n,orew=o=>I18N.lang==='en'&&o.re||o.r,bosses=z=>I18N.lang==='en'&&z.be||z.b;
-const perm=z=>z.o.map(o=>{const q=o.r.map((x,i)=>[x,o.re?.[i]]).map(([x,e])=>[x.replace(/^два /,'2 ').replace(/оч(ка|ки) пассивных умений для набора оружия/i,'очка пассивок для оружия').replace('Разблокирован верстак для разборки','Верстак для разборки'),e]).filter(([x])=>/сопротивл|духа|здоров|очк|верстак|Лютня|Реликви/i.test(x)&&!/^Разбит/.test(x));
+const perm=z=>z.o.map(o=>{const q=o.r.map((x,i)=>[x,o.re?.[i]]).map(([x,e])=>[x.replace(/^два /,'2 ').replace(/оч(ка|ки) пассивных умений для набора оружия/i,'очка пассивок для оружия').replace('Разблокирован верстак для разборки','Верстак для разборки'),e]).filter(([x])=>/сопротивл|дух[ау]|здоров|ман[аы]|брон|очк|верстак|Лютня|Реликви/i.test(x)&&!/^Разбит/.test(x));
   return{n:o.n,e:o.e,k:o.k,r:q.map(x=>x[0]),re:q.every(x=>x[1])?q.map(x=>x[1]):undefined}}).filter(o=>o.r.length);
 const main=a=>Object.entries(Z()).filter(([i,z])=>z.a===a&&!z.t&&/^G\d/.test(i)).sort((x,y)=>x[1].l-y[1].l).map(x=>x[0]);
 const curAct=()=>{const z=Z()[zoneId()];return z?z.a:Math.max(1,...S.seen.map(i=>Z()[i]?.a||1))};

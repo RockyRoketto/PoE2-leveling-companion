@@ -22,6 +22,6 @@ const ADVICE={
  "mana":[[1,50,"Lesser Mana Flask","Малый флакон маны"],[4,70,"Medium Mana Flask","Средний флакон маны"],[10,90,"Greater Mana Flask","Большой флакон маны"],[16,110,"Grand Mana Flask","Вместительный флакон маны"],[23,165,"Giant Mana Flask","Огромный флакон маны"],[30,165,"Colossal Mana Flask","Великий флакон маны"],[40,185,"Gargantuan Mana Flask","Громадный флакон маны"],[50,285,"Transcendent Mana Flask","Возвышенный флакон маны"],[60,310,"Ultimate Mana Flask","Совершенный флакон маны"]],
  "charms":[[5,"fire","Ruby Charm","Оберег с рубином"],[5,"cold","Sapphire Charm","Оберег с сапфиром"],[5,"lightning","Topaz Charm","Оберег с топазом"],[8,"stun","Stone Charm","Каменный оберег"],[10,"slow","Silver Charm","Серебряный оберег"],[12,"freeze","Thawing Charm","Тающий оберег"],[18,"bleed","Staunching Charm","Рубцующий оберег"],[24,"poison","Antidote Charm","Оберег противоядия"],[32,"ignite","Dousing Charm","Охлаждающий оберег"],[32,"shock","Grounding Charm","Заземляющий оберег"],[40,"curse","Cleansing Charm","Очищающий оберег"]],
  "charmRes":25,
- "spiritQuests":[[1,"G1_12","Хозяин в Туманах",30],[3,"G3_7","Игнагдук, Ведьма из трясин",30],[5,"G5_8_2","",40]],
+ "spiritQuests":[[1,"G1_12","Хозяин в Туманах",30],[3,"G3_7","Игнагдук, Ведьма из трясин",30],[5,"G5_8_2","Источник Скверны",40]],
  "charmQuest":[2,"G2_6","Медальон"]
 };
