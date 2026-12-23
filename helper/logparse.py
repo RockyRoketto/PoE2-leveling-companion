@@ -31,10 +31,14 @@ def new_char():
     STATE.update(name=None, cls=None, level=1, deaths=0, seen=[], alloc=[], fresh=0, new=True)
 
 
-def pick_char(name):
-    """Ручной выбор: при возврате на старого персонажа лог молчит."""
-    if name not in CHARS:
-        return False
+def pick_char(name, level=0, cls=None, alloc=(), deaths=0):
+    """Ручной выбор: при возврате на старого персонажа лог молчит.
+    Незнакомое этому логу имя берётся из запроса, если в нём есть уровень."""
+    if name not in CHARS and name != STATE["name"]:
+        if not 0 < len(name) <= 64 or not 1 <= level <= 100:
+            return False
+        CHARS[name] = {"level": level, "cls": cls or None, "deaths": max(deaths, 0), "seen": [],
+                       "alloc": [str(x) for x in alloc], "fresh": 0}
     if name != STATE["name"]:
         switch_char(name)
         push_state()

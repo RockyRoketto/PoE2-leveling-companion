@@ -33,3 +33,10 @@
 #start .sbox{width:min(40rem,100%);display:block;height:auto;min-height:0;padding:1.6rem 1.8rem}#start h2{margin:0 0 .8rem;color:var(--gold);font-family:var(--disp)}#start textarea{width:100%;font:.85rem/1.45 Consolas,monospace;height:45vh;min-height:10rem;resize:none;display:block}#start .row{margin-top:.6rem}#startOut{margin-top:.6rem}
 #guides .grow{margin:.25rem 0}#guides .gsel{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#guides .gname{flex:1;min-width:0;padding:.35rem .6rem;background:var(--sunk);border:1px solid var(--ln2)}
 #about{margin-top:1.2rem}#about summary{cursor:pointer;color:var(--gold);font:1.17rem var(--disp)}#about p{margin:.5rem 0;line-height:1.4}#about b{color:var(--pale)}#bakOut{margin:.2rem 0}
+/* мои персонажи */
+.chbtn{margin-left:.45rem;vertical-align:-.2em;color:var(--gold)}.chbtn:hover{color:var(--pale)}
+#chars{position:fixed;inset:0;z-index:35;display:none;padding:1rem;overflow:auto;background:#000d}#chars.on{display:flex}
+#chars .chbox{width:min(46rem,100%);margin:auto;padding:1.4rem 1.6rem}#chars ul{list-style:none;margin:.8rem 0 0;padding:0}#chars p{margin:.8rem 0 0}
+.chr{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.6rem .7rem;border:1px solid var(--ln);background:var(--sunk);margin-top:.5rem}.chr.on{border-color:var(--gold)}
+.chn{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}.chn b{display:block;font:1.2rem var(--disp);color:var(--pale)}
+.chr select{flex:1 1 12rem;min-width:0;color-scheme:dark}.chc{width:7rem;text-align:center}.chx:disabled{opacity:.25;cursor:default;border-color:var(--ln)}

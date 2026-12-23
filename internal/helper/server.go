@@ -91,10 +91,8 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/char" {
-		var in struct {
-			Name string `json:"name"`
-		}
-		if json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in) != nil || !s.Hub.Pick(in.Name) {
+		var in PickReq
+		if json.NewDecoder(io.LimitReader(r.Body, 16384)).Decode(&in) != nil || !s.Hub.Pick(in) {
 			http.Error(w, "bad request", http.StatusBadRequest)
 			return
 		}

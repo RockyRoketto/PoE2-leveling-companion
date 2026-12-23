@@ -5,15 +5,16 @@ if(window.poeGetTop)poeGetTop().then(v=>{S.top=!!v;renderBar()}).catch(()=>{});
 const dataBadge=()=>DI&&DI.date?`<span class="dv${DI.stale?' old':''}" title="${esc(DI.version)}">${esc(DI.date)}</span>`:'';
 // свежая база скачалась на ходу: страница перечитывает её, когда человек ничего не вводит и не смотрит вердикт
 let dataVer=null,dataWait=0;
-const idle=()=>!veil&&!['set','start','bld'].some(id=>$('#'+id).classList.contains('on'))&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+const idle=()=>!veil&&!['set','start','bld','chars'].some(id=>$('#'+id).classList.contains('on'))&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
 const reloadIdle=()=>{clearTimeout(dataWait);if(idle())location.reload();else dataWait=setTimeout(reloadIdle,15000)};
 const loadInfo=()=>fetch('/data-info').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;DI=d;dataVer??=d.version;renderBar();renderAbout();if(d.version!==dataVer)reloadIdle()}).catch(()=>{});
 const updBtn=()=>DI?.update&&window.poeRestart?`<button class="lbtn on" data-a="restart" title="${esc(tt('about.ver',{v:DI.update}))}">${tt('bar.update')}</button>`:'';
-// имя в панели: список, когда персонажей несколько (лог не говорит, что вернулись на старого)
+// имя в панели: список для быстрого переключения (лог не говорит, что вернулись на старого) и вход на экран персонажей
 function charName(){
-  if(chars.length<(isNew?1:2))return esc(S.name||tt(isNew?'bar.newChar':'bar.waiting'));
+  const l=myChars(),btn=`<button class="chbtn" data-a="chars" aria-label="${esc(tt('chars.title'))}" title="${esc(tt('chars.title'))}">${gly('men')}</button>`;
+  if(l.length<(isNew?1:2))return esc(S.name||tt(isNew?'bar.newChar':'bar.waiting'))+(l.length?btn:'');
   const opt=(v,t,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(t)}</option>`;
-  return`<select id="charpick" aria-label="${esc(tt('stat.char'))}">${isNew?opt('',tt('bar.newChar'),true):''}${chars.map(c=>opt(c.name,c.level?`${c.name}, ${tt('bar.lvShort',{n:c.level})}`:c.name,c.name===S.name)).join('')}</select>`}
+  return`<select id="charpick" aria-label="${esc(tt('stat.char'))}">${S.name?'':opt('',tt(isNew?'bar.newChar':'bar.waiting'),true)}${l.map(c=>opt(c.name,c.lvl?`${c.name}, ${tt('bar.lvShort',{n:c.lvl})}`:c.name,c.current)).join('')}</select>${btn}`}
 function renderBar(){
   const t=totals(),z=Z()[zoneId()];
   $('#bar').innerHTML=`<div class="lv"><b>${S.lvl}</b><div>${charName()}<small>${[z?zname(z):S.zone||S.cls,z&&(z.t?tt('bar.town'):tt('bar.enemies',{n:z.l}))].filter(Boolean).map(esc).join(', ')}</small></div></div>
@@ -23,4 +24,4 @@ const TABS={gear:tGear,map:tMap,tree:tTree,stat:tStat,vs:tVs};
 let proReady=false;const isPro=()=>proReady&&S.mode==='pro'&&!S.compact;
 function renderTab(){if(isPro()){renderPro();return}document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));$('#tab').innerHTML=(TABS[S.tab]||tGear)()}
 function hideTip(){$('#tip').style.display='none';$('#tip').k=''}
-function renderAll(){document.body.classList.toggle('pro',isPro());document.body.classList.toggle('compact',!!S.compact);fs();if(isPro()){$('#tab').innerHTML='';$('#left').innerHTML=''}else{$('#pro').innerHTML='';renderLeft()}renderTab();renderBar();$('#lvl').value=S.lvl;hideTip()}
+function renderAll(){renderChars();document.body.classList.toggle('pro',isPro());document.body.classList.toggle('compact',!!S.compact);fs();if(isPro()){$('#tab').innerHTML='';$('#left').innerHTML=''}else{$('#pro').innerHTML='';renderLeft()}renderTab();renderBar();$('#lvl').value=S.lvl;hideTip()}

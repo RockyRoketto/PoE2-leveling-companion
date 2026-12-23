@@ -63,12 +63,30 @@ func (h *Hub) leftStart() bool {
 	return false
 }
 
-// Pick switches to a known character by hand: the log is silent when an old one comes back.
-func (h *Hub) Pick(name string) bool {
+// PickReq is a choice made by hand; all but the name is what the page remembers of the character.
+type PickReq struct {
+	Name   string   `json:"name"`
+	Level  int      `json:"level"`
+	Cls    string   `json:"cls"`
+	Alloc  []string `json:"alloc"`
+	Deaths int      `json:"deaths"`
+}
+
+// Pick switches to a character by hand: the log is silent when an old one comes back.
+// A name this log does not know is taken from the request, if it has a level.
+func (h *Hub) Pick(req PickReq) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if _, ok := h.chars[name]; !ok {
-		return false
+	name := req.Name
+	if _, ok := h.chars[name]; !ok && (h.st.Name == nil || name != *h.st.Name) {
+		if name == "" || len([]rune(name)) > 64 || req.Level < 1 || req.Level > 100 {
+			return false
+		}
+		p := charProgress{level: ip(req.Level), deaths: max(req.Deaths, 0), seen: []string{}, alloc: append([]string{}, req.Alloc...)}
+		if req.Cls != "" {
+			p.cls = sp(req.Cls)
+		}
+		h.chars[name] = p
 	}
 	if h.st.Name == nil || name != *h.st.Name {
 		h.switchChar(name)

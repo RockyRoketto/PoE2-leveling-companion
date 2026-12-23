@@ -218,10 +218,24 @@ test('guides: a backup restores every guide, replaces the same id and skips brok
   const q=guidesRestore([],JSON.stringify(bad),ok);eq([q.n,q.bad],[1,3]);
   for(const t of['','{}','[]','{"kind":"x"}',JSON.stringify(a)])eq(guidesRestore([a],t,ok).error,'backup')});
 test('chars: every character gets back its progress, guide and step edits',()=>{
-  const S={build:'ua',seen:['G1_1'],got:{},done:{x:true},gear:{},have:{Snipe:true},gl:{},sup:{},ptOff:1,pr:[1,2,3,4],lvl:9};
-  const rec=clone(charSave(S,'1: gem: X'));eq(rec.lvl,undefined);
+  const S={build:'ua',seen:['G1_1'],got:{},done:{x:true},gear:{},have:{Snipe:true},gl:{},sup:{},ptOff:1,pr:[1,2,3,4],lvl:9,zone:'x'};
+  const rec=clone(charSave(S,'1: gem: X'));eq([rec.lvl,rec.zone],[9,undefined]);
   const r=charLoad(rec,['ua','ub']);eq(r.guide,{id:'ua',custom:'1: gem: X'});eq([r.state.done,r.state.pr,r.state.ptOff],[{x:true},[1,2,3,4],1]);eq('build'in r.state,false);
   eq(charLoad(rec,['ub']).guide,null);eq(charLoad(null,['ua']),{state:charBlank(),guide:null});
   eq(charLoad({seen:['G1_2']},['ua']),{state:{...charBlank(),seen:['G1_2']},guide:null})});
+test('guides: a backup carries character progress; an old file without it still reads',()=>{
+  const rec={...charBlank(),lvl:12,have:{Snipe:true},build:'ua',custom:null},ok=()=>true;
+  const r=guidesRestore([],guidesBackup([],{Hero:rec}),ok);eq(r.chars,{Hero:{...rec,alloc:undefined}});
+  const old=JSON.stringify({kind:'poe-leveling-companion/guides',version:1,guides:[{id:'ua'}]});
+  eq([guidesRestore([],old,ok).n,guidesRestore([],old,ok).chars],[1,{}])});
+test('chars: a restored record keeps only known fields of the right type',()=>{
+  const c=charClean({lvl:'9',cls:'Ranger',seen:['G1_1',5],gear:{Body:{name:'A',stats:{life:5,'<b>':1,es:'<img>'}},x:1},pr:['7'],evil:1,build:3});
+  eq(c,{seen:['G1_1'],gear:{Body:{name:'A',stats:{life:5}}},pr:[7,0,0,0],cls:'Ranger',custom:null});
+  eq(charClean([]),null);eq([charNameOk('Hero'),charNameOk(''),charNameOk('__proto__')],[true,false,false])});
+test('chars: the list joins saved and logged characters, hides a deleted one until it levels',()=>{
+  const records={A:{lvl:5,build:'ua'},B:{lvl:9,cls:'Witch'}},live=[{name:'C',level:3,cls:'Monk'},{name:'B',level:10}];
+  const l=charList(records,live,{name:'D',lvl:2,seen:['z']},{A:5,C:2});
+  eq(l.map(c=>[c.name,c.lvl,c.cls,c.current]),[['D',2,'',true],['B',10,'Witch',false],['C',3,'Monk',false]]);
+  eq(charAct(['a','b','?'],{a:{a:3},b:{a:2}}),3);eq(charAct([],{}),0)});
 test('chars: guide owners list the current character by its open guide',()=>
   eq(guideOwners({A:{build:'ua'},B:{build:'ub'},C:{}},{name:'B',build:'ua'}),{ua:['B','A']}));

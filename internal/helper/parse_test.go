@@ -107,7 +107,7 @@ func TestNewCharacterAndPick(t *testing.T) {
 	if s.New || *s.Name != "Fresh" || s.Deaths != 1 || len(s.Chars) != 2 {
 		t.Fatalf("named: %+v", s)
 	}
-	if !h.Pick("Old") || h.Pick("Nobody") {
+	if !h.Pick(PickReq{Name: "Old"}) || h.Pick(PickReq{Name: "Nobody"}) {
 		t.Fatal("pick")
 	}
 	if s = h.Snapshot(); *s.Name != "Old" || *s.Level != 6 || s.Deaths != 0 {
@@ -116,6 +116,22 @@ func TestNewCharacterAndPick(t *testing.T) {
 	feed(h, ": Fresh has been slain.")
 	if s = h.Snapshot(); *s.Name != "Fresh" || s.Deaths != 2 {
 		t.Fatalf("death switches: %+v", s)
+	}
+}
+
+func TestPickUnknownCharacter(t *testing.T) {
+	h := NewHub()
+	feed(h, ": Hero (Ranger) is now level 6")
+	if !h.Pick(PickReq{Name: "Saved", Level: 30, Cls: "Witch", Alloc: []string{"a1"}, Deaths: 2}) {
+		t.Fatal("pick")
+	}
+	s := h.Snapshot()
+	if *s.Name != "Saved" || *s.Level != 30 || *s.Cls != "Witch" || s.Deaths != 2 || len(s.Alloc) != 1 || len(s.Chars) != 2 {
+		t.Fatalf("%+v", s)
+	}
+	feed(h, ": Hero (Ranger) is now level 7")
+	if s = h.Snapshot(); *s.Name != "Hero" || *s.Level != 7 {
+		t.Fatalf("log wins: %+v", s)
 	}
 }
 

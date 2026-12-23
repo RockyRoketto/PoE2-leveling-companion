@@ -34,7 +34,6 @@ document.addEventListener('click',e=>{
 addEventListener('keydown',e=>{
   if(e.target.classList?.contains('gname')){if(e.key==='Enter')renameGuide(e.target.dataset.gid,e.target.value);else if(e.key==='Escape'){renaming=null;renderGuides();e.stopPropagation()}return}
   if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on')}},true);
-document.addEventListener('change',e=>{if(e.target.id==='charpick'&&e.target.value)fetch('/char',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:e.target.value})}).catch(()=>{})});
 $('#lvl').onchange=e=>{S.lvl=Math.max(1,Math.min(100,+e.target.value||1));view=null;save();renderAll()};
 document.querySelectorAll('.pr').forEach((x,i)=>{x.value=S.pr[i];x.onchange=()=>{S.pr[i]=+x.value||0;save();renderAll()}});
 const log=t=>{$('#log').insertAdjacentHTML('afterbegin',`<div>${new Date().toLocaleTimeString()} ${esc(t)}</div>`)};

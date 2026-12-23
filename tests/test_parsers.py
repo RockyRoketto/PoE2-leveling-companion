@@ -62,6 +62,15 @@ class ParseTest(unittest.TestCase):
         self.feed(": Fresh has been slain.")
         self.assertEqual((STATE["name"], STATE["deaths"]), ("Fresh", 2))
 
+    def test_pick_character_the_log_does_not_know(self):
+        logparse.push_state = lambda: None
+        self.feed(": Hero (Ranger) is now level 6")
+        self.assertTrue(logparse.pick_char("Saved", 30, "Witch", ["a1"], 2))
+        self.assertEqual((STATE["name"], STATE["level"], STATE["cls"], STATE["alloc"], STATE["deaths"]),
+                         ("Saved", 30, "Witch", ["a1"], 2))
+        self.feed(": Hero (Ranger) is now level 7")
+        self.assertEqual((STATE["name"], STATE["level"]), ("Hero", 7))
+
     def test_unknown_line_ignored(self):
         self.feed(": something unexpected")
         self.assertIsNone(STATE["level"])

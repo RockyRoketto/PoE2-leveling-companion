@@ -81,8 +81,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def pick(self):
         try:
-            n = min(int(self.headers.get("Content-Length") or 0), 1024)
-            ok = pick_char(str(json.loads(self.rfile.read(n))["name"]))
+            n = min(int(self.headers.get("Content-Length") or 0), 16384)
+            d = json.loads(self.rfile.read(n))
+            ok = pick_char(str(d["name"]), int(d.get("level") or 0), str(d.get("cls") or ""),
+                           list(d.get("alloc") or []), int(d.get("deaths") or 0))
         except (ValueError, KeyError, TypeError):
             ok = False
         if not ok:

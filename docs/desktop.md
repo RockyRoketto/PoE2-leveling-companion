@@ -22,7 +22,8 @@ The program is one Windows exe written in Go. It runs the local helper (log, cli
 - A second launch brings the running window to the front.
 - WebView2 profile (the page's saved settings and custom builds) lives in `%LOCALAPPDATA%\poe-leveling-companion\webview`; logs in `app.log` next to it.
 - Icons that appeared after the build come from `icons-extra.zip` in the `data-latest` release: downloaded only if something is missing, checked by sha256, kept in `icons` next to the data pack (`internal/helper/iconpack.go`).
-- Guides are saved to a file and restored from the settings (`app/src/ui/backup.js`).
+- Guides and character progress are saved to a file and restored from the settings (`app/src/ui/backup.js`).
+- The client log names a character only at a level up (from level 2) or a death, so the page also switches characters by hand (`app/src/ui/chars.js`, POST `/char`).
 - Environment: `POE2_PORT`, `POE2_LOG` (Client.txt path, or pass it as the first argument), `POE2_DATA_URL`, `POE2_ROOT`, `POE2_NOUPDATE=1` (never replace the exe), `POE2_APP_URL`, `POE2_NOWINDOW=1` (helper only, for checks).
 
 ## Build

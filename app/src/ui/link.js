@@ -2,11 +2,7 @@
 function warn(t){$('#warn').textContent=t||'';$('#warn').style.display=t?'block':'none'}
 function applyState(st){
   chars=st.chars||[];isNew=!!st.new;
-  // у каждого персонажа свой прогресс; только что созданный начинает с чистого и пока без имени
-  if(isNew?S.name:st.name&&st.name!==S.name&&(S.name||store.get('char_'+st.name,null))){
-    if(S.name)store.set('char_'+S.name,charSave(S,store.get('custom',null)));
-    const c=charLoad(store.get('char_'+st.name,null),BUILDS.map(b=>b.id));Object.assign(S,c.state);S.name=st.name||'';
-    if(c.guide){store.set('custom',c.guide.custom);useBuild(c.guide.id)}else renderGuides();last=null;view=null;S.deaths=0;S.cls='';document.querySelectorAll('.pr').forEach((x,i)=>x.value=S.pr[i])}
+  if(!followLog(st)){gameOn=!!st.online;renderAll();return}
   if(JSON.stringify(st.alloc||null)!==JSON.stringify(S.alloc))view=null;
   S.alloc=st.alloc||null;S.fresh=st.fresh||0;warn(st.alloc?'':tt('link.oldHelper'));
   if(st.level&&st.level!==S.lvl){S.lvl=st.level;view=null}

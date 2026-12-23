@@ -18,6 +18,7 @@
 <aside id="set" class="pan"><div class="row"><h2 style="flex:1" data-i="set.title"></h2><button class="lbtn" data-a="set" data-i="set.close"></button></div>
  <h3 data-i="set.font"></h3><div class="row"><button class="lbtn" data-fs="-1" data-i-aria="set.smaller">A−</button><b id="fsv"></b><button class="lbtn" data-fs="1" data-i-aria="set.bigger">A+</button><button class="lbtn" data-fs="0" data-i="set.fontReset"></button></div>
  <h3 data-i="set.build"></h3><div class="row" id="builds"></div>
+ <div class="row"><button class="lbtn" data-a="chars" data-i="chars.title"></button></div>
  <h3 data-i="set.guides"></h3><div id="guides"></div>
  <h3 data-i="imp.fileTitle"></h3><div class="row"><button class="lbtn" data-a="impfile" data-i="imp.file"></button><input type="file" id="impFile" accept=".build,.json,.zip" multiple hidden></div>
  <h3 data-i="imp.codeTitle"></h3><textarea id="imp" style="min-height:5rem" spellcheck="false" data-i-aria="imp.codeTitle"></textarea><div class="row"><button class="lbtn" data-a="import" data-i="set.load"></button></div><div id="impOut"></div>
@@ -32,6 +33,7 @@
  <details id="about"><summary data-i="about.title"></summary><div id="aboutText"></div></details></aside>
 <div id="start"><div class="b-two"><section class="pan b-col b-door"><div class="b-row"><h2 data-i="imp.fileTitle" style="flex:1"></h2><button class="lbtn" data-b="startclose" data-i-aria="start.close">✕</button></div><div class="b-row"><button class="lbtn" data-a="startfile" data-i="imp.file"></button><input type="file" id="startFile" accept=".build,.json,.zip" multiple hidden></div><h2 data-i="imp.codeTitle"></h2><textarea id="startIn" spellcheck="false" data-i-aria="imp.codeTitle"></textarea><div class="b-row"><button class="lbtn" data-a="startimp" data-i="set.load"></button></div><div id="startOut"></div></section><section class="pan b-col" id="startBuild"></section></div></div>
 <div id="bld"></div>
+<div id="chars"></div>
 <div id="tip" class="tip"></div>
 <script src="/app/src/i18n/i18n.js"></script>
 <script src="/app/src/core/util.js"></script>
@@ -80,6 +82,7 @@
 <script src="/app/src/ui/backup.js"></script>
 <script src="/app/src/ui/builder-view.js"></script>
 <script src="/app/src/ui/builder.js"></script>
+<script src="/app/src/ui/chars.js"></script>
 <script src="/app/src/ui/link.js"></script>
 <script src="/app/src/pro/calc.js"></script>
 <script src="/app/src/pro/pro.js"></script>

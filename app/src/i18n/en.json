@@ -546,7 +546,7 @@
  "weapon.talisman": "talisman",
  "bak.save": "Save a copy",
  "bak.load": "Restore",
- "bak.err": "This file has no guide backup",
+ "bak.err": "This file has no backup in it",
  "bak.done": ["{n} guide restored", "{n} guides restored"],
  "bak.bad": ["{n} damaged skipped", "{n} damaged skipped"],
  "about.title": "Safety and honesty",
@@ -617,5 +617,13 @@
  "adv.gems": "Skill gems up to level {n}",
  "adv.gemUp": "{name}: level {n} is open",
  "adv.gemNow": "Now {n}.",
- "adv.gemNext": "Level {n} gem from character level {l}."
+ "adv.gemNext": "Level {n} gem from character level {l}.",
+"chars.title": "My characters",
+"chars.guide": "Guide",
+"chars.current": "Selected",
+"chars.pick": "Select",
+"chars.del": "Delete character",
+"chars.delAsk": "Delete {name} and its progress?",
+"chars.empty": "No characters yet",
+"bak.chars": "Characters: {n}"
 }

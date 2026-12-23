@@ -16,7 +16,7 @@ A leveling helper for Path of Exile 2. Load a build and play: the app reads `Cli
   3. **Build your own**: pick the class, ascendancy, skills with their supports, passives and weapon from lists. See [docs/builder.md](docs/builder.md).
 - The program's own build format: [docs/build-format.md](docs/build-format.md).
 - Full passive tree for all classes.
-- Several guides at once: each character from the log opens its own guide. Guides can be saved to a file and restored.
+- Several guides at once: each character from the log opens its own guide. The “My characters” screen shows level, act and guide, and switches between characters by hand: the log names a character only at a level up or death. Guides and character progress can be saved to a file and restored.
 - The program and its data update themselves. Offline, it keeps working on the last saved data.
 - English and Russian interface and game names.
 
