@@ -7,6 +7,7 @@
 --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .6 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}html{font-size:16px}
 body{margin:0;height:100vh;display:flex;flex-direction:column;background:radial-gradient(55% 70% at 22% 18%,#3a2512,transparent),radial-gradient(60% 60% at 85% 90%,#241509,transparent),var(--bg);color:var(--tx);font:1rem/1.4 "Segoe UI",sans-serif;overflow:hidden}
+body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}img,image,a{-webkit-user-drag:none}
 button,input,textarea,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0;text-align:left}
 input,textarea,select{background:var(--sunk);border:1px solid var(--ln);padding:.3rem .5rem}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--pale);outline-offset:1px}
