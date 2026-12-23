@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pob_fixture import make_pob  # noqa: E402
-SCRIPTS = ["app/src/i18n/i18n.js", "app/src/core/util.js", "app/src/core/gloss.js", "app/src/core/names.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/sets.js", "app/src/core/asc.js", "app/src/core/nodes.js", "app/src/core/pobtree.js", "app/src/core/pobstages.js", "app/src/core/import.js", "app/src/core/guideimport.js", "app/src/core/gamebuild.js", "app/src/core/buildzip.js", "app/src/core/guides.js", "app/src/core/chars.js", "app/src/core/support.js", "app/src/core/search.js", "app/src/core/catalog.js", "app/src/core/builder.js", "tests/core_tests.js", "tests/builder_tests.js", "tests/asc_tests.js", "tests/gamebuild_tests.js", "tests/pob_tests.js", "tests/sets_tests.js", "tests/report.js"]
+SCRIPTS = ["app/src/i18n/i18n.js", "app/src/core/util.js", "app/src/core/gloss.js", "app/src/core/names.js", "app/src/core/advice-data.js", "app/src/core/advice.js", "app/src/core/weights.js", "app/src/core/build.js", "app/src/core/steps.js", "app/src/core/sets.js", "app/src/core/asc.js", "app/src/core/nodes.js", "app/src/core/pobtree.js", "app/src/core/pobstages.js", "app/src/core/import.js", "app/src/core/guideimport.js", "app/src/core/gamebuild.js", "app/src/core/buildzip.js", "app/src/core/guides.js", "app/src/core/chars.js", "app/src/core/support.js", "app/src/core/search.js", "app/src/core/catalog.js", "app/src/core/builder.js", "tests/core_tests.js", "tests/builder_tests.js", "tests/asc_tests.js", "tests/gamebuild_tests.js", "tests/pob_tests.js", "tests/sets_tests.js", "tests/advice_tests.js", "tests/report.js"]
 
 
 def browsers():

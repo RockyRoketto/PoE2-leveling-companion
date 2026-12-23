@@ -1,6 +1,6 @@
 /* ---------- прогресс и гайд каждого персонажа: чистые функции, хранилище передаётся снаружи ---------- */
-const CHAR_KEYS=['seen','got','done','gear','have','gl','sup','ptOff','pr'];
-const charBlank=()=>({seen:[],got:{},done:{},gear:{},have:{},gl:{},sup:{},ptOff:0,pr:[0,0,0,0]});
+const CHAR_KEYS=['seen','got','done','gear','have','gl','sup','bag','ptOff','pr'];
+const charBlank=()=>({seen:[],got:{},done:{},gear:{},have:{},gl:{},sup:{},bag:{},ptOff:0,pr:[0,0,0,0]});
 // что запомнить о персонаже, с которого уходим: прогресс, открытый гайд и правки шагов к нему
 const charSave=(S,custom)=>({...Object.fromEntries(CHAR_KEYS.map(k=>[k,S[k]])),build:S.build,custom:custom||null});
 // saved: запись персонажа или null; ids: какие гайды есть сейчас.

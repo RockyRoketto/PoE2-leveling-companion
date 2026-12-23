@@ -14,4 +14,4 @@ function tGear(){
   const G=S.gear;let h='';
   if(last)h+=`<div class="last" data-tip="last">${im(itemIcon(last.it),'')}<div><b class="${last.c}">${last.big}</b><br>${esc(last.it.name)}</div>${last.can?`<button class="gbtn" data-a="wear">${tt('btn.worn')}</button>`:''}</div>`;
   return h+`<div class="doll">${DOLL.map(([a,k])=>{const key=k==='Quiver'?OFF.find(x=>G[x])||k:k,g=G[key];
-    return g?`<div class="sl it r${rar(g)}" style="grid-area:${a}" data-tip="gear:${key}">${im(itemIcon(g),'')||esc(g.name)}<span class="nm">${esc(g.name)}</span></div>`:`<div class="sl em" style="grid-area:${a}">${im(DB.items[EMPTY[k]],'')}<span>${tt('slot.'+k)}</span></div>`}).join('')}</div>${wantedGear()}`}
+    return g?`<div class="sl it r${rar(g)}" style="grid-area:${a}" data-tip="gear:${key}">${im(itemIcon(g),'')||esc(g.name)}<span class="nm">${esc(g.name)}</span></div>`:`<div class="sl em" style="grid-area:${a}">${im(DB.items[EMPTY[k]],'')}<span>${tt('slot.'+k)}</span></div>`}).join('')}</div>${wantedGear()}${adviceList()}`}

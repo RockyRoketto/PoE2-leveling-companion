@@ -1,6 +1,6 @@
 /* ---------- оценка предмета ---------- */
 function judge(it){
-  const slot=slotOf(it),cls=it.cls.toLowerCase(),need=+(it.lines.join('\n').match(/(?:Требу|Requires)[^\n]*?(?:[Уу]ров|Level)[^\d\n]*(\d+)/)||[])[1]||0;
+  const slot=slotOf(it),cls=it.cls.toLowerCase(),need=needLvl(it);
   if(/ловуш|trap/.test(cls))return{it,slot,c:'bad',big:tt('v.no'),why:tt('v.trap'),can:false};
   if(!SLOTS.includes(slot))return{it,slot,c:'mu',big:tt('v.notGear'),why:esc(it.cls),can:false};
   let key=slot;if(slot==='Ring'){const a=S.gear['Ring 1'],b=S.gear['Ring 2'];key=!a?'Ring 1':!b?'Ring 2':score(a)<=score(b)?'Ring 1':'Ring 2'}
@@ -19,7 +19,7 @@ function judge(it){
   return{it,slot:key,cur,c,big,can,why:d.join(', ')}}
 function handleItem(txt){
   gemV=gemDrop(txt);if(gemV){gemSide=gemV;if(!isPro())renderLeft();veil=true;log(`${tt('v.gemLog')}: ${gemAdvice(gemV.type,gemV.l).t}`);hideTip();drawVeil();clearTimeout(veilT);veilT=setTimeout(()=>{veil=false;drawVeil()},25000);return}
-  const it=parseItem(txt);sendLearn(it);last=judge(it);veil=true;log(`${it.name}: ${last.big}`);hideTip();drawVeil();renderTab();
+  const it=parseItem(txt);sendLearn(it);last=judge(it);keepFlask(it);veil=true;log(`${it.name}: ${last.big}`);hideTip();drawVeil();renderTab();
   clearTimeout(veilT);veilT=setTimeout(()=>{veil=false;drawVeil()},25000)}
 function drawVeil(){
   const v=$('#veil');

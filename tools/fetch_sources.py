@@ -24,7 +24,7 @@ def get(url):
 def main():
     out = os.path.join(ROOT, "vendor", "pob")
     os.makedirs(out, exist_ok=True)
-    jobs = [(n, POB + n) for n in ("Gems.lua", "Misc.lua")] + [(n + ".lua", POB + "Skills/" + n + ".lua") for n in SKILLS]
+    jobs = [(n, POB + n) for n in ("Gems.lua", "Misc.lua")] + [(n + ".lua", POB + "Skills/" + n + ".lua") for n in SKILLS] + [("ModItem.lua", POB + "ModItem.lua")]
     for name, url in jobs:
         body = get(url)
         if len(body) < 1000:
