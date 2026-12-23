@@ -17,7 +17,7 @@ A leveling helper for Path of Exile 2. Load a build and play: the app reads `Cli
 - The program's own build format: [docs/build-format.md](docs/build-format.md).
 - Full passive tree for all classes.
 - Several guides at once: each character from the log opens its own guide. Guides can be saved to a file and restored.
-- Data package updates itself daily. Offline, it keeps working on the last saved data.
+- The program and its data update themselves. Offline, it keeps working on the last saved data.
 - English and Russian interface and game names.
 
 ## Run
@@ -46,7 +46,7 @@ What the program does, checked against the code:
 - **Never** reads game memory, changes game files, presses keys or moves the mouse.
 - **Finds the game** by the list of running programs and the Steam folders, only to locate `Client.txt`.
 - **Keeps on your computer**, in `%LOCALAPPDATA%\poe-leveling-companion`: guides, settings, character progress, downloaded pobb.in pages, texts of copied items (`items.log`, up to 300 KB) and log lines it could not recognise (`learn.log`, chat is never saved). Delete the folder to remove everything.
-- **Network**: on start it downloads fresh data and missing icons from this repository's Releases. When you paste a `https://pobb.in/<id>` link, it downloads that one page. Nothing about you or your characters is sent. The local page is served on `127.0.0.1` and is not reachable from other computers.
+- **Network**: on start and every few hours it downloads fresh data, missing icons and new versions of the program from this repository's Releases. When you paste a `https://pobb.in/<id>` link, it downloads that one page. Nothing about you or your characters is sent. The local page is served on `127.0.0.1` and is not reachable from other computers.
 - **The window** is Microsoft Edge WebView2, a Microsoft component that makes its own requests to Microsoft servers.
 - **Works offline**: without a network it uses the data inside the exe or the last downloaded pack.
 

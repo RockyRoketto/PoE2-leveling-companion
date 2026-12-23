@@ -3,6 +3,7 @@ package helper
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -52,6 +53,8 @@ type Updater struct {
 	mu      sync.Mutex
 	source  string
 	active  fs.FS
+
+	OnChange func() // new data or icons are ready
 }
 
 func NewUpdater(bundled fs.FS, cacheDir string) *Updater {
@@ -152,7 +155,11 @@ func (u *Updater) fetch(name string, limit int64) ([]byte, error) {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "poe-leveling-companion")
-	resp, err := (&http.Client{Timeout: 10 * time.Second}).Do(req)
+	wait := 20 * time.Second
+	if limit > 1<<20 {
+		wait = 10 * time.Minute // slow connections must be able to finish a pack
+	}
+	resp, err := (&http.Client{Timeout: wait}).Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -248,7 +255,10 @@ func (u *Updater) install(raw []byte, m *manifest, rawManifest []byte) error {
 }
 
 // Check is one pass: compare versions, download and install if newer. Never panics.
-func (u *Updater) Check() bool {
+func (u *Updater) Check() bool { fresh, _ := u.check(); return fresh }
+
+// check returns whether new data was installed and whether the source answered properly.
+func (u *Updater) check() (fresh, ok bool) {
 	defer func() { _ = recover() }()
 	raw, err := u.fetch("manifest.json", 1<<20)
 	var m manifest
@@ -256,7 +266,7 @@ func (u *Updater) Check() bool {
 		err = json.Unmarshal(raw, &m)
 	}
 	if err == nil && m.Schema != dataSchema {
-		return false
+		return false, true // made for another version of the program
 	}
 	if err == nil {
 		if e := u.syncIcons(m.Icons); e != nil {
@@ -267,7 +277,7 @@ func (u *Updater) Check() bool {
 			have = c
 		}
 		if !vless(have, vkey(&m)) {
-			return false
+			return false, true
 		}
 		var z []byte
 		if z, err = u.fetch(m.Zip.Name, maxZip); err == nil {
@@ -276,12 +286,17 @@ func (u *Updater) Check() bool {
 	}
 	if err != nil {
 		log.Printf("data not updated (%v), using the stored pack", err)
-		return false
+		return false, false
 	}
 	u.Pick()
 	log.Printf("data updated to %s", m.Version)
-	return true
+	if u.OnChange != nil {
+		u.OnChange()
+	}
+	return true, true
 }
 
-// Start refreshes the pack in the background.
-func (u *Updater) Start() { go u.Check() }
+// Start refreshes the pack in the background, again and again while the program runs.
+func (u *Updater) Start(ctx context.Context) {
+	go repeat(ctx, func() bool { _, ok := u.check(); return ok })
+}

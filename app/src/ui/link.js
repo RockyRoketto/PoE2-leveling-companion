@@ -19,10 +19,11 @@ async function start(){
   applyStatic();renderLangs();renderAbout();loadGemDesc();
   fs();
   if(location.protocol==='file:'){fetch('http://127.0.0.1:8765/',{mode:'no-cors'}).then(()=>location.replace('http://127.0.0.1:8765/')).catch(()=>{});warn(tt('link.runStart'));renderAll();return}
+  await loadInfo();
   try{const[a,b,c,d,e]=await Promise.all(['data/items','data/skills','data/world','data/tree','builds'].map(n=>fetch(n==='builds'?'/builds':`/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()})));const gems=trackerGems(b,await fetch('/data/pro.json').then(r=>r.ok?r.json():null).catch(()=>null));GEM_RU=gems.ru;
     DB={items:a,skills:gems.skills,world:c,tree:d};loadBuilds(e)}
   catch{warn(tt('link.oldHelper2'))}
   renderAll();if(!userBuilds().length)showStart();initBuilder();const es=new EventSource('/events');
-  es.onopen=()=>{helperOn=true;renderBar()};es.onerror=()=>{helperOn=false;renderBar()};
-  es.addEventListener('state',e=>applyState(JSON.parse(e.data)));es.addEventListener('item',e=>handleItem(JSON.parse(e.data).text))}
+  es.onopen=()=>{helperOn=true;renderBar();loadInfo()};es.onerror=()=>{helperOn=false;renderBar()};
+  es.addEventListener('info',loadInfo);es.addEventListener('state',e=>applyState(JSON.parse(e.data)));es.addEventListener('item',e=>handleItem(JSON.parse(e.data).text))}
 start();

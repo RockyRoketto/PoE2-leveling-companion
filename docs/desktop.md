@@ -23,7 +23,7 @@ The program is one Windows exe written in Go. It runs the local helper (log, cli
 - WebView2 profile (the page's saved settings and custom builds) lives in `%LOCALAPPDATA%\poe-leveling-companion\webview`; logs in `app.log` next to it.
 - Icons that appeared after the build come from `icons-extra.zip` in the `data-latest` release: downloaded only if something is missing, checked by sha256, kept in `icons` next to the data pack (`internal/helper/iconpack.go`).
 - Guides are saved to a file and restored from the settings (`app/src/ui/backup.js`).
-- Environment: `POE2_PORT`, `POE2_LOG` (Client.txt path, or pass it as the first argument), `POE2_DATA_URL`, `POE2_ROOT`, `POE2_NOWINDOW=1` (helper only, for checks).
+- Environment: `POE2_PORT`, `POE2_LOG` (Client.txt path, or pass it as the first argument), `POE2_DATA_URL`, `POE2_ROOT`, `POE2_NOUPDATE=1` (never replace the exe), `POE2_APP_URL`, `POE2_NOWINDOW=1` (helper only, for checks).
 
 ## Build
 
@@ -32,5 +32,12 @@ The program is one Windows exe written in Go. It runs the local helper (log, cli
 ## Release
 
 1. `python -m unittest discover tests`, `go test ./internal/...`, `python tools/check_i18n.py`, `python tools/check_data.py`.
-2. Push a tag `v1.2.3`. `.github/workflows/release.yml` repeats the checks, builds the exe with that version and publishes it with a `.sha256` file. A manual run of the workflow only builds the exe and keeps it as an artifact.
-3. `.github/workflows/data.yml` refreshes the data pack every day. New gem names and pictures come from poe2db: six list pages and the missing pictures only, one request per second; if the site refuses, the previous names stay.
+2. Push a tag `v1.2.3`. `.github/workflows/release.yml` repeats the checks, builds the exe with that version and publishes it with a `.sha256` file and `version.json`, which installed programs read. A manual run of the workflow only builds the exe and keeps it as an artifact.
+3. `.github/workflows/data.yml` refreshes the data pack every day. New gem names, items, changed zones and pictures come from poe2db: about 45 list pages and the missing pictures only, one request per second; if the site refuses, the previous data stays. Each run continues the previous package, unless `data/` in the repository was edited. The workflow also re-enables itself, because GitHub stops schedules after 60 days without commits.
+
+## Updates on the player's computer
+
+- Data and icons: checked on start and every 6 hours, sooner after a failure. The page reloads itself when nobody is typing in it.
+- Program (`internal/helper/appupdate.go`): a newer release is downloaded next to the exe, checked by SHA-256, started once with `--selftest <version>` and swapped in. It works from the next launch or after the "Update" button. If the new version does not open its page in three launches, the previous exe comes back and that version is skipped.
+- The exe must lie in a writable folder. Local builds have the version `dev` and never update themselves.
+- Bump `SCHEMA` (`tools/data_pack.py`, `helper/dataupdate.py`) and `dataSchema` (`internal/helper/dataupdate.go`) only together with a program release: older programs then keep their last data until they update themselves.

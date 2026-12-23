@@ -32,6 +32,13 @@ jobs:
           ./tools/build_exe.ps1 -Version $v
           $h = (Get-FileHash dist/poe2-companion.exe -Algorithm SHA256).Hash.ToLower()
           "$h  poe2-companion.exe" | Set-Content dist/poe2-companion.exe.sha256
+          if ($v) {
+            # the same check the updater makes on the player's computer before replacing the exe
+            $p = Start-Process dist/poe2-companion.exe -ArgumentList "--selftest", $v -Wait -PassThru
+            if ($p.ExitCode) { throw "selftest failed" }
+            # read by installed programs: internal/helper/appupdate.go
+            @{ version = $v; name = "poe2-companion.exe"; sha256 = $h } | ConvertTo-Json | Set-Content dist/version.json
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: poe2-companion
@@ -41,4 +48,4 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/poe2-companion.exe dist/poe2-companion.exe.sha256 --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/poe2-companion.exe dist/poe2-companion.exe.sha256 dist/version.json --title "$GITHUB_REF_NAME" --generate-notes --latest

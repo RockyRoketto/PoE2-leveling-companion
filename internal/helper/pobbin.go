@@ -18,7 +18,8 @@ import (
 )
 
 // Version is shown in the UI and sent in the User-Agent; the release build sets it from the tag.
-var Version = "0.1.0"
+// A local build stays "dev" and never replaces itself.
+var Version = "dev"
 
 const (
 	RepoURL     = "https://github.com/RockyRoketto/poe-leveling-companion"

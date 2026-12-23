@@ -29,6 +29,7 @@ type Server struct {
 	Hub     *Hub
 	Learner *Learner
 	Updater *Updater
+	AppUpd  *AppUpdater
 	App     fs.FS // root holds index.html and src/
 	Data    fs.FS // bundled data: icons, manifest, packs
 	Builds  []fs.FS
@@ -150,7 +151,9 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 			s.icon(w, r, strings.TrimPrefix(name, "icons/"))
 		}
 	case p == "/data-info":
-		b, _ := json.Marshal(s.Updater.Info())
+		info := s.Updater.Info()
+		info["update"] = s.AppUpd.Ready()
+		b, _ := json.Marshal(info)
 		send(w, b, "application/json", "no-cache")
 	case p == "/builds":
 		b, _ := json.Marshal(LoadBuilds(s.Builds...))
@@ -184,6 +187,7 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	ch, done := s.Hub.Subscribe()
 	defer done()
+	s.AppUpd.Healthy() // the page has loaded and connected: this version works
 	tick := time.NewTicker(15 * time.Second)
 	defer tick.Stop()
 	for {

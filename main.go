@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"sync/atomic"
@@ -46,6 +47,13 @@ func sub(fsys fs.FS, dir string) fs.FS {
 }
 
 func main() {
+	if len(os.Args) > 2 && os.Args[1] == "--selftest" {
+		if err := helper.Selftest(sub(embedded, "app"), sub(embedded, "data"), os.Args[2]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	dir := userDir()
 	_ = os.MkdirAll(dir, 0o755)
 	if f, err := os.OpenFile(filepath.Join(dir, "app.log"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); err == nil {
@@ -71,6 +79,12 @@ func main() {
 		root = os.DirFS(r)
 	}
 	exe, _ := os.Executable()
+	app := helper.NewAppUpdater(exe, dir)
+	if app.Boot() {
+		_ = ln.Close()
+		relaunch(exe)
+		return
+	}
 	hub := helper.NewHub()
 	learner := helper.NewLearner(dir)
 	srv := &helper.Server{
@@ -79,13 +93,21 @@ func main() {
 		Builds:  []fs.FS{sub(root, "builds"), os.DirFS(filepath.Join(filepath.Dir(exe), "builds"))},
 		Pobbin:  helper.NewPobbin(filepath.Join(dir, "pobbin")),
 		Updater: helper.NewUpdater(sub(root, "data"), filepath.Join(dir, "data")),
+		AppUpd:  app,
+	}
+	// the page asks /data-info again and shows what is new
+	news := func() { hub.Push("info", nil) }
+	srv.Updater.OnChange = news
+	if app != nil {
+		app.OnReady = news
 	}
 	httpSrv := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = httpSrv.Serve(ln) }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	srv.Updater.Start()
+	srv.Updater.Start(ctx)
+	app.Start(ctx)
 	arg := ""
 	if len(os.Args) > 1 {
 		arg = os.Args[1]
@@ -97,12 +119,23 @@ func main() {
 		<-ctx.Done()
 		return
 	}
-	runWindow(dir, fmt.Sprintf("http://127.0.0.1:%d/", port))
+	again := runWindow(dir, fmt.Sprintf("http://127.0.0.1:%d/", port))
 	cancel()
 	_ = httpSrv.Close()
+	if again {
+		relaunch(exe)
+	}
 }
 
-func runWindow(dir, url string) {
+// relaunch starts the exe that now lies at this path, with the same arguments. The port must be free already.
+func relaunch(exe string) {
+	if err := exec.Command(exe, os.Args[1:]...).Start(); err != nil {
+		log.Printf("restart failed: %v", err)
+	}
+}
+
+// runWindow shows the window until it is closed; true means the page asked for a restart.
+func runWindow(dir, url string) bool {
 	saved, have := loadWinState(dir)
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		DataPath:      filepath.Join(dir, "webview"),
@@ -111,7 +144,7 @@ func runWindow(dir, url string) {
 	})
 	if w == nil {
 		message("Microsoft Edge WebView2 Runtime is missing.\nInstall it from https://developer.microsoft.com/microsoft-edge/webview2/ and start again.")
-		return
+		return false
 	}
 	defer w.Destroy()
 	hwnd := uintptr(w.Window())
@@ -132,6 +165,12 @@ func runWindow(dir, url string) {
 		top.Store(on)
 		w.Dispatch(func() { setTopmost(hwnd, on) })
 		return on
+	})
+
+	var again atomic.Bool
+	_ = w.Bind("poeRestart", func() {
+		again.Store(true)
+		w.Dispatch(w.Terminate)
 	})
 
 	// the window is destroyed before Run returns, so keep the last known bounds on disk
@@ -161,4 +200,5 @@ func runWindow(dir, url string) {
 
 	w.Navigate(url)
 	w.Run()
+	return again.Load()
 }
