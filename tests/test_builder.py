@@ -6,13 +6,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 read = lambda rel: (ROOT / rel).read_text(encoding="utf-8")
-FILES = ["core/support.js", "core/search.js", "core/catalog.js", "core/builder.js", "ui/builder.js", "ui/builder-view.js", "styles/builder.css"]
+FILES = ["core/support.js", "core/search.js", "core/catalog.js", "core/builder.js", "core/asc.js", "core/names.js", "ui/builder.js", "ui/builder-view.js", "styles/builder.css"]
 
 
 class BuilderFilesTest(unittest.TestCase):
     def test_weapon_icons_and_names(self):
         weapons = re.findall(r"\['(\w+)','(\w+)'\]", re.search(r"const WEAPONS=\[(.*?)\];", read("app/src/core/catalog.js")).group(1))
-        self.assertEqual(len(weapons), 9)
+        self.assertEqual(len(weapons), 11)
         icons = ROOT / "data" / "icons"
         for key, icon in weapons:
             if icons.is_dir():
@@ -34,7 +34,7 @@ class BuilderFilesTest(unittest.TestCase):
         for f in FILES:
             n = len(read("app/src/" + f).splitlines())
             self.assertLessEqual(n, 300, f)
-        for f in ("tests/builder_tests.js", "tests/core_tests.js"):
+        for f in ("tests/builder_tests.js", "tests/core_tests.js", "tests/asc_tests.js"):
             self.assertLessEqual(len(read(f).splitlines()), 300, f)
 
 

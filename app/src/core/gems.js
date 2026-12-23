@@ -21,7 +21,7 @@ function gemAdvice(type,l){ // l: уровень камня, если извес
     return GEM_REQ[tl]<=S.lvl?{t:tt('gem.levelUp',{name:ru(k)}),w:tt('gem.nowLevel',{cur:gl(k),n:tl,soon}),b:tt('gem.btnUp'),a:['up',k,tl]}
       :{t:tt('gem.skipUntil',{n:GEM_REQ[tl]}),w:tt('gem.nextNeed',{name:ru(k),cur:gl(k),n:tl,req:GEM_REQ[tl],soon})}}
   if(type==='sup'){
-    for(const k of mainFirst(skillIds()))if(h(k)&&!replaced(k))for(const x of skillOf(k).supports||[])if(!S.sup[k+'|'+x])return{t:tt('gem.make',{name:ru(x)}),w:tt('gem.insertInto',{name:ru(k)}),b:tt('gem.btnInserted'),a:['sup',k+'|'+x,1]};
+    for(const k of mainFirst(skillIds()))if(h(k)&&!replaced(k))for(const x of supAt(skillOf(k),S.lvl))if(!S.sup[k+'|'+x])return{t:tt('gem.make',{name:ru(x)}),w:tt('gem.insertInto',{name:ru(k)}),b:tt('gem.btnInserted'),a:['sup',k+'|'+x,1]};
     return{t:tt('gem.skip'),w:tt('gem.allIn')}}
   const sp=ofKind('spirit').filter(k=>!replaced(k)),k=sp.filter(x=>!h(x)).sort((a,b)=>skLvl(a)-skLvl(b))[0];
   if(!k)return{t:tt('gem.skip'),w:sp.length?tt('gem.noMoreSpirit',{name:ru(sp[0])}):tt('gem.notNeededB')};

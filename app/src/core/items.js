@@ -7,6 +7,7 @@ const RULES_RU=[
  [/(\d+)% повышение скорости передвижения/i,'ms'],
  [/([+-]?\d+) к силе/i,'str'],[/([+-]?\d+) к ловкости/i,'dex'],[/([+-]?\d+) к интеллекту/i,'int'],[/([+-]?\d+) ко всем характеристикам/i,'allattr'],
  [/([+-]?\d+) к духу/i,'spirit'],
+ [/([+-]?\d+) к меткости/i,'acc'],
  [/\+(\d+) к уровню всех .*(?:умений|камней)/i,'gemlvl'],
  [/(\d+)% повышение скорости (?:атаки|сотворения чар|умений)/i,'atkspeed'],
  [/Добавляет от (\d+) до (\d+) физического урона/i,'phys'],
@@ -32,6 +33,7 @@ function parseItem(txt){
    [/(\d+)% increased Movement Speed/i,'ms'],
    [/([+-]?\d+) to Strength/i,'str'],[/([+-]?\d+) to Dexterity/i,'dex'],[/([+-]?\d+) to Intelligence/i,'int'],[/([+-]?\d+) to all Attributes/i,'allattr'],
    [/([+-]?\d+) to Spirit/i,'spirit'],
+   [/([+-]?\d+) to Accuracy Rating/i,'acc'],
    [/\+(\d+) to Level of all .*Skills/i,'gemlvl'],[/\+(\d+) to Level of all .*Gems?/i,'gemlvl'],
    [/(\d+)% increased (?:Attack|Cast) Speed/i,'atkspeed'],
    [/(\d+)% increased (?:Spell |Physical |Elemental |Fire |Cold |Lightning |Chaos )?Damage/i,'dmg'],
@@ -58,7 +60,7 @@ function slotOf(it){
   return it.cls||'Unknown';
 }
 // оружие билда: как класс пишется в предмете и как его назвать
-const WEAPON={bow:[/^(?:луки|bows)/,'лук'],crossbow:[/^(?:самострел|арбалет|crossbow)/,'самострел'],wand:[/^(?:жезл|wand)/,'жезл'],staff:[/^(?:посох|stave|staff)/,'посох'],sceptre:[/^(?:скипетр|sceptre)/,'скипетр'],spear:[/^(?:копь|spear)/,'копьё'],mace:[/булав|mace/,'булава'],quarterstaff:[/^(?:боев\S* посох|quarterstav|quarterstaff)/,'боевой посох'],talisman:[/^(?:талисман|talisman)/,'талисман']};
+const WEAPON={bow:[/^(?:луки|bows)/,'лук'],crossbow:[/^(?:самострел|арбалет|crossbow)/,'самострел'],wand:[/^(?:жезл|wand)/,'жезл'],staff:[/^(?:посох|stave|staff)/,'посох'],sceptre:[/^(?:скипетр|sceptre)/,'скипетр'],spear:[/^(?:копь|spear)/,'копьё'],mace:[/булав|mace/,'булава'],sword:[/меч|sword/,'меч'],dagger:[/^(?:кинжал|dagger)/,'кинжал'],quarterstaff:[/^(?:боев\S* посох|quarterstav|quarterstaff)/,'боевой посох'],talisman:[/^(?:талисман|talisman)/,'талисман']};
 /* веса зависят от уровня: плоское здоровье и база защиты ценнее на низких уровнях, резисты — на высоких, скорость бега всегда */
 function W(){const L=Math.max(1,S.lvl||1),a=build.weights,w={...(ARCH_WEIGHTS[a]||ARCH_WEIGHTS.ranged)};
   const hp=Math.min(2,Math.max(.3,200/(28+12*L))); // +здоровья относительно общего запаса

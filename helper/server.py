@@ -10,7 +10,8 @@ import dataupdate
 import pobbin
 from config import DATA, PORT, POBBIN_CACHE, WEB
 from learn import learn_mod
-from state import CLIENTS, LOCK, STATE
+from logparse import pick_char
+from state import CLIENTS, LOCK, snapshot
 
 RE_DATA = re.compile(r"^/data/(?:icons/)?[A-Za-z0-9_-]+\.(?:webp|json)$")
 # только исходники страницы из app/src, без ".." (точка допустима лишь в расширении)
@@ -54,6 +55,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] == "/import-link":
             self.import_link()
             return
+        if self.path.split("?")[0] == "/char":
+            self.pick()
+            return
         if self.path.split("?")[0] != "/learn":
             self.close_connection = True
             self.send_error(404)
@@ -73,6 +77,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_response(204)
         self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def pick(self):
+        try:
+            n = min(int(self.headers.get("Content-Length") or 0), 1024)
+            ok = pick_char(str(json.loads(self.rfile.read(n))["name"]))
+        except (ValueError, KeyError, TypeError):
+            ok = False
+        if not ok:
+            self.close_connection = True
+            self.send_error(400)
+            return
+        self.send_response(204)
         self.end_headers()
 
     def import_link(self):
@@ -98,6 +115,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
             self.send_file(os.path.join(WEB, "index.html"), "text/html; charset=utf-8", "no-cache")
+        elif path == "/favicon.ico":
+            self.send_file(os.path.join(WEB, "favicon.ico"), "image/x-icon", "max-age=604800")
         elif RE_ASSET.match(path):
             rel = path[len("/app/"):]
             ext = os.path.splitext(rel)[1]
@@ -126,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 CLIENTS.append(q)
             try:
-                self.wfile.write(("event: state\ndata: %s\n\n" % json.dumps(STATE, ensure_ascii=False)).encode("utf-8"))
+                self.wfile.write(("event: state\ndata: %s\n\n" % json.dumps(snapshot(), ensure_ascii=False)).encode("utf-8"))
                 self.wfile.flush()
                 while True:
                     try:

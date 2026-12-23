@@ -1,6 +1,6 @@
 /* Конструктор: разметка. Состояние B и действия в ui/builder.js, модель в core/builder.js */
-const FACE={Warrior:'Boneshatter',Ranger:'Lightning Arrow',Huntress:'Whirling Slash',Mercenary:'Explosive Shot',Witch:'Contagion',Sorceress:'Arc',Monk:'Tempest Flurry',Druid:'Volcano'};
-const CLS_COL={Warrior:'#6b2a1c',Ranger:'#2f5a25',Huntress:'#4d5a1f',Mercenary:'#6a4a1a',Witch:'#4a2560',Sorceress:'#1f4470',Monk:'#1f5a58',Druid:'#5a3a22'};
+const FACE={Warrior:'Boneshatter',Ranger:'Lightning Arrow',Huntress:'Whirling Slash',Mercenary:'Explosive Shot',Duelist:'Engage',Shadow:'Ethereal Knives',Witch:'Contagion',Sorceress:'Arc',Monk:'Tempest Flurry',Druid:'Volcano'};
+const CLS_COL={Warrior:'#6b2a1c',Ranger:'#2f5a25',Huntress:'#4d5a1f',Mercenary:'#6a4a1a',Duelist:'#6e1f3a',Shadow:'#33304f',Witch:'#4a2560',Sorceress:'#1f4470',Monk:'#1f5a58',Druid:'#5a3a22'};
 const B_STEPS=['cls','asc','main','sup','more','pass','wep','done'],B_PROFILES=['melee','ranged','spell','minion','flask'];
 const bim=(f,c='')=>f?`<img class="b-im ${c}" alt="" src="/data/icons/${esc(f)}.webp">`:`<span class="b-im ${c}"></span>`;
 const gemOf=n=>B.cat?.by(n)||B.cat?.by(n,true),gname=g=>g?gemName(g):'';
@@ -20,12 +20,14 @@ function sheet(){
     return`<button class="b-ln ${s==='sup'&&d.ui.cur===i?'cur':''}" data-b="skill" data-c="${i}">${bim(g?.i)}<span><small>${tt(k.main?'bld.mainSkill':'bld.skill')}, ${tt('bld.fromLvl',{n:k.level})}</small><b>${esc(gname(g)||k.id)}</b><span class="b-mini">${mini(k)}</span></span></button>`}).join('');
   return`<section class="pan b-col b-sheet"><h2>${none?tt('bld.sheet'):esc(shownName(d,B.cat||{by:()=>null}))}</h2>
   ${sheetLine('cls',d.cls&&bim(face(d.cls)),tt('bld.step.cls'),d.cls&&className(d.cls),{cur:s==='cls'})}
-  ${sheetLine('asc','',tt('bld.step.asc'),d.asc,{cur:s==='asc'})}
+  ${sheetLine('asc','',tt('bld.step.asc'),d.asc&&esc(ascName(d.asc)),{cur:s==='asc',html:ascPicked()?`<small>${ascPicked()}</small>`:''})}
   ${sk||sheetLine('main','',tt('bld.mainSkill'),'',{cur:s==='main'})}
   ${d.skills.length?`<button class="b-ln no ${s==='more'?'cur':''}" data-b="go" data-x="more"><span><b>${tt('bld.addSkill')}</b></span></button>`:''}
   ${sheetLine('pass','<i class="b-dia"></i>',d.goals.length?tt('bld.passives')+', '+tt('bld.points',{n:p.points}):tt('bld.passives'),d.goals.map(nodeName).join(', '),{cur:s==='pass'})}
   ${sheetLine('wep',w&&bim(w[1],'sq'),tt('bld.weapon'),w&&tt('weapon.'+w[0]),{cur:s==='wep'})}
   <span class="b-sp"></span><button class="gbtn" data-b="fin" ${draftReady(d)?'':'disabled'}>${tt('bld.toTracker')}</button></section>`}
+const ascPicked=()=>(B.d.nodes||[]).map(id=>esc(ascNode(DB.tree,B.d.asc,id)?.n||id)).join(', ');
+const ascPts=()=>ascRoute(DB.tree,B.d.asc,B.d.nodes||[]).points;
 /* ---------- списки ---------- */
 const lvlOf=g=>g.tier>0?GEM_REQ[g.tier]||1:1;
 function gemRow(g,act,on,x={}){
@@ -82,14 +84,20 @@ function tplRow(){const l=templates();if(!l.length)return'';
 function stepBody(){
   const d=B.d,s=d.ui.step;
   if(s==='cls')return`<div class="b-scr"><div class="b-tiles">${clsTiles(d.cls)}</div></div>${d.cls?'':tplRow()}`;
-  if(s==='asc')return`<div class="b-scr"><div class="b-tiles ${ASC_OF[d.cls].length===3?'n3':'n2'}">${ASC_OF[d.cls].map(a=>bTile('asc',a,a,'',d.asc===a,`--k:${CLS_COL[d.cls]}`)).join('')}</div><button class="lbtn" style="margin-top:1rem" data-b="asc" data-x="">${tt('bld.noAsc')}</button></div>`;
+  if(s==='asc')return ascBody();
   if(s==='wep')return`<div class="b-scr"><div class="b-tiles low">${weapTiles()}</div>${profiles()}</div>`;
   if(s==='pass')return goalChips()+finder();
   if(s==='done')return`<div class="b-scr b-col" style="padding:4px"><input class="b-q" id="bname" aria-label="${esc(tt('bld.name'))}" value="${esc(shownName(d,B.cat||{by:()=>null}))}" maxlength="${GUIDE_NAME_MAX}">${summary()}</div>`;
   if(s==='sup')return`<div class="b-rs"><div class="b-col">${ring()}${skillBar()}</div><div class="b-col">${finder()}</div></div>`;
   return finder()}
+function ascBody(){const d=B.d,list=ascChoices(DB.tree,d.asc,d.nodes||[]),max=ascMax(DB.tree),pts=list.length?ascPts():0;
+  const tiles=`<div class="b-tiles ${ASC_OF[d.cls].length===3?'n3':'n2'} ${list.length?'low':''}">${ASC_OF[d.cls].map(a=>bTile('asc',a,ascName(a),'',d.asc===a,`--k:${CLS_COL[d.cls]}`)).join('')}</div>`;
+  const rows=list.map(c=>{const n=ascNode(DB.tree,d.asc,c.id),full=!c.on&&pts+c.add>max&&!DB.tree.asc[d.asc].nodes[c.id].p;
+    return`<button class="b-gem ${c.on?'on':''}" data-b="anode" data-x="${c.id}" ${full?'disabled':''}><i class="b-dia"></i><span><b>${esc(n.n)}</b><small>${n.d.slice(0,3).map(esc).join('<br>')}</small></span><span class="b-num">${c.on?'✓':c.add}<small>${c.on?'':tt('bld.ptShort')}</small></span></button>`}).join('');
+  return`<div class="b-scr">${tiles}${rows?`<div class="b-gems">${rows}</div>`:''}<button class="lbtn" style="margin-top:1rem" data-b="asc" data-x="">${tt('bld.noAsc')}</button></div>`}
 function navInfo(){const d=B.d,s=d.ui.step,k=d.skills[d.ui.cur];
   if(s==='sup'&&k)return tt('bld.picked',{n:filledSockets(k),m:k.sup.length});
+  if(s==='asc'&&d.nodes?.length)return tt('bld.points',{n:ascPts()})+' / '+ascMax(DB.tree);
   if(s==='more')return tt('bld.skillsN',{n:d.skills.length});
   if(s==='pass'){const p=pts();return p.points?tt('bld.pointsAt',{n:p.points,lvl:p.level})+(p.lost.length?', '+tt('bld.lost',{n:p.lost.length}):''):''}
   return''}

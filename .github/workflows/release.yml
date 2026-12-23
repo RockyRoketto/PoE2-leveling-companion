@@ -1,0 +1,44 @@
+name: release
+# тег v1.2.3: проверки, сборка exe, выкладка в Releases. Ручной запуск только собирает exe и кладёт его в артефакты
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tests
+        shell: bash
+        run: |
+          python -m unittest discover tests
+          python tools/check_i18n.py
+          python tools/check_data.py
+      - name: Build exe
+        shell: pwsh
+        run: |
+          go install github.com/tc-hib/go-winres@v0.3.3
+          $env:PATH += ";$(go env GOPATH)\bin"
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "" }
+          ./tools/build_exe.ps1 -Version $v
+          $h = (Get-FileHash dist/poe2-companion.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  poe2-companion.exe" | Set-Content dist/poe2-companion.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poe2-companion
+          path: dist/poe2-companion.exe*
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/poe2-companion.exe dist/poe2-companion.exe.sha256 --title "$GITHUB_REF_NAME" --generate-notes

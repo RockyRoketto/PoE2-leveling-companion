@@ -2,17 +2,17 @@
    Названия игры: английское из data/gems.json, русское только если оно есть в data/pro.json или в GLOSS */
 // какие характеристики и оружие у класса: по ним предлагаем умения в первую очередь
 const CLASS_INFO={Warrior:{attr:[1,0,0],weap:['Mace']},Ranger:{attr:[0,1,0],weap:['Bow']},Huntress:{attr:[0,1,0],weap:['Spear']},
-  Mercenary:{attr:[1,1,0],weap:['Crossbow']},Witch:{attr:[0,0,1],weap:[]},Sorceress:{attr:[0,0,1],weap:[]},Monk:{attr:[0,1,1],weap:['Quarterstaff']},Druid:{attr:[1,0,1],weap:['Talisman']}};
+  Mercenary:{attr:[1,1,0],weap:['Crossbow']},Duelist:{attr:[1,1,0],weap:['Sword']},Shadow:{attr:[0,1,1],weap:['Dagger']},Witch:{attr:[0,0,1],weap:[]},Sorceress:{attr:[0,0,1],weap:[]},Monk:{attr:[0,1,1],weap:['Quarterstaff']},Druid:{attr:[1,0,1],weap:['Talisman']}};
 const BUILD_CLASSES=()=>Object.keys(ASC_OF).filter(c=>CLASS_INFO[c]); // только классы с асценданси
 // оружие билда (weapon.class), значок из data/icons. Посох и боевой посох, талисман: значки у них свои
-const WEAPONS=[['mace','2hmace05'],['bow','bow05'],['crossbow','2hcrossbow05'],['spear','1hspear05'],['wand','wand05'],['staff','staff05'],['sceptre','sceptre05'],['quarterstaff','warstaff05'],['talisman','primaltalisman']];
+const WEAPONS=[['mace','2hmace05'],['bow','bow05'],['crossbow','2hcrossbow05'],['spear','1hspear05'],['sword','1hsword05'],['dagger','dagger05'],['wand','wand05'],['staff','staff05'],['sceptre','sceptre05'],['quarterstaff','warstaff05'],['talisman','primaltalisman']];
 const classRu=c=>GUIDE_CLASS_RU[c]?GUIDE_CLASS_RU[c][0].toUpperCase()+GUIDE_CLASS_RU[c].slice(1):c;
 const className=(c,l=I18N.lang)=>l==='ru'?classRu(c):c;
-// gems.json + pro.json -> {all, skills, supports, vocab, by(name,support?)}
-function gemCatalog(gems,pro,gloss=typeof GLOSS!=='undefined'?GLOSS:{}){
+// gems.json + pro.json (gems и словарь ru для остальных) -> {all, skills, supports, vocab, by(name,support?)}
+function gemCatalog(gems,pro,more={},gloss=typeof GLOSS!=='undefined'?GLOSS:{}){
   const ru=new Map(pro.map(p=>[p.en+'|'+(p.t==='Support'),p])),all=[];
   for(const g of gems){const p=ru.get(g.name+'|'+!!g.support);
-    all.push({en:g.name,ru:p?.ru&&p.ru!==g.name?p.ru:gloss[g.name]||'',i:p?.i||(g.support?'uncutsupportgem':'uncutskillgem'),support:!!g.support,type:g.type,tags:g.tags||'',weapons:g.weapons||'',tier:g.tier|0,needs:g.needs||[],a:[g.str,g.dex,g.int]})}
+    all.push({en:g.name,ru:p?.ru&&p.ru!==g.name?p.ru:gloss[g.name]||!p&&more[g.name]||'',i:p?.i||(g.support?'uncutsupportgem':'uncutskillgem'),support:!!g.support,type:g.type,tags:g.tags||'',weapons:g.weapons||'',tier:g.tier|0,needs:g.needs||[],a:[g.str,g.dex,g.int]})}
   // в данных одно имя бывает у нескольких записей (вариации, предметные копии): берём ту, у которой выше tier, то есть настоящий камень
   const best=new Map();for(const g of all){const k=g.en+'|'+g.support,o=best.get(k);if(!o||g.tier>o.tier)best.set(k,g)}
   all.splice(0,all.length,...all.filter(g=>best.get(g.en+'|'+g.support)===g));

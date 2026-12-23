@@ -11,20 +11,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags: icons are compared with the first release
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Fetch previous manifest
-        run: curl -fsSL -o prev.json "https://github.com/${{ github.repository }}/releases/download/data-latest/manifest.json" || echo "no previous package"
+      - name: Fetch previous package
+        # иконки прошлых запусков кладём обратно, чтобы не качать их с сайта каждый день
+        run: |
+          BASE="https://github.com/${{ github.repository }}/releases/download/data-latest"
+          curl -fsSL -o prev.json "$BASE/manifest.json" || echo "no previous package"
+          if curl -fsSL -o icons-prev.zip "$BASE/icons-extra.zip"; then unzip -nq icons-prev.zip -d data/icons; fi
       - name: Build and validate package
         # любая ошибка проверки роняет шаг: пакет не публикуется, игроки остаются на прошлом
         run: |
-          if [ -s prev.json ]; then python tools/build_data.py --prev prev.json; else python tools/build_data.py; fi
+          ARGS=()
+          if [ -s prev.json ]; then ARGS+=(--prev prev.json); fi
+          FIRST=$(git tag -l 'v*' --sort=v:refname | head -n 1)
+          if [ -n "$FIRST" ]; then ARGS+=(--icons-since "$FIRST"); fi
+          python tools/build_data.py "${ARGS[@]}"
       - name: Publish package
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(python -c "import json;print(json.load(open('dist/manifest.json'))['version'])")
           gh release view data-latest >/dev/null 2>&1 || gh release create data-latest --title "Data package" --notes "Automatic data package" --prerelease
-          gh release upload data-latest dist/data-pack.zip dist/manifest.json --clobber
+          FILES=(dist/data-pack.zip)
+          if [ -f dist/icons-extra.zip ]; then FILES+=(dist/icons-extra.zip); fi
+          gh release upload data-latest "${FILES[@]}" --clobber
+          gh release upload data-latest dist/manifest.json --clobber
           gh release edit data-latest --notes "Data package $V"

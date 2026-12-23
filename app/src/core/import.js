@@ -75,9 +75,11 @@ function pobToBuild(xml,ctx){
   const w=guessWeights(main);if(w)b.weights=w;
   b.skills=skills;
   const tr=root.querySelector('Tree'),specs=tr?xmlKids(tr,'Spec'):[],spec=specs[(+tr?.getAttribute('activeSpec')||1)-1]||specs[0];
-  const ids=(spec?.getAttribute('nodes')||'').split(',').map(Number).filter(Number.isInteger);
+  let ids=(spec?.getAttribute('nodes')||'').split(',').map(Number).filter(Number.isInteger);
+  const an=ascOf(ctx.tree,asc);
+  if(an){const goals=ascChoices(ctx.tree,asc).map(c=>c.id).filter(n=>ids.includes(n));
+    if(goals.length)b.ascendancy.nodes=goals;ids=ids.filter(n=>!an.nodes[n])}
   const w2=[{code:'levels'}];
-  if(b.ascendancy)w2.push({code:'asclevel'});
   if(granted)w2.push({code:'granted',n:granted});
   const start=treeRoot(cls,ctx.tree);
   if(start===undefined)w2.push({code:'treeclass'}); // класса нет в данных: старт неизвестен
@@ -93,7 +95,7 @@ function pobToBuild(xml,ctx){
 // общая проверка: формат, неизвестные камни, цели вне дерева
 function checkImport(b,ctx,warns){
   const errors=validateBuild(b,{weights:IMPORT_WEIGHTS()});if(errors.length)return{error:'invalid',errors};
-  const known=new Set(ctx.gems.map(g=>g.name)),names=[...new Set(b.skills.flatMap(s=>[s.id,...s.supports||[]]).filter(n=>!known.has(n)))];
+  const known=new Set(ctx.gems.flatMap(g=>[g.name,g.name.replace(/:\s*\{\d\}/,'')])),names=[...new Set(b.skills.flatMap(s=>[s.id,...s.supports||[]]).filter(n=>!known.has(n)))]; // «Spectre: {0}» приходит без места под имя
   if(names.length)warns.push({code:'unknowngems',names});
   const lost=buildRoute(b,ctx.tree).lost;if(lost.length)warns.push({code:'lost',n:lost.length});
   return{build:b,warns}}
@@ -105,6 +107,7 @@ async function importPob(code,ctx){
 function importJson(text,ctx){
   const t=text.replace(/^\uFEFF/,'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
   let b;try{b=JSON.parse(t)}catch{return{error:'json'}}
+  if(isGameBuild(b))return importGameBuild(b,ctx); // файл .build из планировщика игры
   return checkImport(b,ctx,[])}
 
 // ссылка: читаем только pobb.in, остальные не трогаем. ctx.fetchLink(url) -> {code,url,title} или {error}, его даёт интерфейс

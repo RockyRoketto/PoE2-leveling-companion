@@ -48,7 +48,7 @@ for m in re.finditer(r'^\t\["([^"]+)"\] = \{', g, re.M):
         id=m.group(1).split('/')[-1], name=gv('name'), effect=eff, type=gv('gemType'),
         tags=gv('tagString'), str=gn('reqStr'), dex=gn('reqDex'), int=gn('reqInt'),
         tier=gn('Tier'), maxLvl=gn('naturalMaxLevel'), weapons=gv('weaponRequirements'),
-        support=sk.get('support', False), lvlReq=sk.get('lvlReq', []),
+        support=sk.get('support', False), game=gv('gameId'), lvlReq=sk.get('lvlReq', []),
         cast=sk.get('cast'), needs=sk.get('supports', []), desc=sk.get('desc', ''),
     ))
 out = os.path.join(root, 'data', 'gems.json')

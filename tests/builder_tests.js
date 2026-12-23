@@ -1,5 +1,5 @@
 /* Builder tests: support compatibility, search, draft model. Run by test_core.py after core_tests.js (same helpers) */
-const BG=FX.gems,CAT=gemCatalog(BG,FX.pro),VOC=skillVocab(BG),BCTX={cat:CAT,tree:FX.tree,lang:'ru'};
+const BG=FX.gems,CAT=gemCatalog(BG,FX.pro,FX.ru),VOC=skillVocab(BG),BCTX={cat:CAT,tree:FX.tree,lang:'ru'};
 const gem=n=>BG.find(g=>g.name===n),fit=(s,k)=>supportFit(gem(s).needs,gem(k),VOC);
 const fake=(type,tags='',weapons=null)=>({type,tags,weapons}),F3=(needs,sk)=>supportFit(needs,sk,VOC);
 
@@ -119,4 +119,4 @@ test('copy for another character: new identity, class change drops the tree',()=
 test('quick input: names in either language, unknown ones come with a hint',()=>{
   const r=quickParse('Ice Nova, '+(CAT.by('Spark').ru||'Spark')+'\nspakr; zzzzq, Ice Nova',CAT.skills,CAT.sIndex);
   eq(r.found.map(g=>g.en),['Ice Nova','Spark']);eq(r.unknown.map(u=>[u.text,u.hint?.en]),[['spakr','Spark'],['zzzzq',undefined]])});
-test('class names: Russian from the existing glossary, English otherwise',()=>eq([className('Ranger','ru'),className('Ranger','en'),className('Huntress','ru')],['Рейнджер','Ranger','Охотница']));
+test('class names: Russian from the existing glossary, English otherwise',()=>eq([className('Ranger','ru'),className('Ranger','en'),className('Huntress','ru')],['Охотница','Ranger','Копейщица']));

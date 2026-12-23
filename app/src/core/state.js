@@ -7,8 +7,8 @@ if(!S.have)S.have={};
 S.gl??={};S.sup??={}; // уровни умений и вставленные камни поддержки
 S.build??=S.arch==='spell'?'lich-contagion':'pathfinder-explosive-concoction';delete S.arch; // раньше билдов было два и они жили в коде
 if(!S.fixSnipe){delete S.have.Snipe;S.fixSnipe=1} // раньше галочка ставилась сама, по ошибке
-if(!S.fixDef){for(const k in S.gear){const g=S.gear[k];if(g&&g.lines&&g.lines.length){try{g.stats=parseItem(g.lines.join('\n')).stats}catch(e){}}}S.fixDef=1} // пересчёт надетого с базовой защитой
+if(!S.fixDef||!S.fixAcc){for(const k in S.gear){const g=S.gear[k];if(g&&g.lines&&g.lines.length){try{g.stats=parseItem(g.lines.join('\n')).stats}catch(e){}}}S.fixDef=S.fixAcc=1} // пересчёт надетого: базовая защита, меткость
 const save=()=>store.set('state',S);
 let gemV=null,gemSide=null;
-let DB={items:{},skills:{},world:{acts:[],zones:{}},tree:null},last=null,veil=false,actSel=null,view=null,gameOn=false,helperOn=false,veilT,drag=null;
+let DB={items:{},skills:{},world:{acts:[],zones:{}},tree:null},last=null,veil=false,actSel=null,view=null,gameOn=false,helperOn=false,chars=[],isNew=false,veilT,drag=null;
 const im=(f,c='ic')=>f?`<img class="${c}" src="/data/icons/${f}.webp" alt="">`:'';

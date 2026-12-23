@@ -93,3 +93,36 @@ func TestInitialReadFromFile(t *testing.T) {
 		t.Fatalf("%+v pos=%d", s, pos)
 	}
 }
+
+func TestNewCharacterAndPick(t *testing.T) {
+	h := NewHub()
+	feed(h, `Generating level 1 area "G1_1"`, ": Old (Ranger) is now level 6", `Generating level 5 area "G1_5"`,
+		`Generating level 1 area "G1_1"`)
+	s := h.Snapshot()
+	if !s.New || s.Name != nil || *s.Level != 1 || len(s.Chars) != 1 {
+		t.Fatalf("new: %+v", s)
+	}
+	feed(h, ": Fresh has been slain.")
+	s = h.Snapshot()
+	if s.New || *s.Name != "Fresh" || s.Deaths != 1 || len(s.Chars) != 2 {
+		t.Fatalf("named: %+v", s)
+	}
+	if !h.Pick("Old") || h.Pick("Nobody") {
+		t.Fatal("pick")
+	}
+	if s = h.Snapshot(); *s.Name != "Old" || *s.Level != 6 || s.Deaths != 0 {
+		t.Fatalf("picked: %+v", s)
+	}
+	feed(h, ": Fresh has been slain.")
+	if s = h.Snapshot(); *s.Name != "Fresh" || s.Deaths != 2 {
+		t.Fatalf("death switches: %+v", s)
+	}
+}
+
+func TestStartAreaAgainKeepsCharacter(t *testing.T) {
+	h := NewHub()
+	feed(h, `Generating level 1 area "G1_1"`, ": Hero (Ranger) is now level 2", `Generating level 1 area "G1_1"`)
+	if s := h.Snapshot(); s.New || *s.Name != "Hero" {
+		t.Fatalf("%+v", s)
+	}
+}

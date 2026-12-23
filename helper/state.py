@@ -4,7 +4,7 @@ import threading
 
 STATE = {"log": None, "online": False, "level": None, "zone": None,
          "area_level": None, "area_id": None, "seen": [], "cls": None, "name": None, "deaths": 0,
-         "alloc": [], "fresh": 0}  # alloc: вкачанные таланты, fresh: сколько вложено с последнего уровня
+         "alloc": [], "fresh": 0, "new": False, "chars": []}  # alloc: вкачанные таланты, fresh: сколько вложено с последнего уровня
 CHARS = {}  # прогресс остальных персонажей, чтобы не терять при переключении
 LOCK = threading.Lock()
 CLIENTS = []
@@ -17,5 +17,13 @@ def push(event, data):
             q.put(msg)
 
 
+def snapshot():
+    """Состояние для страницы вместе со списком известных персонажей."""
+    chars = {n: {"name": n, "level": c["level"], "cls": c["cls"]} for n, c in CHARS.items()}
+    if STATE["name"]:
+        chars[STATE["name"]] = {"name": STATE["name"], "level": STATE["level"], "cls": STATE["cls"]}
+    return dict(STATE, chars=[chars[n] for n in sorted(chars)])
+
+
 def push_state():
-    push("state", STATE)
+    push("state", snapshot())

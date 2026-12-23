@@ -3,7 +3,7 @@ const B={d:null,saved:null,cat:null,q:'',all:false,maybe:false,quickOn:false,qui
 let CAT_P=null;
 const bctx=()=>({cat:B.cat,tree:DB.tree,lang:I18N.lang});
 function loadCat(){
-  CAT_P||=Promise.all(['gems','pro'].map(n=>fetch(`/data/${n}.json`).then(r=>r.json()))).then(([g,p])=>{GEMS||=g;B.cat=gemCatalog(g,p.gems);return B.cat}).catch(()=>{CAT_P=null;return null});
+  CAT_P||=Promise.all(['gems','pro'].map(n=>fetch(`/data/${n}.json`).then(r=>r.json()))).then(([g,p])=>{GEMS||=g;B.cat=gemCatalog(g,p.gems,p.ru);return B.cat}).catch(()=>{CAT_P=null;return null});
   return CAT_P}
 const saveDraft=()=>store.set('draft',B.d?{d:B.d,open:B.open}:null);
 const templates=()=>[...BUILDS.filter(b=>!b.user),...store.get('btpl',[])];
@@ -33,7 +33,9 @@ function finish(){
 const ACT={
   cls(x){openBuilder(setClass(B.open&&B.d?B.d:newDraft(),x));go('asc')},
   newbuild(){showStart()},startclose(){$('#start').classList.remove('on')},
-  asc(x){upd(setAsc(B.d,x));go('main')},
+  asc(x){if(!x){upd(B.d.asc?setAsc(B.d,B.d.asc):B.d);go('main');return}
+    upd(setAsc(B.d,x));if(!ascOf(DB.tree,x))go('main')},
+  anode(x){upd(toggleAscNode(B.d,+x,DB.tree))},
   go(x,c){if(!canGo(x))return;const i=c!==''&&c!==undefined?+c:undefined;go(x,i===undefined?{}:{cur:i})},
   skill(x,c){ // умение из списка или строка листа
     if(c!==undefined&&c!==''){go('sup',{cur:+c,sock:0});return}

@@ -47,6 +47,10 @@ def process(name, d):
             g["en"] = clean(g["en"])
             if g.get("ru"):
                 g["ru"] = clean(g["ru"], True)
+        if "ru" in d:  # остальные гемы: имя, занятое другим гемом, не берём, останется английское
+            extra = {clean(k): clean(v, True) for k, v in d["ru"].items()}
+            taken = [g.get("ru") for g in d["gems"]] + list(extra.values())
+            d["ru"] = {k: v for k, v in extra.items() if taken.count(v) == 1}
     elif name == "tree":
         for v in d["pass"].values():
             v["ru"] = clean(v["ru"], True)

@@ -1,11 +1,11 @@
 {
  "schema": 2,
- "version": "2026.12.20",
- "date": "2026-12-20",
+ "version": "2026.12.22",
+ "date": "2026-12-22",
  "zip": {
   "name": "data-pack.zip",
-  "size": 395114,
-  "sha256": "5083fe1330e9cf2d8f8567db261ddbaaa1284ecf89dbc838d4ed5d49773f4d58"
+  "size": 405547,
+  "sha256": "068c09d89d4e29f9bf462cbcb066ec42c385794d28f3f583573042b082323492"
  },
  "files": {
   "gems.json": {
@@ -17,8 +17,8 @@
    "sha256": "919245547e7f4e34b7a310389db6bc15af5f462ee9ba3e07653615edd55e5c51"
   },
   "pro.json": {
-   "size": 325986,
-   "sha256": "c53685bec6b68f34743a2b95784925bc9fdd57a16cceaa10bceecad463d61162"
+   "size": 345042,
+   "sha256": "a5236c3f0ea87829f8f2272971e465a330988544c603d3c6ccf4395eeff18ef1"
   },
   "skills.json": {
    "size": 13612,
@@ -29,8 +29,8 @@
    "sha256": "23c5ea2c8920d3db5cd61de6941885d6db2fa2e039f43b7195a67224f1ae2668"
   },
   "world.json": {
-   "size": 38803,
-   "sha256": "ca37a8bec9c41df4ab49378880c1474c3332d98da34e9770982da4293c3caa92"
+   "size": 47949,
+   "sha256": "23f277d5dcd17449802e9038a590c654952277f7c4874d6e9409edda187a22b8"
   }
  },
  "counts": {

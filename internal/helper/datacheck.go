@@ -53,7 +53,7 @@ var rootKeys = map[string][]string{
 	"pro.json":   {"gems", "req", "mon"},
 }
 
-var classes = []string{"Warrior", "Ranger", "Huntress", "Mercenary", "Witch", "Sorceress", "Monk", "Druid"}
+var classes = []string{"Warrior", "Ranger", "Huntress", "Mercenary", "Witch", "Sorceress", "Monk", "Druid", "Duelist", "Shadow"}
 var zoneKeys = []string{"n", "s", "a", "l", "t", "w", "b", "o", "c"}
 var proGemKeys = []string{"en", "ru", "tags", "tier"}
 

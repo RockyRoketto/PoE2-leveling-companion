@@ -10,48 +10,49 @@ A leveling helper for Path of Exile 2. Load a build and play: the app reads `Cli
 - Step-by-step guide: which gem to take or socket, which passive to pick, where to go next.
 - Two interface modes: **Simple** (only the next step) and **Pro** (gem requirements, tags, item stats, passive route).
 - Compact window: a single card for a second monitor.
-- Build import from a Path of Building 2 code or a manual JSON file. Format: [docs/build-format.md](docs/build-format.md).
-- Build constructor ("Build your own"): pick the class, ascendancy, skills with their supports, passives and weapon from lists; the result is a normal build. See [docs/builder.md](docs/builder.md).
+- Three ways to load a build:
+  1. **.build file** (the format of the in-game build planner). Get it with the "Download Build File" button on a build page; a zip with several files is read too. Tried with Maxroll and Mobalytics, one build each; from Mobalytics only the campaign stages are taken.
+  2. **PoB code** (Path of Building 2). The same field takes a pobb.in link or the text of a guide.
+  3. **Build your own**: pick the class, ascendancy, skills with their supports, passives and weapon from lists. See [docs/builder.md](docs/builder.md).
+- The program's own build format: [docs/build-format.md](docs/build-format.md).
 - Full passive tree for all classes.
+- Several guides at once: each character from the log opens its own guide. Guides can be saved to a file and restored.
 - Data package updates itself daily. Offline, it keeps working on the last saved data.
 - English and Russian interface and game names.
 
 ## Run
 
-Requirements: Windows and Python 3.
+Download `poe2-companion.exe` from [Releases](https://github.com/RockyRoketto/poe-leveling-companion/releases) and start it. No installation, no console, no Python. Windows 10/11 with the WebView2 runtime is needed (preinstalled on Windows 11).
 
-Double-click `start.vbs` to run without a console window (`python tools/make_shortcut.py` puts a shortcut with the program icon on the Desktop). `start.bat` is the same with a console, for debugging.
+The exe is not signed, so Windows SmartScreen may warn about an unknown publisher. Each release has a `.sha256` file to check the download, and the exe is built from this source by [the release workflow](.github/workflows/release.yml).
 
-```
-start.bat
-```
+The window remembers its size and position; the "Pin" button in the bottom bar keeps it above the game. More: [desktop window](docs/desktop.md).
 
-or
+### From source
 
-```
-python helper/main.py
-```
-
-Then open http://localhost:8765 in a browser (the port can be changed with the `POE2_PORT` environment variable).
-
-### Native window (Go)
-
-A single `poe2-companion.exe` with its own window and icon, no console and no Python. It needs Windows 10/11 with the WebView2 runtime (preinstalled on Windows 11).
+Go 1.27+:
 
 ```
-powershell -File tools/build_exe.ps1
+pwsh -File tools/build_exe.ps1
 ```
 
-This needs Go 1.27+ and writes `dist/poe2-companion.exe` (the page, data and builds are embedded). The window remembers its size and position; the "Pin" button in the bottom bar keeps it above the game. See [desktop window](docs/desktop.md).
+The result is `dist/poe2-companion.exe` with the page, data and builds inside. There is also an older Python helper (`start.bat`, or `start.vbs` without a console) that opens the same page in a browser at http://localhost:8765; it does not download missing icons.
 
-A packaged `.exe` will be published in Releases.
+## Safety and honesty
 
-## How it works
+What the program does, checked against the code:
 
-- Reads only `Client.txt` and the clipboard.
-- Does not read game memory and does not send input to the game.
-- Everything runs locally. The network is used for two things only: downloading the data package from this repository's Releases, and, when you paste a `https://pobb.in/<id>` link, downloading that one page from pobb.in. Nothing else, and nothing about you is sent.
-- Link import is polite: one request per pasted link, an honest `User-Agent` (`poe-leveling-companion/<version>` with the repository address), a 10 second timeout, a size limit, no redirects to other sites, no retries. The page is cached on disk, so the same link is not requested twice. The program never touches the paths that the site's robots.txt closes (`/raw`, `/json`, `/xml`, `/api`, `/pob`, `/login`). If the site refuses (403, 429 or a check page), the program says so and does not try to get around it. The source of an imported build is shown next to its name.
+- **Reads** the game log `Client.txt` and the clipboard. When the clipboard changes, the text is checked by its first words (`Item Class:`): a game item is used, anything else is dropped at once.
+- **Never** reads game memory, changes game files, presses keys or moves the mouse.
+- **Finds the game** by the list of running programs and the Steam folders, only to locate `Client.txt`.
+- **Keeps on your computer**, in `%LOCALAPPDATA%\poe-leveling-companion`: guides, settings, character progress, downloaded pobb.in pages, texts of copied items (`items.log`, up to 300 KB) and log lines it could not recognise (`learn.log`, chat is never saved). Delete the folder to remove everything.
+- **Network**: on start it downloads fresh data and missing icons from this repository's Releases. When you paste a `https://pobb.in/<id>` link, it downloads that one page. Nothing about you or your characters is sent. The local page is served on `127.0.0.1` and is not reachable from other computers.
+- **The window** is Microsoft Edge WebView2, a Microsoft component that makes its own requests to Microsoft servers.
+- **Works offline**: without a network it uses the data inside the exe or the last downloaded pack.
+
+Link import is polite: one request per pasted link, an honest `User-Agent` (`poe-leveling-companion/<version>` with the repository address), a 10 second timeout, a size limit, no redirects to other sites, no retries, a disk cache. Paths closed by the site's robots.txt are never requested. If the site refuses, the program says so and does not try to get around it.
+
+The data is not an official product of Grinding Gear Games: the passive tree comes from their public export, gem numbers from Path of Building, Russian names, areas and pictures from poe2db. See [NOTICE.md](NOTICE.md).
 
 ## Development
 
@@ -68,4 +69,4 @@ Docs: [build format](docs/build-format.md), [builder](docs/builder.md), [localiz
 
 MIT, see [LICENSE](LICENSE). Third-party data and trademarks: [NOTICE.md](NOTICE.md).
 
-This project is not affiliated with or endorsed by Grinding Gear Games. Path of Exile is a trademark of Grinding Gear Games.
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Path of Exile is a trademark of Grinding Gear Games.

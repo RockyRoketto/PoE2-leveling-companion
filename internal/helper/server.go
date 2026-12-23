@@ -89,6 +89,17 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 		s.importLink(w, r)
 		return
 	}
+	if r.URL.Path == "/char" {
+		var in struct {
+			Name string `json:"name"`
+		}
+		if json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in) != nil || !s.Hub.Pick(in.Name) {
+			http.Error(w, "bad request", http.StatusBadRequest)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
 	if r.URL.Path != "/learn" {
 		http.NotFound(w, r)
 		return
@@ -123,6 +134,8 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case p == "/" || p == "/index.html":
 		sendFile(w, s.App, "index.html", "text/html; charset=utf-8", "no-cache")
+	case p == "/favicon.ico":
+		sendFile(w, s.App, "favicon.ico", "image/x-icon", "max-age=604800")
 	case reAsset.MatchString(p):
 		sendFile(w, s.App, strings.TrimPrefix(p, "/app/"), assetTypes[path.Ext(p)], "no-cache")
 	case reData.MatchString(p):
@@ -134,7 +147,7 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 			}
 			sendFile(w, src, name, "application/json; charset=utf-8", "no-cache")
 		} else {
-			sendFile(w, s.Data, name, "image/webp", "max-age=604800")
+			s.icon(w, r, strings.TrimPrefix(name, "icons/"))
 		}
 	case p == "/data-info":
 		b, _ := json.Marshal(s.Updater.Info())
@@ -147,6 +160,15 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+func (s *Server) icon(w http.ResponseWriter, r *http.Request, name string) {
+	b, err := s.Updater.Icon(name)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	send(w, b, "image/webp", "max-age=604800")
 }
 
 func (s *Server) events(w http.ResponseWriter, r *http.Request) {

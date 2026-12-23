@@ -4,7 +4,9 @@
 Русские описания (info, pass, route) берутся из прежнего tree.json, их собирает build.py из poe2db.
 Пишет: nodes {узел: [x, y, вид 0 мелкий / 1 заметный / 2 ключевой]}, edges, ids {id из Client.txt: узел},
 starts {класс: узел}, lock {узел: класс или "*"}: открывается не сразу, en {узел: [имя, строки]},
-over {класс: {узел: [имя, строки]}}: у этого класса узел другой, same {узел: такой же узел с русским описанием}."""
+over {класс: {узел: [имя, строки]}}: у этого класса узел другой, same {узел: такой же узел с русским описанием},
+asc {асценданси: {cls, start, nodes {узел: {n имя, d строки, g id из Client.txt, t заметный, f бесплатный, p выбор из, r требует}}, edges}}.
+trials и asc_ru переносятся из прежнего tree.json, их собирает asc_data.py из poe2db."""
 import json
 import re
 import sys
@@ -26,6 +28,55 @@ def linked(near, start):
             seen.add(v)
             queue.append(v)
     return seen
+
+
+def swapped(base, pairs, over):
+    """Асценданси без своих узлов (Abyssal Lich): дерево другой, часть узлов заменена (overridePairs)."""
+    new = {k: str(o) for k, o in pairs.items() if k in base["nodes"] and str(o) in over}
+    nodes = {}
+    for k, n in base["nodes"].items():
+        if k in new:
+            w = words(over[new[k]])
+            n = dict(n, n=w[0], d=w[1:], g=over[new[k]].get("id", n["g"]))
+        nodes[new.get(k, k)] = n
+    num = lambda x: int(new.get(str(x), x))
+    return {"cls": base["cls"], "start": num(base["start"]), "nodes": nodes,
+            "edges": sorted(sorted((num(a), num(b))) for a, b in base["edges"])}
+
+
+def ascendancies(raw, classes, over):
+    """Узлы асценданси из экспорта: свой маленький граф у каждой."""
+    out, by_id = {}, {}
+    for c in classes:
+        for a in c["ascendancies"]:
+            if not a or not a.get("id") or not a.get("name"):  # без имени: ещё не выпущена
+                continue
+            pool = {k: v for k, v in raw.items() if v.get("ascendancyId") == a["id"]}
+            start = [k for k, v in pool.items() if v.get("isAscendancyStart")]
+            if not start:
+                base = by_id.get(a["id"].rstrip("b"))
+                if base and a.get("overridePairs"):
+                    out[a["name"]] = dict(swapped(base, a["overridePairs"], over), id=a["id"])
+                continue
+            nodes, edges = {}, set()
+            for k, v in pool.items():
+                w = words(v)
+                n = {"n": w[0], "d": w[1:], "g": v["id"]}
+                if v.get("isNotable"):
+                    n["t"] = 1
+                if v.get("isFree") or v.get("isAscendancyStart") or v.get("isMultipleChoiceOption"):
+                    n["f"] = 1  # не тратит очко асценданси, как считает PoB
+                if v.get("isMultipleChoiceOption") and v.get("multipleChoiceParent"):
+                    n["p"] = int(v["multipleChoiceParent"])
+                need = [int(x) for x in (v.get("unlockConstraint") or {}).get("nodes", []) if str(x) in pool]
+                if need:
+                    n["r"] = need
+                nodes[k] = n
+                for o in v["out"] + v["in"]:
+                    if o in pool:
+                        edges.add(tuple(sorted((int(k), int(o)))))
+            out[a["name"]] = by_id[a["id"]] = {"id": a["id"], "cls": c["name"], "start": int(start[0]), "nodes": nodes, "edges": sorted(map(list, edges))}
+    return out
 
 
 def build(src, old):
@@ -68,7 +119,8 @@ def build(src, old):
                   for k in keep},
         "edges": sorted([int(a), int(b)] for a in keep for b in near[a] if int(a) < int(b)),
         "ids": {pool[k]["id"]: int(k) for k in keep if pool[k].get("id")},
-        "lock": lock, "en": en, "over": over, "same": same}
+        "lock": lock, "en": en, "over": over, "same": same,
+        "asc": ascendancies(raw, classes, src["skillOverrides"]), "trials": old.get("trials", []), "asc_ru": old.get("asc_ru", {})}
 
 
 def main():

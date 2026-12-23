@@ -1,7 +1,8 @@
 """Полное обновление данных: исходники -> data/ -> проверка -> пакет в dist/.
-Запуск: python tools/build_data.py [--prev manifest.json] [--offline]
+Запуск: python tools/build_data.py [--prev manifest.json] [--icons-since метка_git] [--offline]
 --offline: не качать исходники, только проверить и упаковать то, что лежит в data/.
-Имена с poe2db (items, skills, world, pro) обновляются отдельно локальными скриптами: им нужен кэш страниц."""
+Имена и иконки гемов добираются с poe2db (6 страниц и только недостающие картинки, с паузами). Не вышло: остаются прежние.
+Предметы, умения билдов и локации (items, skills, world) обновляются руками после крупных патчей."""
 import os
 import shutil
 import subprocess
@@ -18,6 +19,13 @@ def run(*a):
         raise SystemExit("шаг упал: " + " ".join(os.path.basename(x) for x in a))
 
 
+def soft(*a):
+    """Шаг, без которого пакет всё равно годен: сайт недоступен или отказал."""
+    r = subprocess.run([PY, *a], cwd=ROOT)
+    if r.returncode:
+        print("пропущено:", os.path.basename(a[0]))
+
+
 def main():
     args = sys.argv[1:]
     if "--offline" in args:
@@ -27,6 +35,10 @@ def main():
         run("tools/fetch_sources.py", ggg)
         run("tools/pob_gems.py")
         run("tools/ggg_tree.py", os.path.join(ggg, "data.json"), "data/tree.json")
+        soft("tools/asc_data.py")
+        run("tools/pro_data.py")
+        soft("tools/gem_ru.py")
+        soft("tools/gem_icons.py")
     run("tools/names.py")
     run("tools/data_pack.py", "dist", *args)
     shutil.copyfile(os.path.join(ROOT, "dist", "manifest.json"), os.path.join(ROOT, "data", "manifest.json"))

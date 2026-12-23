@@ -21,24 +21,31 @@ function adoptBuild(b){
   if(!b.id)b.id=guideId(b);
   store.set('ubuilds',guidesAdd(userBuilds(),b));
   loadBuilds(BUILDS.filter(x=>!x.user));S.build=b.id;store.set('custom',null);useBuild(b.id);save()}
-async function doImport(){
-  const r=await importFromText($('#imp').value,impMsg);if(!r)return;
+async function doImport(text=$('#imp').value){
+  const r=await importFromText(text,impMsg);if(!r)return;
   $('#imp').value='';renderAll();
   impMsg('ok',tt('imp.loaded')+': '+esc(loc(r.b.name))+(r.b.source?'<div class="mu">'+esc(tt('imp.source',{src:buildSrc(r.b)}))+'</div>':'')+r.warns.map(w=>'<div class="mu">'+esc(impWarn(w))+'</div>').join(''))}
 function dropBuild(id){const left=guidesRemove(userBuilds(),id);store.set('ubuilds',left);
   if(S.build===id){S.build=guidesAfterRemove(left,id);store.set('custom',null)}
   loadBuilds(BUILDS.filter(x=>!x.user));save();renderAll();if(!left.length)showStart()}
 /* ---------- стартовое окно и список гайдов в настройках ---------- */
-const showStart=()=>{$('#start').classList.add('on');$('#set').classList.remove('on');$('#startIn').focus()};
-async function startImport(){
+const showStart=()=>{$('#start').classList.add('on');$('#set').classList.remove('on');$('#startFile').previousElementSibling.focus()};
+async function startImport(text=$('#startIn').value){
   const out=(c,t)=>{$('#startOut').innerHTML=`<div class="${c}">${t}</div>`};
-  const r=await importFromText($('#startIn').value,out);if(!r)return;
+  const r=await importFromText(text,out);if(!r)return;
   $('#startIn').value='';$('#startOut').innerHTML='';$('#start').classList.remove('on');renderAll()}
+// файл билда: читаем и отправляем тем же путём, что и вставку
+function pickBuildFile(input,load){$(input).onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length||files.some(f=>f.size>5e6))return;
+  let text='';try{text=await readBuildFiles(files)}catch{} // битый zip: «пусто»
+  load(text)}}
+pickBuildFile('#impFile',doImport);pickBuildFile('#startFile',startImport);
 let renaming=null;
+const charRecords=()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('poe2_char_')).map(k=>[k.slice(10),store.get(k.slice(5),null)]));
 function renderGuides(){
-  const l=userBuilds();
+  const l=userBuilds(),own=guideOwners(charRecords(),S.name?{name:S.name,build:S.build}:null);
   $('#guides').innerHTML=l.map(b=>b.id===renaming
     ?`<div class="row grow"><input class="gname" data-gid="${esc(b.id)}" maxlength="${GUIDE_NAME_MAX}" value="${esc(loc(b.name))}"><button class="lbtn" data-gok="${esc(b.id)}">OK</button></div>`
-    :`<div class="row grow"><button class="lbtn gsel ${b.id===S.build?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}${b.source?`<span class="mu"> · ${esc(buildSrc(b))}</span>`:''}</button><button class="lbtn" data-gedit="${esc(b.id)}" aria-label="${esc(tt('bld.edit'))}" title="${esc(tt('bld.edit'))}">${gly('gear')}</button><button class="lbtn" data-gren="${esc(b.id)}" aria-label="${esc(tt('set.renameGuide'))}">✎</button><button class="lbtn" data-ubdel="${esc(b.id)}" aria-label="${esc(tt('set.delBuild'))}">✕</button></div>`).join('');
+    :`<div class="row grow"><button class="lbtn gsel ${b.id===S.build?'on':''}" data-guide="${esc(b.id)}">${esc(loc(b.name))}${own[b.id]?`<span class="mu"> · ${esc(own[b.id].join(', '))}</span>`:''}${b.source?`<span class="mu"> · ${esc(buildSrc(b))}</span>`:''}</button><button class="lbtn" data-gedit="${esc(b.id)}" aria-label="${esc(tt('bld.edit'))}" title="${esc(tt('bld.edit'))}">${gly('gear')}</button><button class="lbtn" data-gren="${esc(b.id)}" aria-label="${esc(tt('set.renameGuide'))}">✎</button><button class="lbtn" data-ubdel="${esc(b.id)}" aria-label="${esc(tt('set.delBuild'))}">✕</button></div>`).join('');
   const i=$('#guides .gname');if(i){i.focus();i.select()}}
 function renameGuide(id,name){store.set('ubuilds',guidesRename(userBuilds(),id,name));renaming=null;loadBuilds(BUILDS.filter(x=>!x.user));renderAll()}

@@ -66,7 +66,7 @@ test('pob import gives a complete connected route over the same nodes',()=>{cons
 test('pob import is the same for any node order',()=>{const q=n=>POB.xml.replace(/nodes="[^"]*"/,`nodes="${n}"`),a=POB.nodes.slice().reverse().join(',');
   eq(pobToBuild(q(a),CTX).build.passives,pobToBuild(POB.xml,CTX).build.passives)});
 test('pob import reports what it guessed or lost',()=>{const r=pobToBuild(POB.xml,CTX);
-  eq(r.warns.map(w=>w.code),['levels','asclevel','granted','dropped']);eq(r.warns.find(w=>w.code==='dropped').n,1)});
+  eq(r.warns.map(w=>w.code),['levels','granted','dropped']);eq(r.warns.find(w=>w.code==='dropped').n,1)});
 test('pob import without a tree still gives skills',()=>{const r=pobToBuild(POB.xml.replace(/nodes="[^"]*"/,'nodes=""'),CTX);
   eq(r.build.passives,undefined);eq(r.warns.some(w=>w.code==='nopassives'),true)});
 test('pob import names gems that are not in the data',()=>{const r=pobToBuild(POB.xml.replace(POB.snipe,'<Gem nameSpec="Nope" skillId="NopePlayer" gemId="Metadata/X" level="1" enabled="true"/>'),CTX);
@@ -130,7 +130,7 @@ test('pob complete route has nothing added',()=>eq(pobToBuild(POB.xml,CTX).warns
 
 /* ---------- the tree of every class ---------- */
 const T=FX.tree,num=o=>Object.keys(o).map(Number);
-test('every playable class has a start',()=>{for(const c of['Warrior','Ranger','Huntress','Mercenary','Witch','Sorceress','Monk','Druid'])if(!T.nodes[treeRoot(c,T)])throw Error(c);
+test('every playable class has a start',()=>{for(const c of['Warrior','Ranger','Huntress','Mercenary','Witch','Sorceress','Monk','Druid','Duelist','Shadow'])if(!T.nodes[treeRoot(c,T)])throw Error(c);
   eq([treeRoot('Nobody',T),treeRoot('constructor',T)],[undefined,undefined])});
 // дальние заметные узлы со всех сторон дерева: маршрут к ним идёт мимо чужих стартов
 const FAR=num(T.nodes).filter(n=>T.nodes[n][2]===1&&!T.lock[n]).sort((a,b)=>a-b).filter((n,i)=>i%90===0);
@@ -211,3 +211,17 @@ test('guides: add replaces the same id, rename trims and keeps others, remove pi
 test('guides: a renamed guide is still a valid build and shows its new name',async()=>{
   const r=await importAny('Ranger\nLevel 3: Escape Shot',CTX);const b=r.build;b.id=guideId(b);
   const l=guidesRename([b],b.id,'Рейнджер Вася');eq(validateBuild(l[0]),[]);eq(loc(l[0].name,'en'),'Рейнджер Вася')});
+test('guides: a backup restores every guide, replaces the same id and skips broken ones',()=>{
+  const a={...clone(LICH),id:'ua'},b={...clone(PF),id:'ub'},ok=x=>!validateBuild(x).length;
+  const r=guidesRestore([{...a,name:'old'}],guidesBackup([a,{...b,user:1}]),ok);eq([r.n,r.bad],[2,0]);eq(r.list,[a,b]);
+  const bad=JSON.parse(guidesBackup([a,b]));bad.guides[0].skills=1;bad.guides.push(null,{...b,id:'<x>'});
+  const q=guidesRestore([],JSON.stringify(bad),ok);eq([q.n,q.bad],[1,3]);
+  for(const t of['','{}','[]','{"kind":"x"}',JSON.stringify(a)])eq(guidesRestore([a],t,ok).error,'backup')});
+test('chars: every character gets back its progress, guide and step edits',()=>{
+  const S={build:'ua',seen:['G1_1'],got:{},done:{x:true},gear:{},have:{Snipe:true},gl:{},sup:{},ptOff:1,pr:[1,2,3,4],lvl:9};
+  const rec=clone(charSave(S,'1: gem: X'));eq(rec.lvl,undefined);
+  const r=charLoad(rec,['ua','ub']);eq(r.guide,{id:'ua',custom:'1: gem: X'});eq([r.state.done,r.state.pr,r.state.ptOff],[{x:true},[1,2,3,4],1]);eq('build'in r.state,false);
+  eq(charLoad(rec,['ub']).guide,null);eq(charLoad(null,['ua']),{state:charBlank(),guide:null});
+  eq(charLoad({seen:['G1_2']},['ua']),{state:{...charBlank(),seen:['G1_2']},guide:null})});
+test('chars: guide owners list the current character by its open guide',()=>
+  eq(guideOwners({A:{build:'ua'},B:{build:'ub'},C:{}},{name:'B',build:'ua'}),{ua:['B','A']}));

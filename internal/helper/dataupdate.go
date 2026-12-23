@@ -40,6 +40,7 @@ type manifest struct {
 		SHA256 string `json:"sha256"`
 	} `json:"files"`
 	Counts map[string]int `json:"counts"`
+	Icons  *iconPack      `json:"icons"`
 }
 
 // Updater picks the working data pack (downloaded if newer and intact, else bundled)
@@ -132,7 +133,7 @@ func (u *Updater) Info() map[string]any {
 	u.mu.Lock()
 	active, source := u.active, u.source
 	u.mu.Unlock()
-	out := map[string]any{"version": nil, "date": nil, "source": source, "stale": true}
+	out := map[string]any{"version": nil, "date": nil, "source": source, "stale": true, "app": Version}
 	m := readManifest(active)
 	if m == nil {
 		return out
@@ -258,6 +259,9 @@ func (u *Updater) Check() bool {
 		return false
 	}
 	if err == nil {
+		if e := u.syncIcons(m.Icons); e != nil {
+			log.Printf("icons not updated: %v", e)
+		}
 		have := vkey(readManifest(u.bundled))
 		if c := vkey(readManifest(os.DirFS(u.cache))); vless(have, c) {
 			have = c

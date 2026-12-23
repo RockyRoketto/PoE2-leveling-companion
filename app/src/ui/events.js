@@ -15,6 +15,7 @@ document.addEventListener('click',e=>{
   else if(d.guide){if(store.get('custom',null)&&!confirm(tt('ev.replaceSteps')))return;store.set('custom',null);useBuild(d.guide);save();renderAll()}
   else if(d.lang){S.lang=d.lang;save();location.reload()}
   else if(d.a==='set')$('#set').classList.toggle('on');
+  else if(d.a==='backup')saveBackup();else if(d.a==='restore')$('#bakIn').click();
   else if(d.a==='center'){view=null;renderTab()}
   else if(d.a==='wear')wear();else if(d.a==='skip'){veil=false;drawVeil()}
   else if(d.a==='gemx'){gemSide=null;renderLeft()}
@@ -23,6 +24,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='compact'){S.compact=!S.compact;view=null;save();renderAll()}
   else if(d.a==='import')doImport();
   else if(d.a==='startimp')startImport();
+  else if(d.a==='impfile')$('#impFile').click();else if(d.a==='startfile')$('#startFile').click();
   else if(d.gedit)editBuild(d.gedit);
   else if(d.gren){renaming=d.gren;renderGuides()}
   else if(d.gok)renameGuide(d.gok,$('#guides .gname').value);
@@ -31,8 +33,11 @@ document.addEventListener('click',e=>{
 addEventListener('keydown',e=>{
   if(e.target.classList?.contains('gname')){if(e.key==='Enter')renameGuide(e.target.dataset.gid,e.target.value);else if(e.key==='Escape'){renaming=null;renderGuides();e.stopPropagation()}return}
   if(e.key==='Escape'){veil=false;drawVeil();$('#set').classList.remove('on')}},true);
+document.addEventListener('change',e=>{if(e.target.id==='charpick'&&e.target.value)fetch('/char',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:e.target.value})}).catch(()=>{})});
 $('#lvl').onchange=e=>{S.lvl=Math.max(1,Math.min(100,+e.target.value||1));view=null;save();renderAll()};
 document.querySelectorAll('.pr').forEach((x,i)=>{x.value=S.pr[i];x.onchange=()=>{S.pr[i]=+x.value||0;save();renderAll()}});
 const log=t=>{$('#log').insertAdjacentHTML('afterbegin',`<div>${new Date().toLocaleTimeString()} ${esc(t)}</div>`)};
 const FONT=16,fs=()=>{S.font||=FONT;document.documentElement.style.fontSize=S.font+'px';$('#fsv').textContent=S.font};
 addEventListener('resize',fs);
+// нет файла картинки (новый гем, пакет иконок ещё не скачан): пустое место вместо битого значка
+addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);

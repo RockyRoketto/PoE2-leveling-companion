@@ -9,12 +9,13 @@ Texts are either a string or `{"ru": "...", "en": "..."}`, one language is enoug
 | `format` | yes | `1` |
 | `name` | yes | text |
 | `class` | yes | English class name |
-| `ascendancy` | no | `id`, `level`, `title`, `why`, `icon`. Without `level` it makes no step |
+| `ascendancy` | no | `id`, `level`, `title`, `why`, `icon`, `nodes`. `nodes` are node ids of `data/tree.json` `asc[id]`, in the order to take them; only the goals, the way to them is built. Reminders about the trials are added from `trials` of the tree data; `level` with `title` is the author's own step for the first one |
 | `weights` | no | item scoring profile: `melee`, `ranged`, `spell`, `flask`, `minion` |
 | `weapon` | no | `class` (`bow`, `crossbow`, `wand`, `staff`, `sceptre`, `spear`, `mace`, `quarterstaff`, `talisman`), `until`: skill after which weapons are not needed, `why` |
 | `skills` | yes | list, see below |
 | `passives` | no | goals in order: `to` is the target node, `path` is the way to it, ending with the target. Without `path`, or if the tree has changed, the shortest way is found |
 | `notes` | no | list, see below |
+| `gear` | no | what the author suggests per slot: `slot`, `level`, `till`, `unique`, `base`, `stats` (stat priority, lines as written). Shown under the worn items |
 | `source` | no | where the build came from: `site` (`pobb.in`), `url` (`https://pobb.in/<id>`). Set by link import, shown next to the name |
 
 ## skills
@@ -29,6 +30,8 @@ Texts are either a string or `{"ru": "...", "en": "..."}`, one language is enoug
 | `main` | main button, gets gems and supports first |
 | `until` | skill of this build that replaces it |
 | `step` | `false`: make no step for it |
+| `stages` | `[{level, supports}]`: other supports from a given character level on; `supports` is the last set |
+| `drop` | character level from which the build no longer keeps the skill |
 
 ## notes
 
@@ -50,13 +53,13 @@ A `gem` note that lists `skills` replaces the generated steps of these skills, `
 - **PoB code** (Path of Building for PoE 2): base64url + zlib, or the XML itself. Read from the active skill set and the active tree spec: class, ascendancy, skill groups (the first active gem of a group gets its supports), the main group, allocated nodes.
 
 - **Guide text** (`app/src/core/guideimport.js`, `importGuide`): any other text, Russian or English. Level markers (`12:`, `Lvl 12`, `at level 12`, `на 12 уровне`, or a heading line with the level), gem names (English, or Russian from `GLOSS`), supports on the same line or the line after, class and ascendancy names, notable and keystone names of the tree (they become `passives` goals), kind words (`gear`, `resist`, `quest`, `passives`, `шмот`...) or a tag like `gem:` for other steps. A `# title` line names the build. A PoB code inside the text is the base (class, skills, passives), the text sets levels and steps. The class must be named in the text (or its ascendancy), else `noclass`.
+- **`.build` file** (the in-game build planner, `app/src/core/gamebuild.js`): JSON with `passives`, `skills`, `inventory_slots` and no `format`. Gems are matched by `gameId` of `gems.json` (`game`), passives by `ids` and `asc[..].nodes[..].g` of `tree.json`, the ascendancy by `asc[..].id`. Level intervals become `stages` and `drop`; passives of an interval that ends before the last one are skipped (respecced later); `level_interval` of passives is otherwise not kept. Formatting tags are removed. Format: <https://www.pathofexile.com/developer/docs/game#buildplanner> (version 1, experimental). Without any `level_interval` on skills their levels come from the gem tier. `weapon_set` 2 passives and `QuestFlag...` rewards are skipped. A zip or several `.build` files are read as stages of one build (`core/buildzip.js`): files with `Lvl A-B` in the name are merged, the rest are left out and named in a warning
 
 What a PoB import has to guess, each one is a `warns` entry:
 
 | Code | Meaning |
 |---|---|
 | `levels` | skill levels are the character level at which the gem (its `tier`) can be cut, not a guide's level; `source.gem` is set to the tier |
-| `asclevel` | the ascendancy has no level, so it makes no step |
 | `treeclass` | passives are skipped: the class has no start in `data/tree.json` (`starts`) |
 | `nopassives` | no allocated node is in the tree |
 | `granted` | weapon attacks and skills from items (any group with a `source`) are skipped |
@@ -67,6 +70,12 @@ What a PoB import has to guess, each one is a `warns` entry:
 | `unknowngems` | names not in `gems.json`, kept as they are |
 | `unparsed` | text lines that gave nothing (no level, gem, node or kind word), `names` has the first ones |
 | `lost` | passive goals the tree cannot reach |
+| `gameids` | `.build` gem ids not in `gems.json`, skipped |
+| `nodeids` | `.build` passive ids not in the tree, skipped |
+| `respec` | `.build` passives that are taken only for a while, skipped |
+| `weaponset` | `.build` passives of the second weapon set, skipped |
+| `stagefiles` | files of a zip that are not campaign stages, left out |
+| `noasc` | `.build` ascendancy id not in the tree data |
 
 PoB keeps no order of taking nodes. The importer walks the allocated nodes from the root: notables and keystones first, nearer first, then the small nodes left over. Edit `passives` by hand if you want another order.
 

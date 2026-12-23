@@ -18,7 +18,7 @@ ROOT_KEYS = {
     "tree.json": ("starts", "route", "info", "pass", "nodes", "edges", "ids", "lock", "en", "over", "same"),
     "pro.json": ("gems", "req", "mon"),
 }
-CLASSES = ("Warrior", "Ranger", "Huntress", "Mercenary", "Witch", "Sorceress", "Monk", "Druid")
+CLASSES = ("Warrior", "Ranger", "Huntress", "Mercenary", "Witch", "Sorceress", "Monk", "Druid", "Duelist", "Shadow")
 ZONE_KEYS = ("n", "s", "a", "l", "t", "w", "b", "o", "c")
 PRO_GEM_KEYS = ("en", "ru", "tags", "tier")
 

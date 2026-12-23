@@ -25,7 +25,7 @@ def tail_loop():
                 start = max(0, size - 800000)
                 # прогресс собираем с нуля по всему логу: таланты могли быть вложены давно
                 CHARS.clear()
-                STATE.update(level=None, cls=None, name=None, deaths=0, seen=[], alloc=[], fresh=0)
+                STATE.update(level=None, cls=None, name=None, deaths=0, seen=[], alloc=[], fresh=0, new=False)
                 old = []
                 with open(path, "rb") as f:
                     while start and f.tell() < start:

@@ -2,10 +2,14 @@
    Читает: уровни («12:», «Lvl 12», «на 12 уровне», заголовок уровня), гемы по именам (en и ru из GLOSS), саппорты,
    класс и асценданси, заметные пассивки по именам, виды шагов по ключевым словам. PoB-код внутри текста даёт основу.
    Результат как у importAny: {build, warns} или {error}. warns: levels, unparsed (names — первые строки) и общие из checkImport */
-const ASC_OF={Warrior:['Warbringer','Titan','Smith of Kitava'],Ranger:['Deadeye','Pathfinder'],Mercenary:['Witchhunter','Gemling Legionnaire','Tactician'],
-  Witch:['Infernalist','Blood Mage','Lich','Abyssal Lich'],Sorceress:['Stormweaver','Chronomancer','Disciple of Varashta'],Monk:['Invoker','Acolyte of Chayula'],
-  Huntress:['Ritualist','Amazon'],Druid:['Oracle','Shaman']};
-const GUIDE_CLASS_RU={Ranger:'рейнджер',Witch:'ведьма',Warrior:'воин',Monk:'монах',Huntress:'охотница',Druid:'друид',Sorceress:'чародейка',Mercenary:'наёмник'};
+const ASC_OF={Warrior:['Warbringer','Titan','Smith of Kitava'],Duelist:['Master at Arms','Knight'],Ranger:['Deadeye','Pathfinder'],Mercenary:['Witchhunter','Gemling Legionnaire','Tactician'],
+  Witch:['Infernalist','Blood Mage','Lich','Abyssal Lich'],Sorceress:['Stormweaver','Chronomancer','Disciple of Varashta'],Monk:['Martial Artist','Invoker','Acolyte of Chayula'],Shadow:['Assassin','Infiltrator'],
+  Huntress:['Amazon','Spirit Walker','Ritualist'],Druid:['Oracle','Shaman']};
+// русские названия классов, как на poe2db; CLASS_ALSO: как ещё пишут в гайдах
+const GUIDE_CLASS_RU={Ranger:'охотница',Witch:'ведьма',Warrior:'воин',Monk:'монах',Huntress:'копейщица',Druid:'друид',Sorceress:'чародейка',Mercenary:'наёмник',Duelist:'дуэлянт',Shadow:'тень'};
+const CLASS_ALSO={Ranger:['рейнджер']};
+// русское слово с начала (падежные хвосты можно), «тень» только целиком
+const saysRu=(text,c)=>[GUIDE_CLASS_RU[c],...CLASS_ALSO[c]||[]].some(w=>w&&new RegExp('(?:^|[^\\p{L}])'+w+(w==='тень'?'(?![\\p{L}])':''),'iu').test(text));
 const LV_HEAD=/^(?:lv?l|level|уровень|ур|лвл)\.?\s*(\d{1,3})(?:\s*[-–—]\s*\d{1,3})?\s*[:.)\-–—]?\s*(.*)$/iu;
 const LV_TAIL=/^(\d{1,3})(?:\s*[-–—]\s*\d{1,3})?\s*(?:lv?l|level|уровн\p{L}*|ур|лвл)\.?\s*[:.)\-–—]?\s*(.*)$/iu;
 const LV_NUM=/^\[?(\d{1,3})\]?\s*[:)\]–—-]\s*(.*)$/u;
@@ -50,7 +54,7 @@ function nodeDist(tree,root){
 function guideClass(text,ctx){
   const has=n=>findNames(text,[n],{lower:false}).length||new RegExp('(?:^|[^\\p{L}])'+n+'(?![\\p{L}])','iu').test(text);
   for(const[c,list]of Object.entries(ASC_OF))for(const a of byLen(list))if(has(a)&&Object.hasOwn(ctx.tree.starts,c))return{cls:c,asc:a};
-  const cls=Object.keys(ctx.tree.starts).find(c=>has(c)||GUIDE_CLASS_RU[c]&&text.toLowerCase().includes(GUIDE_CLASS_RU[c]));
+  const cls=Object.keys(ctx.tree.starts).find(c=>has(c)||saysRu(text,c));
   return{cls}}
 
 // строка без метки уровня: [уровень или null, остаток]

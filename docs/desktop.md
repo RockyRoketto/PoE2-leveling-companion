@@ -21,8 +21,16 @@ The program is one Windows exe written in Go. It runs the local helper (log, cli
 - Window size, position and the "Pin" state are saved to `%LOCALAPPDATA%\poe-leveling-companion\window.json`. A saved position outside all monitors is ignored.
 - A second launch brings the running window to the front.
 - WebView2 profile (the page's saved settings and custom builds) lives in `%LOCALAPPDATA%\poe-leveling-companion\webview`; logs in `app.log` next to it.
+- Icons that appeared after the build come from `icons-extra.zip` in the `data-latest` release: downloaded only if something is missing, checked by sha256, kept in `icons` next to the data pack (`internal/helper/iconpack.go`).
+- Guides are saved to a file and restored from the settings (`app/src/ui/backup.js`).
 - Environment: `POE2_PORT`, `POE2_LOG` (Client.txt path, or pass it as the first argument), `POE2_DATA_URL`, `POE2_ROOT`, `POE2_NOWINDOW=1` (helper only, for checks).
 
 ## Build
 
-`tools/build_exe.ps1` runs the Go tests and builds with `-ldflags "-H=windowsgui -s -w"` (no console). It sets `-mod=mod` because the `vendor/` folder here holds third-party data, not Go modules.
+`pwsh -File tools/build_exe.ps1 [-Version 1.2.3]` runs the Go tests and builds with `-ldflags "-H=windowsgui -s -w"` (no console). It sets `-mod=mod` because the `vendor/` folder here holds third-party data, not Go modules.
+
+## Release
+
+1. `python -m unittest discover tests`, `go test ./internal/...`, `python tools/check_i18n.py`, `python tools/check_data.py`.
+2. Push a tag `v1.2.3`. `.github/workflows/release.yml` repeats the checks, builds the exe with that version and publishes it with a `.sha256` file. A manual run of the workflow only builds the exe and keeps it as an artifact.
+3. `.github/workflows/data.yml` refreshes the data pack every day. New gem names and pictures come from poe2db: six list pages and the missing pictures only, one request per second; if the site refuses, the previous names stay.

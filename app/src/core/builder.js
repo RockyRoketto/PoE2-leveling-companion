@@ -3,7 +3,7 @@
    base: билд, с которого начали правку (его поля, которых мастер не знает, не теряются), ui:{step, cur, sock}}.
    Функции возвращают новый черновик; тот же объект значит «ничего не изменилось» */
 const SOCKETS=5;
-const newDraft=()=>({cls:'',asc:'',skills:[],goals:[],weapon:'',weights:'',name:'',base:null,ui:{step:'cls',cur:0,sock:0}});
+const newDraft=()=>({cls:'',asc:'',nodes:[],skills:[],goals:[],weapon:'',weights:'',name:'',base:null,ui:{step:'cls',cur:0,sock:0}});
 const dClone=d=>JSON.parse(JSON.stringify(d));
 const withUi=(d,ui)=>({...d,ui:{...d.ui,...ui}});
 const padSupports=l=>[...l,...Array(Math.max(0,SOCKETS-l.length)).fill(null)];
@@ -11,8 +11,9 @@ const padSupports=l=>[...l,...Array(Math.max(0,SOCKETS-l.length)).fill(null)];
 function autoLevel(gem){const t=gem?.tier|0;return t>0?{level:Math.max(1,GEM_REQ[t]||0),source:{kind:'skill',gem:t}}:{level:1}}
 const mainOf=d=>Math.max(0,d.skills.findIndex(s=>s.main));
 /* ---------- класс, асценданси ---------- */
-function setClass(d,cls){if(d.cls===cls)return d;const x=dClone(d);x.cls=cls;x.asc='';x.goals=[];x.weapon='';return x}
-const setAsc=(d,id)=>({...d,asc:d.asc===id?'':id});
+function setClass(d,cls){if(d.cls===cls)return d;const x=dClone(d);x.cls=cls;x.asc='';x.nodes=[];x.goals=[];x.weapon='';return x}
+const setAsc=(d,id)=>({...d,asc:d.asc===id?'':id,nodes:[]});
+function toggleAscNode(d,id,tree){const n=ascToggle(tree,d.asc,d.nodes||[],id);return n===(d.nodes||[])?d:{...d,nodes:n}}
 /* ---------- умения ---------- */
 function addSkill(d,gem){
   const i=d.skills.findIndex(s=>s.id===gem.en);if(i>=0)return withUi(d,{cur:i,sock:0});
@@ -52,7 +53,7 @@ const draftReady=d=>!!d.cls&&d.skills.length>0;
 // имя по умолчанию: асценданси (или класс) и главное умение, на языке l
 function autoName(d,cat,l=I18N.lang){
   const m=d.skills[mainOf(d)],g=m&&cat.by(m.id);
-  return[d.asc||className(d.cls,l),g?gemName(g,l):m?.id].filter(Boolean).join(', ')}
+  return[d.asc?ascName(d.asc,l):className(d.cls,l),g?gemName(g,l):m?.id].filter(Boolean).join(', ')}
 const shownName=(d,cat,l=I18N.lang)=>d.name||autoName(d,cat,l);
 /* ---------- черновик <-> билд формата 1 ---------- */
 // ctx: {cat, tree, lang}. Всё, чего мастер не знает (notes, source, done, why, until...), берётся из d.base
@@ -61,12 +62,14 @@ function toBuild(d,ctx){
   const b={...base,format:1,class:d.cls};
   if(d.name&&d.name!==loc(base.name,lang))b.name={[lang]:d.name}; // имя правили
   else if(!d.name||!base.name)b.name={ru:autoName(d,ctx.cat,'ru'),en:autoName(d,ctx.cat,'en')};
-  if(d.asc)b.ascendancy=base.ascendancy?.id===d.asc?base.ascendancy:{id:d.asc};else delete b.ascendancy;
+  if(d.asc){const a=base.ascendancy?.id===d.asc?{...base.ascendancy}:{id:d.asc};
+    if(d.nodes?.length)a.nodes=d.nodes.slice();else delete a.nodes;b.ascendancy=a}else delete b.ascendancy;
   const main=d.skills[mainOf(d)],mg=main&&ctx.cat.by(main.id),w=d.weights||guessWeights(mg);
   if(w)b.weights=w;else delete b.weights;
   if(d.weapon)b.weapon=base.weapon?.class===d.weapon?{...base.weapon}:{class:d.weapon};else delete b.weapon;
   if(b.weapon?.until&&!ids.has(b.weapon.until))delete b.weapon.until;
   b.skills=d.skills.map((s,i)=>{const o=(base.skills||[]).find(x=>x.id===s.id)||{},x={...o,id:s.id,level:s.level},u=s.sup.filter(Boolean);
+    if(String(u)!==String(o.supports||[]))delete x.stages; // саппорты поправили: этапы автора к ним не подходят
     if(s.source)x.source=s.source;else delete x.source;
     if(u.length)x.supports=u;else delete x.supports;
     if(s.main)x.main=true;else delete x.main;
@@ -78,12 +81,12 @@ function toBuild(d,ctx){
   return b}
 function fromBuild(b,ctx){
   const d=newDraft(),base=JSON.parse(JSON.stringify(b));
-  d.base=base;d.cls=b.class;d.asc=b.ascendancy?.id||'';d.weapon=b.weapon?.class||'';d.weights=b.weights||'';d.name=loc(b.name,ctx?.lang||I18N.lang);
+  d.base=base;d.cls=b.class;d.asc=b.ascendancy?.id||'';d.nodes=[...b.ascendancy?.nodes||[]];d.weapon=b.weapon?.class||'';d.weights=b.weights||'';d.name=loc(b.name,ctx?.lang||I18N.lang);
   d.skills=b.skills.map(s=>{const x={id:s.id,level:s.level,sup:padSupports(s.supports||[])};if(s.source)x.source=JSON.parse(JSON.stringify(s.source));if(s.main)x.main=true;return x});
   d.goals=(b.passives||[]).map(p=>p.to);d.ui.step='done';return d}
 // копия для другого персонажа: без id и источника, при смене класса пассивки сбрасываются
 function copyDraft(d,{name,cls}={}){
   const x=dClone(d);if(x.base){delete x.base.id;delete x.base.source}
   if(name)x.name=guideName(name);
-  if(cls&&cls!==x.cls){x.cls=cls;x.asc='';x.goals=[];x.weapon='';if(x.base){delete x.base.passives;delete x.base.ascendancy;delete x.base.weapon}}
+  if(cls&&cls!==x.cls){x.cls=cls;x.asc='';x.nodes=[];x.goals=[];x.weapon='';if(x.base){delete x.base.passives;delete x.base.ascendancy;delete x.base.weapon}}
   return x}

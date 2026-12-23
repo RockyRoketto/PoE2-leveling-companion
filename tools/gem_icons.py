@@ -1,47 +1,29 @@
-"""Иконки гемов: python tools/gem_icons.py [папка_кэша] [--dry]
-Берёт списки Skill_Gems, Support_Gems, Spirit_Gems с poe2db (3 запроса, кэш в папке), находит иконку
-каждого гема из data/pro.json, докачивает недостающие файлы в data/icons (по одному, пауза 1.5 с,
-не перезаписывает) и прописывает поле i в pro.json. Запускать после pro_data.py."""
+"""Иконки гемов: python tools/gem_icons.py [--dry]
+Берёт английские списки Skill_Gems, Support_Gems, Spirit_Gems с poe2db (кэш pg/), находит иконку каждого гема из
+data/pro.json, у которого её нет, докачивает недостающие файлы в data/icons (по одному, с паузой, не перезаписывает)
+и прописывает поле i в pro.json. Запускать после pro_data.py."""
 import html
 import json
 import re
 import sys
-import time
-import urllib.request
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+import poe2db
+
+ROOT = poe2db.ROOT
 ICONS = ROOT / "data" / "icons"
 PAGES = ("Skill_Gems", "Support_Gems", "Spirit_Gems")
-UA = "poe2-companion-data-audit (personal tool; 1 request per 1.5 s)"
 RE_CELL = re.compile(r'<img[^>]*src="(https://cdn\.poe2db\.tw/image/[^"]+\.webp)"[^>]*></a></div><figcaption[^>]*><a[^>]*>([^<]+)</a>')
-PAUSE = 1.5
-
-
-def get(url):
-    time.sleep(PAUSE)
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40).read()
 
 
 def stem(url):
     return re.sub(r"[^A-Za-z0-9_-]", "", url.rsplit("/", 1)[-1].rsplit(".", 1)[0]).lower()
 
 
-def page(cache, name):
-    p = cache / f"{name}.html"
-    if not p.exists():
-        p.write_bytes(get(f"https://poe2db.tw/us/{name}"))
-    return p.read_text(encoding="utf-8")
-
-
 def main(argv):
     dry = "--dry" in argv
-    args = [a for a in argv if a != "--dry"]
-    cache = Path(args[0]) if args else ROOT / "tools" / ".gem_cache"
-    cache.mkdir(parents=True, exist_ok=True)
     found = {}
     for name in PAGES:
-        for url, gem in RE_CELL.findall(page(cache, name)):
+        for url, gem in RE_CELL.findall(poe2db.page("us", name) or ""):
             found.setdefault(html.unescape(gem).strip(), url)
     path = ROOT / "data" / "pro.json"
     pro = json.loads(path.read_text(encoding="utf-8"))
@@ -59,14 +41,11 @@ def main(argv):
         f = ICONS / f"{s}.webp"
         if not f.exists() and not dry:
             try:
-                b = get(u)
-            except Exception as e:  # noqa: BLE001
-                failed.append((en, str(e)))
-                if "403" in str(e) or "429" in str(e):
-                    print("сайт отказывает, останавливаюсь:", e)
-                    break
-                continue
-            if b[:4] != b"RIFF":
+                b = poe2db.get(u)
+            except poe2db.Refused as e:
+                print("останавливаюсь:", e)
+                break
+            if not b or b[:4] != b"RIFF":
                 failed.append((en, "не webp"))
                 continue
             f.write_bytes(b)

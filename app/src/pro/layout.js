@@ -18,7 +18,7 @@ const MODS=[
  ['doll',tt('pro.worn'),mDoll,()=>''],
  ['cmp',tt('pro.buildSkills'),mCmp,()=>''],
  ['perm',tt('pro.permanentBonuses2'),mPerm,()=>''],
- ['zones',tt('pro.areas'),mZones,()=>esc(Z()[zoneId()]?.n||'')]];
+ ['zones',tt('pro.areas'),mZones,()=>esc(Z()[zoneId()]?zname(Z()[zoneId()]):'')]];
 const mod=k=>MODS.find(m=>m[0]===k),KEYS=MODS.map(m=>m[0]);
 // эти блоки подробные или повторяют соседей, поэтому в плитках сначала убраны
 const OFF0=['sum','attr','doll','cmp','perm','zones'];

@@ -3,6 +3,7 @@ package helper
 
 import (
 	"encoding/json"
+	"sort"
 	"sync"
 )
 
@@ -20,6 +21,15 @@ type State struct {
 	Deaths    int      `json:"deaths"`
 	Alloc     []string `json:"alloc"`
 	Fresh     int      `json:"fresh"`
+	New       bool     `json:"new"` // a just created character, name not in the log yet
+	Chars     []Char   `json:"chars"`
+}
+
+// Char is one known character of this log, for the picker.
+type Char struct {
+	Name  string  `json:"name"`
+	Level *int    `json:"level"`
+	Cls   *string `json:"cls"`
 }
 
 type charProgress struct {
@@ -47,7 +57,7 @@ func NewHub() *Hub {
 
 func (h *Hub) resetLocked() {
 	h.st.Level, h.st.Cls, h.st.Name = nil, nil, nil
-	h.st.Deaths, h.st.Fresh = 0, 0
+	h.st.Deaths, h.st.Fresh, h.st.New = 0, 0, false
 	h.st.Seen, h.st.Alloc = []string{}, []string{}
 	h.chars = map[string]charProgress{}
 }
@@ -63,6 +73,16 @@ func (h *Hub) snapshotLocked() State {
 	s := h.st
 	s.Seen = append([]string{}, s.Seen...)
 	s.Alloc = append([]string{}, s.Alloc...)
+	s.Chars = []Char{}
+	for name, p := range h.chars {
+		if s.Name == nil || name != *s.Name {
+			s.Chars = append(s.Chars, Char{name, p.level, p.cls})
+		}
+	}
+	if s.Name != nil {
+		s.Chars = append(s.Chars, Char{*s.Name, s.Level, s.Cls})
+	}
+	sort.Slice(s.Chars, func(i, j int) bool { return s.Chars[i].Name < s.Chars[j].Name })
 	return s
 }
 

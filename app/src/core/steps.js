@@ -3,12 +3,15 @@ const STEP_TXT={ru:{and:' и ',sup:['Саппорт','Саппорты'],asc:'А
 const joinAnd=(a,l)=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+STEP_TXT[l].and+a[a.length-1];
 const sentence=(...p)=>p.filter(Boolean).reduce((a,x)=>a?a+(/[.!?]$/.test(a)?' ':'. ')+x:x,'');
 // шаг: lvl, kind, t что сделать, w зачем, skills, k ключ отметки, icon, done условие
-function buildSteps(b,l=I18N.lang){
+function buildSteps(b,l=I18N.lang,tree=treeNow()){
   const T=STEP_TXT[l],notes=b.notes||[],told=new Set(notes.flatMap(n=>n.kind==='gem'&&n.skills||[])),out=[];
   const add=(lvl,kind,t,w,x={})=>out.push({lvl,kind,t,w,skills:[],...x,k:`s|${lvl}|${x.key??t}`});
-  const a=b.ascendancy;if(a?.level)add(a.level,'ascendancy',loc(a.title,l)||T.asc+a.id,loc(a.why,l),{key:keyText(a.title)||a.id,icon:a.icon});
-  for(const s of b.skills){if(s.step===false||told.has(s.id))continue;const u=s.supports||[];
+  const a=b.ascendancy;if(a?.level)add(a.level,'ascendancy',loc(a.title,l)||T.asc+ascName(a.id,l,tree),loc(a.why,l),{key:keyText(a.title)||a.id,icon:a.icon,done:tree?.trials?.length?{asc:tree.trials[0].points}:undefined});
+  for(const x of trialSteps(b,l,tree))add(x.lvl,'ascendancy',x.t,x.w,{key:x.key,done:x.done});
+  for(const s of b.skills){if(s.step===false||told.has(s.id))continue;const u=s.stages?.[0]?.supports||s.supports||[];
     add(s.level,'gem',s.id,sentence(loc(s.why,l),u.length?`${T.sup[+(u.length>1)]} ${joinAnd(u,l)}`:''),{skills:[s.id]})}
+  for(const s of b.skills){if(s.step===false||told.has(s.id))continue; // смена саппортов по уровням
+    (s.stages||[]).forEach((x,i)=>{if(i&&x.supports.length)add(x.level,'supports',s.id,`${T.sup[+(x.supports.length>1)]} ${joinAnd(x.supports,l)}`,{skills:[s.id],key:'sup:'+s.id})})}
   for(const n of notes)add(n.level,n.kind,loc(n.title,l)||joinAnd(n.skills,l),loc(n.why,l),{skills:n.skills||[],key:keyText(n.title)||n.skills.join('+'),icon:n.icon,done:n.done});
   return out.map(({key,...s},i)=>[s,i]).sort((x,y)=>x[0].lvl-y[0].lvl||x[1]-y[1]).map(x=>x[0])}
 

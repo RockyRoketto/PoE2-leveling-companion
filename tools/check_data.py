@@ -10,6 +10,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from check_world import check_world
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA, ICONS, BUILDS = ROOT / "data", ROOT / "data" / "icons", ROOT / "builds"
 CYR = re.compile("[А-Яа-яЁё]")
@@ -18,6 +20,7 @@ MIXED = re.compile(r"[A-Za-z][А-Яа-яЁё]|[А-Яа-яЁё][A-Za-z]")  # ла
 ODD_SPACE = re.compile(r"^\s|\s$|\s{2,}|[\u00a0\u200b\ufeff]")
 BAD_TEXT = re.compile("[\ufffd\u0000]|Ð|Ñ")  # следы битой кодировки
 RE_GLOSS = re.compile(r"const GLOSS=\{(.*?)\};", re.S)
+UI_ICONS = {"uncutskillgem", "uncutsupportgem", "uncutskillgembuff"}  # их берёт сам интерфейс (core/gems.js, core/catalog.js)
 RE_PAIR = re.compile(r"'((?:[^'\\]|\\.)*)':'((?:[^'\\]|\\.)*)'")
 
 
@@ -74,7 +77,7 @@ def icon_refs(d, builds):
 
 def check_icons(d, builds, rep):
     files = {p.stem: p for p in ICONS.glob("*.webp")}
-    used, no_icon = set(), defaultdict(list)
+    used, no_icon = set(UI_ICONS), defaultdict(list)
     for area, owner, ref in icon_refs(d, builds):
         if not ref:
             no_icon[area].append(owner)
@@ -261,6 +264,7 @@ def run():
     check_icons(d, builds, rep)
     ru_gems = check_gems(d, rep)
     check_names(d, ru_gems, rep)
+    check_world(d, rep, text_problems)
     check_builds(d, builds, rep)
     check_manifest(d, rep)
     return rep, d, builds

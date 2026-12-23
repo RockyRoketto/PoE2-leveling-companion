@@ -1,9 +1,11 @@
 """Собирает пакет данных: data-pack.zip + manifest.json.
-Запуск: python tools/data_pack.py [папка_вывода] [--prev manifest_прошлого.json]
+Запуск: python tools/data_pack.py [папка_вывода] [--prev manifest_прошлого.json] [--icons-since метка_git]
+--icons-since: иконки, которых не было в этой версии программы, сложить в icons-extra.zip рядом (программа докачает их сама).
 Версия: ГГГГ.ММ.ДД; если такая уже была, прибавляется .N."""
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import time
 import zipfile
@@ -25,6 +27,24 @@ def next_version(prev):
     return base
 
 
+def extra_icons(out, tag):
+    """icons-extra.zip с иконками, которых нет в версии tag. Возвращает запись для манифеста или None."""
+    r = subprocess.run(["git", "ls-tree", "-r", "--name-only", tag, "data/icons"], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode or not r.stdout.strip():
+        raise SystemExit("не прочитать список иконок версии " + tag)
+    old = {os.path.basename(x) for x in r.stdout.split()}
+    new = sorted(f for f in os.listdir(os.path.join(DATA, "icons")) if f.endswith(".webp") and f not in old)
+    if not new:
+        return None
+    path = os.path.join(out, "icons-extra.zip")
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+        for n in new:
+            with open(os.path.join(DATA, "icons", n), "rb") as f:
+                z.writestr(zipfile.ZipInfo(n, (2020, 1, 1, 0, 0, 0)), f.read())
+    with open(path, "rb") as f:
+        return {"name": "icons-extra.zip", "sha256": hashlib.sha256(f.read()).hexdigest(), "files": new}
+
+
 def main():
     args = sys.argv[1:]
     prev = None
@@ -35,6 +55,11 @@ def main():
                 prev = json.load(f)
         except (OSError, ValueError):
             print("прошлый манифест недоступен, сверка с ним пропущена")
+        del args[i:i + 2]
+    since = None
+    if "--icons-since" in args:
+        i = args.index("--icons-since")
+        since = args[i + 1]
         del args[i:i + 2]
     out = args[0] if args else os.path.join(ROOT, "dist")
     errs = datacheck.validate(DATA, (prev or {}).get("counts"))
@@ -63,6 +88,9 @@ def main():
         "files": files,
         "counts": datacheck.counts(data),
     }
+    icons = since and extra_icons(out, since)
+    if icons:
+        manifest["icons"] = icons
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     print("пакет", manifest["version"], manifest["counts"], "->", out)

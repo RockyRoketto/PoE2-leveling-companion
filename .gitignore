@@ -1,4 +1,5 @@
 *.bak
+__pycache__/
 items.log
 learn*.log
 Client*.txt

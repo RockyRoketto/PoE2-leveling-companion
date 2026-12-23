@@ -17,9 +17,10 @@ import (
 	"time"
 )
 
+// Version is shown in the UI and sent in the User-Agent; the release build sets it from the tag.
+var Version = "0.1.0"
+
 const (
-	// Version is sent in the User-Agent.
-	Version     = "0.1.0"
 	RepoURL     = "https://github.com/RockyRoketto/poe-leveling-companion"
 	pobbinHost  = "pobb.in"
 	pobbinMax   = 1 << 20 // response size limit, bytes

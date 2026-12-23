@@ -4,14 +4,41 @@ from parsers import common, match_death, match_level, match_zone
 from state import CHARS, STATE, push_state
 
 
+# первая локация игры: побывав дальше, туда попадает только новый персонаж
+START_AREA = "G1_1"
+KEYS = ("level", "cls", "deaths", "seen", "alloc", "fresh")
+
+
+def save_char():
+    if STATE["name"] is not None:
+        CHARS[STATE["name"]] = {k: STATE[k] for k in KEYS}
+
+
 def switch_char(name):
-    me = STATE["name"]
-    keys = ("level", "cls", "deaths", "seen", "alloc", "fresh")
-    if me is not None:
-        CHARS[me] = {k: STATE[k] for k in keys}
-        STATE.update(CHARS.get(name) or {"level": None, "cls": None, "deaths": 0, "alloc": [], "fresh": 0,
-                                         "seen": [STATE["area_id"]] if STATE["area_id"] else []})
-    STATE["name"] = name
+    """Делает персонажа текущим; новый безымянный просто получает имя."""
+    save_char()
+    if name in CHARS:
+        STATE.update(CHARS[name])
+    elif STATE["name"] is not None:
+        STATE.update(level=None, cls=None, deaths=0, alloc=[], fresh=0,
+                     seen=[STATE["area_id"]] if STATE["area_id"] else [])
+    STATE.update(name=name, new=False)
+
+
+def new_char():
+    """Чистый персонаж: имя появится в логе только на 2 уровне или при смерти."""
+    save_char()
+    STATE.update(name=None, cls=None, level=1, deaths=0, seen=[], alloc=[], fresh=0, new=True)
+
+
+def pick_char(name):
+    """Ручной выбор: при возврате на старого персонажа лог молчит."""
+    if name not in CHARS:
+        return False
+    if name != STATE["name"]:
+        switch_char(name)
+        push_state()
+    return True
 
 
 def process_lines(lines, silent):
@@ -22,7 +49,7 @@ def process_lines(lines, silent):
             name, cls, lvl = lv
             me = STATE["name"]
             # чужие имена (группа) пропускаем: новый персонаж всегда начинает с 2 уровня
-            if me is None or name == me or name in CHARS or lvl == 2:
+            if (me is None and not STATE["new"]) or name == me or name in CHARS or lvl == 2:
                 if name != me:
                     switch_char(name)
                 if lvl != STATE["level"]:
@@ -53,6 +80,9 @@ def process_lines(lines, silent):
             continue
         m = common.RE_AREA.search(line)
         if m:
+            if (m.group(2) == START_AREA and (STATE["level"] or 0) >= 2
+                    and any(a != START_AREA for a in STATE["seen"])):
+                new_char()
             STATE["area_level"] = int(m.group(1))
             STATE["area_id"] = m.group(2)
             if m.group(2) not in STATE["seen"]:
@@ -60,7 +90,10 @@ def process_lines(lines, silent):
             changed = True
             continue
         who = match_death(line)
-        if who and STATE["name"] and who == STATE["name"]:
+        if who and (who == STATE["name"] or who in CHARS
+                    or (STATE["new"] and STATE["area_id"] == START_AREA)):
+            if who != STATE["name"]:
+                switch_char(who)
             STATE["deaths"] += 1
             changed = True
             continue

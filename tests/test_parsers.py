@@ -14,7 +14,7 @@ P = "2025/01/01 10:00:00 1 a [INFO Client 1] "
 def reset():
     CHARS.clear()
     STATE.update(level=None, cls=None, name=None, deaths=0, seen=[], alloc=[], fresh=0,
-                 zone=None, area_level=None, area_id=None)
+                 zone=None, area_level=None, area_id=None, new=False)
 
 
 class ParseTest(unittest.TestCase):
@@ -48,6 +48,19 @@ class ParseTest(unittest.TestCase):
                   "Successfully unallocated passive skill id: a1, x",
                   ": Hero has been slain.", ": Other has been slain.")
         self.assertEqual((STATE["alloc"], STATE["fresh"], STATE["deaths"]), (["b2"], 2, 1))
+
+    def test_new_character_and_pick(self):
+        area = 'Generating level 1 area "G1_1"'
+        self.feed(area, ": Old (Ranger) is now level 6", 'Generating level 5 area "G1_5"', area)
+        self.assertEqual((STATE["new"], STATE["name"], STATE["level"]), (True, None, 1))
+        self.feed(": Fresh has been slain.")
+        self.assertEqual((STATE["new"], STATE["name"], STATE["deaths"]), (False, "Fresh", 1))
+        logparse.push_state = lambda: None
+        self.assertTrue(logparse.pick_char("Old"))
+        self.assertFalse(logparse.pick_char("Nobody"))
+        self.assertEqual((STATE["name"], STATE["level"], STATE["deaths"]), ("Old", 6, 0))
+        self.feed(": Fresh has been slain.")
+        self.assertEqual((STATE["name"], STATE["deaths"]), ("Fresh", 2))
 
     def test_unknown_line_ignored(self):
         self.feed(": something unexpected")
