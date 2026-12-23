@@ -141,6 +141,7 @@
  "lbl.ms": "Movement Speed",
  "lbl.phys": "Physical Damage",
  "lbl.rarity": "Rarity",
+ "lbl.spelldmg": "More Spell Damage, %",
  "lbl.spirit": "Spirit",
  "lbl.str": "Strength",
  "link.oldHelper": "The helper is outdated and cannot see passives. Close its black window and open start.bat again.",

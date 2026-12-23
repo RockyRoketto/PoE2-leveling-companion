@@ -13,6 +13,7 @@ const RULES_RU=[
  [/Добавляет от (\d+) до (\d+) физического урона/i,'phys'],
  [/(\d+)% увеличение (?:физического |стихийного )?урона(?: от чар)?$/i,'dmg'],
  [/(\d+)% (?:увеличение бонуса к критическому урону|повышение шанса критического удара(?: для чар)?)/i,'crit'],[/\+(\d+)% к бонусу критического урона/i,'crit'],
+ [/(\d+)% больше урона от чар(?: \([^)]*\))?$/i,'spelldmg'],
  [/(\d+)% повышение брони/i,'armour'],
  [/(\d+)% повышение редкости найденных предметов/i,'rarity']
 ];
@@ -37,6 +38,7 @@ function parseItem(txt){
    [/\+(\d+) to Level of all .*Skills/i,'gemlvl'],[/\+(\d+) to Level of all .*Gems?/i,'gemlvl'],
    [/(\d+)% increased (?:Attack|Cast) Speed/i,'atkspeed'],
    [/(\d+)% increased (?:Spell |Physical |Elemental |Fire |Cold |Lightning |Chaos )?Damage/i,'dmg'],
+   [/(\d+)% more Spell Damage(?: \([^)]*\))?$/i,'spelldmg'],
    [/Adds (\d+) to (\d+) Physical Damage/i,'phys'],
    [/(\d+)% increased Critical (?:Hit )?(?:Chance|Damage Bonus)/i,'crit'],
    [/([+-]?\d+) to Armour|(\d+)% increased Armour/i,'armour'],
