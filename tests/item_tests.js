@@ -22,3 +22,16 @@ test('items: more Spell Damage raises the score of spell builds only',()=>{
   }finally{[globalThis.S,globalThis.build]=was}});
 test('items: the stat has a label in both languages',()=>{
   for(const l of['ru','en'])withLang(l,()=>eq(!!LBL.spelldmg,true,l))});
+const copied=(...l)=>parseItem(l.join('\n'));
+test('items: a flask or a normal item has no base taken from its properties',()=>{
+  eq(copied('Item Class: Life Flasks','Rarity: Normal','Medium Life Flask','--------','Recovers 90 Life over 5 Seconds').base,'');
+  eq(copied('Item Class: Gloves','Rarity: Rare','Dusk Talons','Rope Cuffs','--------','Armour: 13').base,'Rope Cuffs')});
+test('items: modifier headers and flask properties are not sent as unknown lines',()=>{
+  const sent=[],was=[globalThis.fetch,globalThis.helperOn];
+  try{globalThis.fetch=(u,o)=>{sent.push([u,JSON.parse(o.body)]);return Promise.resolve()};globalThis.helperOn=true;
+    const txt=['Item Class: Boots','Rarity: Magic',"Runner's Frayed Shoes",'--------','Item Level: 6','--------','{ Prefix Modifier "Runner\'s" (Tier: 6) — Speed }','10% increased Movement Speed'].join('\n');
+    sendLearn(parseItem(txt),txt);
+    const flask=['Item Class: Life Flasks','Rarity: Normal','Medium Life Flask','--------','Recovers 90 Life over 5 Seconds','Consumes 10 of 65 Charges on use','Currently has 65 Charges'].join('\n');
+    sendLearn(parseItem(flask),flask);
+    eq(sent,[])
+  }finally{[globalThis.fetch,globalThis.helperOn]=was}});

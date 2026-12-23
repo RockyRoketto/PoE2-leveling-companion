@@ -25,7 +25,7 @@ function parseItem(txt){
   const g=k=>{const l=lines.find(x=>x.startsWith(k+':'));return l?l.slice(k.length+1).trim():''};
   it.cls=g('Item Class')||g('Класс предмета');it.rarity=g('Rarity')||g('Редкость');
   const hdr=lines.filter(l=>l!=='--------'),ri=hdr.findIndex(l=>/^(Rarity|Редкость):/.test(l));
-  it.name=hdr[ri+1]||'';it.base=hdr[ri+2]&&!hdr[ri+2].includes(':')?hdr[ri+2]:'';
+  it.name=hdr[ri+1]||'';const top=lines.indexOf(hdr[ri+1]);it.base=lines[top+1]&&lines[top+1]!=='--------'&&!lines[top+1].includes(':')?lines[top+1]:''; // база стоит в шапке, до первого разделителя
   const add=(k,v)=>it.stats[k]=(it.stats[k]||0)+v;
   const rules=[
    [/([+-]?\d+)% to Fire Resistance/i,'fire'],[/([+-]?\d+)% to Cold Resistance/i,'cold'],[/([+-]?\d+)% to Lightning Resistance/i,'lightning'],[/([+-]?\d+)% to Chaos Resistance/i,'chaos'],
@@ -97,7 +97,7 @@ const needsReport=(it,unknown)=>/waystone|barya|ultimatum|путевой кам�
   ||unknown.some(l=>!/^(Armour|Evasion Rating|Energy Shield|Block [Cc]hance|Броня|Уклонение|Энергетический щит|Шанс блока):/.test(l));
 function sendLearn(it,txt){
   if(!helperOn)return;
-  const skip=/^(Item Class|Класс предмета|Rarity|Редкость|Requires|Требуется|Level|Уровень|Item Level|Quality|Качество|Sockets|Гнезда|Физический урон|Physical Damage|Шанс крит|Critical|Атак в секунду|Attacks per Second|Можно использовать)/i;
+  const skip=/^(Item Class|Класс предмета|Rarity|Редкость|Requires|Требуется|Level|Уровень|Item Level|Quality|Качество|Sockets|Гнезда|Физический урон|Physical Damage|Шанс крит|Critical|Атак в секунду|Attacks per Second|Можно использовать|Recovers|Consumes|Currently has|Восстанавливает|Расходует|Содержит зарядов|\{)/i; // «{ Prefix Modifier … }» — заголовок мода, не сам мод
   const lines=it.lines.filter(l=>l!=='--------'&&/\d/.test(l)&&l.length<150&&!skip.test(l)&&!it.mods.includes(l));
   if(lines.length)fetch('/learn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines})}).catch(()=>{});
   if(txt&&needsReport(it,lines))fetch('/report/item',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})}).catch(()=>{});
