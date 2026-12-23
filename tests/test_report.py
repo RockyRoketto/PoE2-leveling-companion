@@ -46,7 +46,7 @@ class ReportTest(unittest.TestCase):
         self.assertTrue(r["long"])
         self.assertLessEqual(len(r["url"]), report.MAX_URL)
         self.assertIn(report.FILE, parse_qs(urlsplit(r["url"]).query)["body"][0])
-        self.assertTrue(r["text"].startswith("PoE2 Leveling Companion report"))
+        self.assertTrue(r["text"].startswith("PoE 2 Leveling Companion report"))
 
     def test_only_the_issue_form_opens(self):
         with mock.patch.object(report, "open_browser") as browser:

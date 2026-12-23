@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "pg"
-UA = "poe-leveling-companion (+https://github.com/RockyRoketto/poe-leveling-companion)"
+UA = "poe-leveling-companion (+https://github.com/RockyRoketto/PoE2-leveling-companion)"
 PAUSE = 1.0
 
 

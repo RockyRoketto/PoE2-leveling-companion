@@ -12,7 +12,7 @@ from scrub import Scrubber
 from state import CHARS, LOCK, NAMES, RECENT, STATE
 
 # единственный адрес, который открывается для отчёта
-ISSUE_URL = "https://github.com/RockyRoketto/poe-leveling-companion/issues/new"
+ISSUE_URL = "https://github.com/RockyRoketto/PoE2-leveling-companion/issues/new"
 MAX_URL = 5000
 FILE = "poe2-report.txt"
 FOLDER = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.cache"), "poe-leveling-companion")
@@ -65,7 +65,7 @@ def build(req, folder=ROOT, version="dev"):
         maps = ["%s (%d)" % (code(m["id"]), m["level"]) for m in STATE["maps"]]
     s = Scrubber(names)
     data = str(dataupdate.info().get("version") or "")
-    head = "PoE2 Leveling Companion report\nApp: %s\nData: %s\nLanguage: %s\nArea: %s, %s, level %d\n" % (
+    head = "PoE 2 Leveling Companion report\nApp: %s\nData: %s\nLanguage: %s\nArea: %s, %s, level %d\n" % (
         version, data if re.fullmatch(r"[0-9.]{1,32}", data) else "-", "ru" if req.get("lang") == "ru" else "en",
         code(area), code(req.get("kind") or ""), level)
     note = s.text(str(req.get("note") or "")).strip()[:2000]

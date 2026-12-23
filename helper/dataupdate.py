@@ -12,7 +12,7 @@ import zipfile
 import datacheck
 from config import DATA, ROOT, say
 
-BASE = os.environ.get("POE2_DATA_URL") or "https://github.com/RockyRoketto/poe-leveling-companion/releases/download/data-latest/"
+BASE = os.environ.get("POE2_DATA_URL") or "https://github.com/RockyRoketto/PoE2-leveling-companion/releases/download/data-latest/"
 CACHE = os.environ.get("POE2_CACHE") or os.path.join(
     os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".cache"), "poe-leveling-companion", "data")
 SCHEMA = 2

@@ -22,7 +22,7 @@ import (
 var Version = "dev"
 
 const (
-	RepoURL     = "https://github.com/RockyRoketto/poe-leveling-companion"
+	RepoURL     = "https://github.com/RockyRoketto/PoE2-leveling-companion"
 	pobbinHost  = "pobb.in"
 	pobbinMax   = 1 << 20 // response size limit, bytes
 	pobbinTime  = 10 * time.Second

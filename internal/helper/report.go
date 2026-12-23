@@ -11,7 +11,7 @@ import (
 )
 
 // IssueURL is the only address the program ever opens for a report.
-const IssueURL = "https://github.com/RockyRoketto/poe-leveling-companion/issues/new"
+const IssueURL = "https://github.com/RockyRoketto/PoE2-leveling-companion/issues/new"
 
 const (
 	// the encoded link stays well under what GitHub accepts, sign-in redirect included
@@ -136,7 +136,7 @@ func (h *Hub) BuildReport(dir, dataVersion string, req ReportReq) Report {
 	if !reVersionText.MatchString(dataVersion) {
 		dataVersion = "-"
 	}
-	head := fmt.Sprintf("PoE2 Leveling Companion report\nApp: %s\nData: %s\nLanguage: %s\nArea: %s, %s, level %d\n",
+	head := fmt.Sprintf("PoE 2 Leveling Companion report\nApp: %s\nData: %s\nLanguage: %s\nArea: %s, %s, level %d\n",
 		Version, dataVersion, lang, areaCode(area), areaCode(req.Kind), level)
 
 	note := clip(strings.TrimSpace(s.Text(req.Note)), 2000)

@@ -1,4 +1,4 @@
-module github.com/RockyRoketto/poe-leveling-companion
+module github.com/RockyRoketto/PoE2-leveling-companion
 
 go 1.27.4
 

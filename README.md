@@ -2,14 +2,14 @@
 
 <img src="assets/icon.png" width="96" alt="">
 
-# PoE Leveling Companion
+# PoE 2 Leveling Companion
 
 **A leveling guide for Path of Exile 2 that follows your game**
 
-[![version](https://img.shields.io/github/v/release/RockyRoketto/poe-leveling-companion?label=version&color=e9b872)](https://github.com/RockyRoketto/poe-leveling-companion/releases/latest)
+[![version](https://img.shields.io/github/v/release/RockyRoketto/PoE2-leveling-companion?label=version&color=e9b872)](https://github.com/RockyRoketto/PoE2-leveling-companion/releases/latest)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-4a4a52)
 
-### [⬇ Download poe2-companion.exe](https://github.com/RockyRoketto/poe-leveling-companion/releases/latest/download/poe2-companion.exe)
+### [⬇ Download poe2-companion.exe](https://github.com/RockyRoketto/PoE2-leveling-companion/releases/latest/download/poe2-companion.exe)
 
 **English** · [Русский](README.ru.md) · [What's new](CHANGELOG.en.md)
 

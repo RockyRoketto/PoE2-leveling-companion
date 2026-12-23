@@ -1,4 +1,4 @@
-// PoE2 Leveling Companion: one exe with its own window (WebView2), no console.
+// PoE 2 Leveling Companion: one exe with its own window (WebView2), no console.
 package main
 
 import (
@@ -18,10 +18,10 @@ import (
 	webview2 "github.com/jchv/go-webview2"
 	"golang.org/x/sys/windows"
 
-	"github.com/RockyRoketto/poe-leveling-companion/internal/helper"
+	"github.com/RockyRoketto/PoE2-leveling-companion/internal/helper"
 )
 
-const title = "PoE2 Leveling Companion"
+const title = "PoE 2 Leveling Companion"
 
 func userDir() string {
 	base := os.Getenv("LOCALAPPDATA")

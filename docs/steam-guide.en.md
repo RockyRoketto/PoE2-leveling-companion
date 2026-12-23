@@ -2,7 +2,7 @@
 
 Steam markup. Screenshot places are marked as `[SCREENSHOT: ...]`.
 
-**Title:** PoE2 Leveling Companion: level with any build, progress is tracked for you
+**Title:** PoE 2 Leveling Companion: level with any build, progress is tracked for you
 
 **Description:** A free program for a second monitor or on top of the game. Load a build and play: it shows the next step, which gem to take, which passive to pick, where to go.
 
@@ -14,7 +14,7 @@ A window next to the game that knows your build and your progress. Level, area a
 
 [h1]Getting started[/h1]
 [olist]
-[*]Download poe2-companion.exe from the project page: https://github.com/RockyRoketto/poe-leveling-companion/releases
+[*]Download poe2-companion.exe from the project page: https://github.com/RockyRoketto/PoE2-leveling-companion/releases
 [*]Run it. No installation.
 [*]Load a .build file, paste a PoB code or build your own.
 [*]Play.

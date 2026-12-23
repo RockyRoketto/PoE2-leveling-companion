@@ -21,7 +21,7 @@ go test ./internal/...
 if ($LASTEXITCODE) { throw "tests failed" }
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $ld = "-H=windowsgui -s -w"
-if ($Version) { $ld += " -X github.com/RockyRoketto/poe-leveling-companion/internal/helper.Version=$Version" }
+if ($Version) { $ld += " -X github.com/RockyRoketto/PoE2-leveling-companion/internal/helper.Version=$Version" }
 go build -trimpath -ldflags $ld -o $Out .
 if ($LASTEXITCODE) { throw "build failed" }
 "{0}: {1:N1} MB" -f $Out, ((Get-Item $Out).Length / 1MB)

@@ -6,7 +6,7 @@
     "#1": {
       "0409": {
         "identity": {"name": "PoE2LevelingCompanion", "version": "0.1.0.0"},
-        "description": "PoE2 Leveling Companion",
+        "description": "PoE 2 Leveling Companion",
         "minimum-os": "win10",
         "execution-level": "as invoker",
         "ui-access": false,
@@ -28,7 +28,7 @@
     "#1": {
       "0000": {
         "fixed": {"file_version": "0.1.0.0", "product_version": "0.1.0.0"},
-        "info": {"0409": {"FileDescription": "PoE2 Leveling Companion", "ProductName": "PoE2 Leveling Companion", "OriginalFilename": "poe2-companion.exe"}}
+        "info": {"0409": {"FileDescription": "PoE 2 Leveling Companion", "ProductName": "PoE 2 Leveling Companion", "OriginalFilename": "poe2-companion.exe"}}
       }
     }
   }

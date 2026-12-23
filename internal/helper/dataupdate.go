@@ -26,7 +26,7 @@ const (
 	maxZip     = 20 << 20
 	maxFile    = 60 << 20
 	staleDays  = 28
-	defaultURL = "https://github.com/RockyRoketto/poe-leveling-companion/releases/download/data-latest/"
+	defaultURL = "https://github.com/RockyRoketto/PoE2-leveling-companion/releases/download/data-latest/"
 )
 
 type manifest struct {

@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 
 VERSION = "0.1.0"
-REPO = "https://github.com/RockyRoketto/poe-leveling-companion"
+REPO = "https://github.com/RockyRoketto/PoE2-leveling-companion"
 HOST = "pobb.in"
 MAX_BYTES = 1 << 20
 TIMEOUT = 10

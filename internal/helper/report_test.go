@@ -80,7 +80,7 @@ func TestReportContent(t *testing.T) {
 			t.Errorf("%q left in\n%s", bad, r.Text)
 		}
 	}
-	if !strings.HasPrefix(r.Text, "PoE2 Leveling Companion report") { // the clipboard watcher must not take it for an item
+	if !strings.HasPrefix(r.Text, "PoE 2 Leveling Companion report") { // the clipboard watcher must not take it for an item
 		t.Error("header")
 	}
 	u, _ := url.Parse(r.URL)
@@ -140,7 +140,7 @@ func TestReportEndpoints(t *testing.T) {
 	if post("/report/save", "", own) != 204 || len(shown) != 1 {
 		t.Fatal("save")
 	}
-	if b, _ := os.ReadFile(shown[0]); !strings.Contains(string(b), "PoE2 Leveling Companion report") {
+	if b, _ := os.ReadFile(shown[0]); !strings.Contains(string(b), "PoE 2 Leveling Companion report") {
 		t.Error("file")
 	}
 }
