@@ -5,8 +5,8 @@
  "ascendancy": {
   "id": "Lich",
   "level": 15,
-  "title": {"ru": "Иди на Lich"},
-  "why": {"ru": "Ключевая нода — Eternal Life (даёт снижение входящего урона, но ES-рекавери надо прокачивать — смотри ниже)"}
+  "title": {"ru": "Иди на Lich", "en": "Go Lich"},
+  "why": {"ru": "Ключевая нода — Eternal Life (даёт снижение входящего урона, но ES-рекавери надо прокачивать — смотри ниже)", "en": "The key node is Eternal Life (less damage taken, but ES recovery has to be built up, see below)"}
  },
  "weights": "spell",
  "skills": [
@@ -49,8 +49,8 @@
   {
    "level": 1,
    "kind": "gem",
-   "title": {"ru": "Unearth"},
-   "why": {"ru": "стартовый скилл (пляж). Пока им чистишь мобов"},
+   "title": {"ru": "Unearth", "en": "Unearth"},
+   "why": {"ru": "стартовый скилл (пляж). Пока им чистишь мобов", "en": "Starting skill (the beach). Clear monsters with it for now"},
    "skills": [
     "Unearth"
    ]
@@ -58,14 +58,14 @@
   {
    "level": 1,
    "kind": "gear",
-   "title": {"ru": "Приоритет на всём шмоте в Акте 1"},
-   "why": {"ru": "+уровень хаос/всех спеллов, Spell/Chaos Damage, Max Life, затем резисты (сначала Cold — босс Акта 1 бьёт холодом), затем броня/ES"}
+   "title": {"ru": "Приоритет на всём шмоте в Акте 1", "en": "Gear priority in Act 1"},
+   "why": {"ru": "+уровень хаос/всех спеллов, Spell/Chaos Damage, Max Life, затем резисты (сначала Cold — босс Акта 1 бьёт холодом), затем броня/ES", "en": "+levels of chaos/all spells, Spell/Chaos Damage, Max Life, then resistances (cold first: the Act 1 boss hits with cold), then armour/ES"}
   },
   {
    "level": 2,
    "kind": "gem",
-   "title": {"ru": "Contagion"},
-   "why": {"ru": "квест Renley (Акт 1). Саппорты: Unleash, позже Magnified Area I"},
+   "title": {"ru": "Contagion", "en": "Contagion"},
+   "why": {"ru": "квест Renley (Акт 1). Саппорты: Unleash, позже Magnified Area I", "en": "Renly quest (Act 1). Supports: Unleash, later Magnified Area I"},
    "skills": [
     "Contagion"
    ]
@@ -73,8 +73,8 @@
   {
    "level": 3,
    "kind": "gem",
-   "title": {"ru": "Volcano"},
-   "why": {"ru": "гем 1 ур. с Mysterious Campsite в Clearfell. Саппорт Burgeon I. Нужна Strength: возьми Str-ноду на дереве или шмот со Str"},
+   "title": {"ru": "Volcano", "en": "Volcano"},
+   "why": {"ru": "гем 1 ур. с Mysterious Campsite в Clearfell. Саппорт Burgeon I. Нужна Strength: возьми Str-ноду на дереве или шмот со Str", "en": "Level 1 gem from the Mysterious Campsite in Clearfell. Support: Burgeon I. Needs Strength: take a Str node on the tree or gear with Str"},
    "skills": [
     "Volcano"
    ]
@@ -82,14 +82,14 @@
   {
    "level": 3,
    "kind": "passives",
-   "title": {"ru": "Пока качаешься, бери ноды на урон"},
-   "why": {"ru": "Potent Incantation, Lingering Horror, Void, Dark Entries"}
+   "title": {"ru": "Пока качаешься, бери ноды на урон", "en": "While levelling, take damage nodes"},
+   "why": {"ru": "Potent Incantation, Lingering Horror, Void, Dark Entries", "en": "Potent Incantation, Lingering Horror, Void, Dark Entries"}
   },
   {
    "level": 5,
    "kind": "gem",
-   "title": {"ru": "Entangle"},
-   "why": {"ru": "гем 2 ур. из механики лиги в Red Vale (тоже Str/Int)"},
+   "title": {"ru": "Entangle", "en": "Entangle"},
+   "why": {"ru": "гем 2 ур. из механики лиги в Red Vale (тоже Str/Int)", "en": "Level 2 gem from the league mechanic in Red Vale (also Str/Int)"},
    "skills": [
     "Entangle"
    ]
@@ -97,8 +97,8 @@
   {
    "level": 6,
    "kind": "gem",
-   "title": {"ru": "Essence Drain"},
-   "why": {"ru": "гем 3 ур. от Rust King в Red Vale. Саппорты: Swift Affliction I и Chain I. Это твой главный скилл — прокачивай его гем в первую очередь"},
+   "title": {"ru": "Essence Drain", "en": "Essence Drain"},
+   "why": {"ru": "гем 3 ур. от Rust King в Red Vale. Саппорты: Swift Affliction I и Chain I. Это твой главный скилл — прокачивай его гем в первую очередь", "en": "Level 3 gem from The Rust King in Red Vale. Supports: Swift Affliction I and Chain I. This is your main skill, level its gem first"},
    "skills": [
     "Essence Drain"
    ]
@@ -106,8 +106,8 @@
   {
    "level": 8,
    "kind": "gem",
-   "title": {"ru": "Ravenous Swarm или Withering Presence"},
-   "why": {"ru": "Spirit-гем у Freythorn (бюджет Spirit 30). Саппорт: Corrosion (на Swarm) или Prolonged Duration I (на Presence)"},
+   "title": {"ru": "Ravenous Swarm или Withering Presence", "en": "Ravenous Swarm or Withering Presence"},
+   "why": {"ru": "Spirit-гем у Freythorn (бюджет Spirit 30). Саппорт: Corrosion (на Swarm) или Prolonged Duration I (на Presence)", "en": "Spirit gem at Freythorn (30 Spirit budget). Support: Corrosion (on Swarm) or Prolonged Duration I (on Presence)"},
    "skills": [
     "Ravenous Swarm"
    ]
@@ -115,8 +115,8 @@
   {
    "level": 10,
    "kind": "gem",
-   "title": {"ru": "Bonestorm"},
-   "why": {"ru": "гем 5 ур. за квест Leitis (Акт 1). Саппорты: Burgeon I и Zenith I"},
+   "title": {"ru": "Bonestorm", "en": "Bonestorm"},
+   "why": {"ru": "гем 5 ур. за квест Leitis (Акт 1). Саппорты: Burgeon I и Zenith I", "en": "Level 5 gem for the Leitis quest (Act 1). Supports: Burgeon I and Zenith I"},
    "skills": [
     "Bonestorm"
    ]
@@ -124,44 +124,44 @@
   {
    "level": 10,
    "kind": "gem",
-   "title": {"ru": "Приоритет прокачки гемов"},
-   "why": {"ru": "Essence Drain → Contagion → Bonestorm"}
+   "title": {"ru": "Приоритет прокачки гемов", "en": "Gem levelling priority"},
+   "why": {"ru": "Essence Drain → Contagion → Bonestorm", "en": "Essence Drain → Contagion → Bonestorm"}
   },
   {
    "level": 10,
    "kind": "gear",
-   "title": {"ru": "Оружие"},
-   "why": {"ru": "Withered Wand с Chaos Bolt (стаки Wither на боссах) или Voltaic Staff. Мувспид на ботинки — смотри вендоров, регекс: \\d+% i.+mov|^\\+.*ills$|\\d.+m life"}
+   "title": {"ru": "Оружие", "en": "Weapon"},
+   "why": {"ru": "Withered Wand с Chaos Bolt (стаки Wither на боссах) или Voltaic Staff. Мувспид на ботинки — смотри вендоров, регекс: \\d+% i.+mov|^\\+.*ills$|\\d.+m life", "en": "Withered Wand with Chaos Bolt (Wither stacks on bosses) or a Voltaic Staff. Movement speed on boots: check vendors, regex: \\d+% i.+mov|^\\+.*ills$|\\d.+m life"}
   },
   {
    "level": 12,
    "kind": "passives",
-   "title": {"ru": "Как только на шмоте появится Energy Shield"},
-   "why": {"ru": "бери ноды на ES: Melding, Heavy Buffer"}
+   "title": {"ru": "Как только на шмоте появится Energy Shield", "en": "Once Energy Shield shows up on gear"},
+   "why": {"ru": "бери ноды на ES: Melding, Heavy Buffer", "en": "Take ES nodes: Melding, Heavy Buffer"}
   },
   {
    "level": 15,
    "kind": "gem",
-   "title": {"ru": "Акт 3"},
-   "why": {"ru": "появятся Despair и Dark Effigy — добавь в ротацию на боссов (Despair режет хаос-рес, Effigy ставь 2 раза пока на боссе Contagion и Essence Drain)"}
+   "title": {"ru": "Акт 3", "en": "Act 3"},
+   "why": {"ru": "появятся Despair и Dark Effigy — добавь в ротацию на боссов (Despair режет хаос-рес, Effigy ставь 2 раза пока на боссе Contagion и Essence Drain)", "en": "Despair and Dark Effigy appear: add them to the boss rotation (Despair cuts chaos resistance; place Effigy twice while Contagion and Essence Drain are on the boss)"}
   },
   {
    "level": 15,
    "kind": "quest",
-   "title": {"ru": "Акт 2, Valley of the Titans"},
-   "why": {"ru": "Medallion: +1 слот чарма. Акт 3 — Venom Crypts: Stun Threshold"}
+   "title": {"ru": "Акт 2, Valley of the Titans", "en": "Act 2, Valley of the Titans"},
+   "why": {"ru": "Medallion: +1 слот чарма. Акт 3 — Venom Crypts: Stun Threshold", "en": "Medallion: +1 charm slot. Act 3, Venom Crypts: Stun Threshold"}
   },
   {
    "level": 25,
    "kind": "quest",
-   "title": {"ru": "Акт 4"},
-   "why": {"ru": "награды за резисты (Tawhoa/Tasalio/Ngamahu +5% к стихиям). Награду Life Flask поставь сначала, в эндгейме поменяешь на Mana"}
+   "title": {"ru": "Акт 4", "en": "Act 4"},
+   "why": {"ru": "награды за резисты (Tawhoa/Tasalio/Ngamahu +5% к стихиям). Награду Life Flask поставь сначала, в эндгейме поменяешь на Mana", "en": "Resistance rewards (Tawhoa/Tasalio/Ngamahu, +5% elemental). Take the Life Flask reward first, swap to Mana in the endgame"}
   },
   {
    "level": 30,
    "kind": "resist",
-   "title": {"ru": "Закрывай стихийные резисты до 75% (ориентир, Акт 4+)"},
-   "why": {"ru": "Следи за маной — она кончается быстро: флаконы маны и Mana on Kill"},
+   "title": {"ru": "Закрывай стихийные резисты до 75% (ориентир, Акт 4+)", "en": "Cap elemental resistances at 75% (aim for Act 4+)"},
+   "why": {"ru": "Следи за маной — она кончается быстро: флаконы маны и Mana on Kill", "en": "Watch your mana, it runs out fast: mana flasks and Mana on Kill"},
    "done": {
     "resist": true
    }
@@ -169,8 +169,8 @@
   {
    "level": 35,
    "kind": "passives",
-   "title": {"ru": "Ставь максимум нод на % ES и скорость/старт зарядки ES"},
-   "why": {"ru": "Цель ~10K ES в эндгейме. Контрит проблему «ES кончился — умер быстро» ноды Convalescence и быстрый старт зарядки"}
+   "title": {"ru": "Ставь максимум нод на % ES и скорость/старт зарядки ES", "en": "Take as many % ES and ES recharge rate/start nodes as you can"},
+   "why": {"ru": "Цель ~10K ES в эндгейме. Контрит проблему «ES кончился — умер быстро» ноды Convalescence и быстрый старт зарядки", "en": "Aim for about 10K ES in the endgame. Against \"ES ran out, died fast\": Convalescence nodes and a faster recharge start"}
   }
  ]
 }

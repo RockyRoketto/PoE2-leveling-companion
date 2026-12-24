@@ -5,21 +5,21 @@
  "ascendancy": {
   "id": "Pathfinder",
   "level": 22,
-  "title": {"ru": "Испытание Сехем, бери Следопыта"},
-  "why": {"ru": "Акт 2. Первые очки в «Варку смеси», она и даёт Взрывную смесь"},
+  "title": {"ru": "Испытание Сехем, бери Следопыта", "en": "Trial of the Sekhemas, pick Pathfinder"},
+  "why": {"ru": "Акт 2. Первые очки в «Варку смеси», она и даёт Взрывную смесь", "en": "Act 2. First points into Brew Concoction, which grants Explosive Concoction"},
   "icon": "pathfinderbrewconcoction"
  },
  "weights": "flask",
  "weapon": {
   "class": "bow",
   "until": "Explosive Concoction",
-  "why": {"ru": "Взрывная смесь работает с пустыми руками"}
+  "why": {"ru": "Взрывная смесь работает с пустыми руками", "en": "Explosive Concoction works with empty hands"}
  },
  "skills": [
   {
    "id": "Escape Shot",
    "level": 1,
-   "why": {"ru": "Основная кнопка до 14 уровня: урон, заморозка и отскок назад"},
+   "why": {"ru": "Основная кнопка до 14 уровня: урон, заморозка и отскок назад", "en": "Main button until level 14: damage, freeze and a leap backwards"},
    "supports": [
     "Ice Bite I"
    ],
@@ -33,7 +33,7 @@
   {
    "id": "Snipe",
    "level": 6,
-   "why": {"ru": "Не обязательно, но удобно: один жирный выстрел по боссам и редким"},
+   "why": {"ru": "Не обязательно, но удобно: один жирный выстрел по боссам и редким", "en": "Optional but handy: one big shot for bosses and rares"},
    "supports": [
     "Elemental Armament I",
     "Cold Attunement"
@@ -47,20 +47,20 @@
   {
    "id": "Herald of Ice",
    "level": 11,
-   "why": {"ru": "Держи включённым. Нужно 30 духа, их даёт Хозяин в Туманах во Фрейторне"},
+   "why": {"ru": "Держи включённым. Нужно 30 духа, их даёт Хозяин в Туманах во Фрейторне", "en": "Keep it on. Needs 30 Spirit, from The King in the Mists in Freythorn"},
    "supports": [
     "Elemental Armament I"
    ],
    "source": {
     "kind": "spirit",
     "gem": 4,
-    "note": {"ru": "30 духа за Хозяина в Туманах во Фрейторне"}
+    "note": {"ru": "30 духа за Хозяина в Туманах во Фрейторне", "en": "30 Spirit for The King in the Mists in Freythorn"}
    }
   },
   {
    "id": "Ice Shot",
    "level": 14,
-   "why": {"ru": "Основной скилл до асценданси, чистит паки"},
+   "why": {"ru": "Основной скилл до асценданси, чистит паки", "en": "Main skill before the ascendancy, clears packs"},
    "supports": [
     "Elemental Armament I",
     "Cold Attunement"
@@ -75,10 +75,10 @@
   {
    "id": "Explosive Concoction",
    "level": 22,
-   "why": {"ru": "С этого момента единственная кнопка. Лук снять: работает только с пустыми руками. Жрёт заряды фласки маны"},
+   "why": {"ru": "С этого момента единственная кнопка. Лук снять: работает только с пустыми руками. Жрёт заряды фласки маны", "en": "From here on it is the only button. Take the bow off: it works only with empty hands. Eats mana flask charges"},
    "source": {
     "kind": "passive",
-    "note": {"ru": "талант Следопыта «Варка смеси», камень не нужен"}
+    "note": {"ru": "талант Следопыта «Варка смеси», камень не нужен", "en": "Pathfinder passive \"Brew Concoction\", no gem needed"}
    },
    "main": true
   },
@@ -131,8 +131,8 @@
   {
    "level": 3,
    "kind": "gear",
-   "title": {"ru": "Сапоги со скоростью бега"},
-   "why": {"ru": "Надевай первые же, остальные статы пока не важны"},
+   "title": {"ru": "Сапоги со скоростью бега", "en": "Boots with movement speed"},
+   "why": {"ru": "Надевай первые же, остальные статы пока не важны", "en": "Wear the first pair you find, other stats do not matter yet"},
    "icon": "bootsdex01",
    "done": {
     "slot": "Boots",
@@ -142,8 +142,8 @@
   {
    "level": 8,
    "kind": "gear",
-   "title": {"ru": "Лук с большим физуроном"},
-   "why": {"ru": "До Следопыта весь урон от него. Валюту не вливай, потом лук снимешь"},
+   "title": {"ru": "Лук с большим физуроном", "en": "Bow with high physical damage"},
+   "why": {"ru": "До Следопыта весь урон от него. Валюту не вливай, потом лук снимешь", "en": "All your damage comes from it until Pathfinder. Do not spend currency on it, you will drop the bow later"},
    "icon": "bow01",
    "done": {
     "skill": "Explosive Concoction"
@@ -152,8 +152,8 @@
   {
    "level": 10,
    "kind": "gear",
-   "title": {"ru": "Физурон, здоровье, резисты"},
-   "why": {"ru": "«Добавляет от X до Y физического урона» на кольцах, амулете и перчатках останется с билдом до конца"}
+   "title": {"ru": "Физурон, здоровье, резисты", "en": "Physical damage, life, resistances"},
+   "why": {"ru": "«Добавляет от X до Y физического урона» на кольцах, амулете и перчатках останется с билдом до конца", "en": "\"Adds X to Y Physical Damage\" on rings, amulet and gloves stays useful for the whole build"}
   },
   {
    "level": 22,
@@ -162,13 +162,13 @@
     "Frost Bomb",
     "Elemental Weakness"
    ],
-   "why": {"ru": "На боссов и жирных редких, перед Взрывной смесью"}
+   "why": {"ru": "На боссов и жирных редких, перед Взрывной смесью", "en": "For bosses and tough rares, before Explosive Concoction"}
   },
   {
    "level": 25,
    "kind": "resist",
-   "title": {"ru": "Огонь, холод, молния до 75%"},
-   "why": {"ru": "К концу сюжета. Без капа будет больно"},
+   "title": {"ru": "Огонь, холод, молния до 75%", "en": "Fire, cold and lightning to 75%"},
+   "why": {"ru": "К концу сюжета. Без капа будет больно", "en": "By the end of the story. It hurts without the cap"},
    "done": {
     "resist": true
    }
