@@ -6,6 +6,12 @@ const CLASS_INFO={Warrior:{attr:[1,0,0],weap:['Mace']},Ranger:{attr:[0,1,0],weap
 const BUILD_CLASSES=()=>Object.keys(ASC_OF).filter(c=>CLASS_INFO[c]); // только классы с асценданси
 // оружие билда (weapon.class), значок из data/icons. Посох и боевой посох, талисман: значки у них свои
 const WEAPONS=[['mace','2hmace05'],['bow','bow05'],['crossbow','2hcrossbow05'],['spear','1hspear05'],['sword','1hsword05'],['dagger','dagger05'],['wand','wand05'],['staff','staff05'],['sceptre','sceptre05'],['quarterstaff','warstaff05'],['talisman','primaltalisman']];
+// значки пустых рук по билду: оружие из weapon.class, без него по классу. off: что в левой руке, у двуручного пусто
+const CASTER_WEAPON={Witch:'wand',Sorceress:'staff'};
+function emptyHands(b){
+  const kind=b?.weapon?.class||CLASS_INFO[b?.class]?.weap[0]?.toLowerCase()||CASTER_WEAPON[b?.class]||'bow';
+  const off=kind==='bow'?'quiver':['wand','sceptre'].includes(kind)?'focus01':['mace','sword','spear'].includes(kind)?'buckler01':'';
+  return{weapon:WEAPONS.find(w=>w[0]===kind)?.[1]||'',off}}
 const classRu=c=>GUIDE_CLASS_RU[c]?GUIDE_CLASS_RU[c][0].toUpperCase()+GUIDE_CLASS_RU[c].slice(1):c;
 const className=(c,l=I18N.lang)=>l==='ru'?classRu(c):c;
 // gems.json + pro.json (gems и словарь ru для остальных) -> {all, skills, supports, vocab, by(name,support?)}
