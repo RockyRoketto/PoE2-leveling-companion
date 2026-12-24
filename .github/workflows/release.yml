@@ -12,11 +12,11 @@ jobs:
     env:
       PYTHONUTF8: "1" # the runner console is cp1252, the tools print Russian
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Tests
@@ -41,7 +41,7 @@ jobs:
             # read by installed programs: internal/helper/appupdate.go
             @{ version = $v; name = "poe2-companion.exe"; sha256 = $h } | ConvertTo-Json | Set-Content dist/version.json
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: poe2-companion
           path: dist/poe2-companion.exe*
