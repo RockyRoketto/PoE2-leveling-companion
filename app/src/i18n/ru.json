@@ -1,5 +1,6 @@
 {
  "app.title": "PoE2 помощник",
+ "bar.data": "данные {d}",
  "bar.compact": "Компакт",
  "bar.top": "Поверх",
  "bar.enemies": "враги {n} ур.",
@@ -87,7 +88,7 @@
  "imp.warn.unparsed": "Строк не разобрано: {n}. Например: {names}",
  "imp.warn.unknowngems": "Неизвестные гемы: {names}",
  "imp.file": "Выбрать файл",
- "imp.codeTitle": "Код PoB",
+ "imp.codeTitle": "Код PoB, ссылка pobb.in или текст гайда",
  "imp.fileTitle": "Файл .build",
  "imp.ownTitle": "Собрать самому",
  "imp.warn.gameids": "Гемы не опознаны ({n}): {names}",

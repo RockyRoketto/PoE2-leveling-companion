@@ -1,5 +1,6 @@
 {
  "app.title": "PoE 2 Leveling Companion",
+ "bar.data": "data {d}",
  "bar.compact": "Compact",
  "bar.top": "Pin",
  "bar.enemies": "enemies lv {n}",
@@ -87,7 +88,7 @@
  "imp.warn.unparsed": "Lines not understood: {n}. For example: {names}",
  "imp.warn.unknowngems": "Unknown gems: {names}",
  "imp.file": "Choose file",
- "imp.codeTitle": "PoB code",
+ "imp.codeTitle": "PoB code, pobb.in link or guide text",
  "imp.fileTitle": ".build file",
  "imp.ownTitle": "Build your own",
  "imp.warn.gameids": "Unrecognised gems ({n}): {names}",

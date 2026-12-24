@@ -2,7 +2,7 @@
 const skLvl=k=>Math.max(DB.skills[k]?.lv||1,steps().find(s=>s.skills.includes(k))?.lvl||skillOf(k)?.level||1);
 let DI=null;
 if(window.poeGetTop)poeGetTop().then(v=>{S.top=!!v;renderBar()}).catch(()=>{});
-const dataBadge=()=>DI&&DI.date?`<span class="dv${DI.stale?' old':''}" title="${esc(DI.version)}">${esc(DI.date)}</span>`:'';
+const dataBadge=()=>DI&&DI.date?`<span class="dv${DI.stale?' old':''}" title="${esc(DI.version)}">${esc(tt('bar.data',{d:DI.date}))}</span>`:'';
 // свежая база скачалась на ходу: страница перечитывает её, когда человек ничего не вводит и не смотрит вердикт
 let dataVer=null,dataWait=0;
 const idle=()=>!veil&&!['set','start','bld','chars','report'].some(id=>$('#'+id).classList.contains('on'))&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
