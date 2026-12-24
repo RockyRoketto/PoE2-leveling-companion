@@ -30,4 +30,11 @@ function renderLeft(){
   if(q[0]&&!readyNow(q).length){const i=nodeInfo(q[0].n);l+=`<div class="ln" data-tip="node:${q[0].n}">${im(i.i,'ic r')}<div><span class="tag">${tt('soon.node',{n:q[0].lvl})}${setTag(q[0].s)}</span><b>${esc(i.n)}</b><span class="mu">${esc(i.d.join(', '))}</span></div></div>`}
   l+=soon.map(x=>`<div class="ln">${stepIcon(x)}<div><span class="tag">${tt('lvl',{n:x.lvl})}${kick(x.kind)?', '+kick(x.kind).toLowerCase():''}</span><b>${R(x.t)}</b></div></div>`).join('');
   if(l)h+=`<div class="sec"><h2>${tt('sec.soon')}</h2><div class="soon">${l}</div></div>`;
-  $('#left').innerHTML=h}
+  $('#left').innerHTML=h;fitTitle()}
+// длинное слово в крупном заголовке: уменьшаем шрифт, а не рвём посреди слова (разрыв остаётся крайним случаем из CSS)
+function fitTitle(){const h=$('#left .hero h1');if(!h)return;
+  h.style.fontSize='';h.style.overflowWrap='normal';
+  let s=parseFloat(getComputedStyle(h).fontSize);const min=s*.6;
+  while(h.scrollWidth>h.clientWidth&&s>min)h.style.fontSize=--s+'px';
+  h.style.overflowWrap=''}
+addEventListener('resize',fitTitle);
